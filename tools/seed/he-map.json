@@ -1,0 +1,20 @@
+{
+  "_note": "Dev seed + migration cross-check: English slug -> Hebrew slug as used on the live site today (from the WPML Hebrew terms/pages).",
+  "product_cat": {
+    "fruit": "פירות", "fresh-fruit-fruit": "פירות-טריים", "fresh-fruit": "פירות-חתוכים", "frozen-fruit": "פירות-קפואים", "dried-fruit": "dried-fruit-he",
+    "vegetables": "vegetables", "fresh-vegetables": "ירקות-טריים", "cut-vegetables": "מגשי-ירקות", "frozen-vegetables": "ירקות-קפואים",
+    "platters": "מגשים", "fruit-platters": "מגשי-פירות", "vegetable-platters": "vegetable-platters-he",
+    "baking-pantry-basics": "מוצרי-אפיה", "baking": "baking-he", "canned-food": "canned-food-he", "cereals-snacks": "דגנים-וחטיפים",
+    "cold-drinks": "cold-drinks", "cooking-ingredients": "cooking-ingredients-he", "fresh-fruits-and-nuts": "אגוזים-ופירות-יבשים",
+    "grains-breads": "grains-breads-he", "household-plasticware": "household-plasticware-he", "oils-cooking-sprays": "oils-cooking-sprays-he",
+    "sauces-spices": "רטבים-ותבלינים", "dairy-eggs": "מוצרי-חלב-וביצים", "deli-meat": "deli-meat-he", "acai-sushi-salads": "acai-sushi-salads-he",
+    "freezer": "freezer-he", "shabbos": "shabbos-he", "challahs-breads": "challahs-breads-he", "magazines": "magazines-he", "shabbos-dips": "סלטים-לשבת",
+    "sale": "מבצעים"
+  },
+  "page": {
+    "about-us": "אודותינו", "contact-us": "צרו-קשר", "delivery": "מְסִירָה", "promotions": "מבצעים", "store-locations": "מיקומי-חנויות",
+    "accessibility": "נְגִישׁוּת", "all-products": "כל-המוצרים", "search-adress": "חיפוש-כתובת", "my-account": "החשבון-שלי",
+    "menu": "תַפרִיט", "checkout": "תשלום", "cart-2": "עגלת-קניות", "shop": "חנות", "ideas-for-breakfest": "בלוג",
+    "home-vegetables-2": "ירקות-ביתיים", "404-2": "404-2", "wishlist": "wishlist"
+  }
+}
