@@ -70,6 +70,17 @@ import { initCarousels } from './_carousel.js';
       main.alt = alt;
     }
   }
+  // Back to the product's own image at once (already loaded), cancelling any pending swap.
+  function restoreImage() {
+    if (!main || !original) {
+      return;
+    }
+    pending++;
+    if (main.getAttribute('src') !== original.src) {
+      apply(original.src, original.srcset, original.sizes, original.alt);
+      pressThumb(0);
+    }
+  }
   function pressThumb(index) {
     thumbs.forEach(function (thumb, i) {
       thumb.setAttribute('aria-pressed', i === index ? 'true' : 'false');
@@ -179,10 +190,18 @@ import { initCarousels } from './_carousel.js';
         if (qty) {
           qty.min = current.min_qty !== '' && current.min_qty !== undefined ? current.min_qty : 1;
           qty.max = current.max_qty !== '' && current.max_qty !== undefined && current.max_qty !== null ? current.max_qty : '';
+          // Keep the entered quantity within the new variation's limits.
+          var amount = parseFloat(qty.value) || parseFloat(qty.min) || 1;
+          if (qty.max !== '' && amount > parseFloat(qty.max)) {
+            amount = parseFloat(qty.max);
+          }
+          qty.value = Math.max(parseFloat(qty.min) || 1, amount);
         }
         if (current.image && current.image.src && String(current.image_id) !== originalId) {
           showImage(current.image.src, current.image.srcset, current.image.sizes || original.sizes);
           pressThumb(-1);
+        } else {
+          restoreImage(); // The variation uses the product's own image.
         }
         if (stickyPrice && current.price_html) {
           stickyPrice.innerHTML = current.price_html;
@@ -191,10 +210,7 @@ import { initCarousels } from './_carousel.js';
         idInput.value = '';
         output.innerHTML = complete && text.noMatch ? '<p class="wc-no-matching-variations woocommerce-info">' + text.noMatch + '</p>' : '';
         setButton(false, complete ? 'unavailable' : 'select');
-        if (original && main.getAttribute('src') !== original.src) {
-          showImage(original.src, original.srcset, original.sizes, original.alt);
-          pressThumb(0);
-        }
+        restoreImage();
         if (stickyPrice) {
           stickyPrice.innerHTML = stickyPriceDefault;
         }
