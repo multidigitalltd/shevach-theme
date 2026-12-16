@@ -1,12 +1,17 @@
 /* Design tokens — taken from the live site (see docs/phase0/README.md). */
 :root {
   --c-primary: #8cbc67;
-  --c-primary-strong: #5e8f3a; /* AA text on white / cream (contrast 4.6:1) */
+  --c-primary-strong: #4f7a30; /* AA text on white (5.05:1); live #8cbc67 is 2.3:1 */
   --c-primary-soft: #ddebc7;
   --c-accent: #fbbc34;
   --c-accent-soft: #fde9b0;
   --c-red: #f16543;
   --c-lime: #8cc540;
+  --c-lime-2: #95c11f;
+  --c-orange: #f05023;
+  --c-yellow: #ffda76;
+  --c-green-band: #dde9c8;
+  --c-on-lime: #000; /* text on lime: black keeps AA contrast (white fails at 2.1:1) */
   --c-bg: #faf8f5;
   --c-surface: #fff;
   --c-text: #000;
@@ -31,6 +36,7 @@
 
   --radius: 10px;
   --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   --space-1: 0.25rem;
@@ -41,8 +47,10 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --container: 1240px;
+  --container: 1242px;
+  --rail: 60px;
   --gutter: clamp(1rem, 3vw, 2rem);
   --shadow: 0 2px 10px rgb(0 0 0 / 6%);
+  --shadow-green: 0 1px 7px rgb(149 193 31 / 31%);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

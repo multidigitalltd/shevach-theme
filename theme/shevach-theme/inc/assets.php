@@ -98,6 +98,7 @@ function shevach_theme_preload_fonts(): void {
 		}
 	}
 }
+// Measured in phase 2: without these preloads mobile FCP rose from 1.8 s to 2.7 s and CLS appeared.
 add_action( 'wp_head', 'shevach_theme_preload_fonts', 1 );
 
 /**

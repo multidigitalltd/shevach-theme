@@ -7,7 +7,9 @@
  * @package Shevach\Core
  */
 
+use Shevach\Core\Contact\Form;
 use Shevach\Core\I18n\Language;
+use Shevach\Core\Settings;
 use Shevach\Core\I18n\Links;
 
 defined( 'ABSPATH' ) || exit;
@@ -54,4 +56,27 @@ function shevach_lang_url( string $lang ): string {
  */
 function shevach_language_switcher_items(): array {
 	return Links::switcher_items();
+}
+
+/**
+ * Business detail from Settings > Shevach (phone, email, address, map_url, whatsapp).
+ *
+ * "address" returns the address in the current language.
+ *
+ * @param string $key Detail key.
+ */
+function shevach_site_info( string $key ): string {
+	if ( 'address' === $key ) {
+		return shevach_pick( (string) Settings::get( 'address_en' ), (string) Settings::get( 'address_he' ) );
+	}
+	return (string) Settings::get( $key );
+}
+
+/**
+ * Contact form HTML (escaped).
+ *
+ * @param array{privacy_url?: string} $args Options.
+ */
+function shevach_contact_form( array $args = array() ): string {
+	return Form::render( $args );
 }
