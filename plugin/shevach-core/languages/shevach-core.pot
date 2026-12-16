@@ -1,0 +1,205 @@
+# Copyright (C) 2026 Multi Digital
+# This file is distributed under the same license as the Shevach Core plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Shevach Core 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-16T18:38:02+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: shevach-core\n"
+
+#. Plugin Name of the plugin
+#: shevach-core.php
+msgid "Shevach Core"
+msgstr ""
+
+#. Description of the plugin
+#: shevach-core.php
+msgid "Site functionality for Shevach Fruit Store: built-in English/Hebrew engine and store features. Theme-independent."
+msgstr ""
+
+#. Author of the plugin
+#: shevach-core.php
+msgid "Multi Digital"
+msgstr ""
+
+#: includes/class-settings.php:43
+#: includes/contact/class-form.php:155
+#: includes/contact/class-form.php:241
+#: includes/contact/class-form.php:242
+msgid "Phone"
+msgstr ""
+
+#: includes/class-settings.php:44
+msgid "Public email"
+msgstr ""
+
+#: includes/class-settings.php:45
+msgid "Address (English)"
+msgstr ""
+
+#: includes/class-settings.php:46
+msgid "Address (Hebrew)"
+msgstr ""
+
+#: includes/class-settings.php:47
+msgid "Map / Waze link"
+msgstr ""
+
+#: includes/class-settings.php:48
+msgid "WhatsApp number (international, digits only)"
+msgstr ""
+
+#: includes/class-settings.php:49
+msgid "Contact form recipient (empty = site admin email)"
+msgstr ""
+
+#: includes/class-settings.php:121
+#: includes/class-settings.php:138
+msgid "Shevach settings"
+msgstr ""
+
+#: includes/class-settings.php:122
+msgid "Shevach"
+msgstr ""
+
+#: includes/class-settings.php:143
+msgid "Hebrew site"
+msgstr ""
+
+#: includes/class-settings.php:147
+msgid "Open the Hebrew site (/he/) to visitors"
+msgstr ""
+
+#: includes/class-settings.php:149
+msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
+msgstr ""
+
+#: includes/class-settings.php:153
+msgid "Business details"
+msgstr ""
+
+#. translators: %s: site name
+#: includes/contact/class-form.php:151
+#, php-format
+msgid "New contact request – %s"
+msgstr ""
+
+#: includes/contact/class-form.php:153
+#: includes/contact/class-form.php:233
+#: includes/contact/class-form.php:234
+msgid "Name"
+msgstr ""
+
+#: includes/contact/class-form.php:154
+#: includes/contact/class-form.php:237
+#: includes/contact/class-form.php:238
+msgid "Email"
+msgstr ""
+
+#: includes/contact/class-form.php:156
+msgid "Language"
+msgstr ""
+
+#: includes/contact/class-form.php:244
+msgid "Send"
+msgstr ""
+
+#. translators: %s: privacy policy link
+#: includes/contact/class-form.php:253
+#, php-format
+msgid "I have read and agree to the %s"
+msgstr ""
+
+#: includes/contact/class-form.php:254
+msgid "Privacy Policy"
+msgstr ""
+
+#: includes/contact/class-form.php:257
+msgid "I agree to be contacted about my request"
+msgstr ""
+
+#: includes/contact/class-form.php:275
+msgid "Sending…"
+msgstr ""
+
+#: includes/contact/class-form.php:276
+msgid "Thank you! We will get back to you soon."
+msgstr ""
+
+#: includes/contact/class-form.php:277
+msgid "Please enter your name, an email or phone number, and accept the privacy policy."
+msgstr ""
+
+#: includes/contact/class-form.php:278
+msgid "Too many requests. Please try again in a few minutes or call us."
+msgstr ""
+
+#: includes/contact/class-form.php:279
+msgid "The form expired. Please send it again."
+msgstr ""
+
+#: includes/contact/class-form.php:280
+msgid "Something went wrong. Please call us or try again later."
+msgstr ""
+
+#: includes/i18n/class-admin.php:37
+msgid "Hebrew (עברית)"
+msgstr ""
+
+#: includes/i18n/class-admin.php:57
+msgid "Title"
+msgstr ""
+
+#: includes/i18n/class-admin.php:61
+msgid "URL slug"
+msgstr ""
+
+#: includes/i18n/class-admin.php:63
+msgid "Used in the Hebrew URL. Empty = same as English."
+msgstr ""
+
+#: includes/i18n/class-admin.php:66
+msgid "Short description"
+msgstr ""
+
+#: includes/i18n/class-admin.php:66
+msgid "Excerpt"
+msgstr ""
+
+#: includes/i18n/class-admin.php:69
+msgid "Content"
+msgstr ""
+
+#: includes/i18n/class-admin.php:83
+msgid "SEO title"
+msgstr ""
+
+#: includes/i18n/class-admin.php:87
+msgid "SEO description"
+msgstr ""
+
+#: includes/i18n/class-admin.php:90
+msgid "Empty fields show the English text on the Hebrew site."
+msgstr ""
+
+#: includes/i18n/class-admin.php:159
+#: includes/i18n/class-admin.php:184
+msgid "Hebrew name"
+msgstr ""
+
+#: includes/i18n/class-admin.php:163
+#: includes/i18n/class-admin.php:188
+msgid "Hebrew slug"
+msgstr ""
+
+#: includes/i18n/class-admin.php:167
+#: includes/i18n/class-admin.php:192
+msgid "Hebrew description"
+msgstr ""

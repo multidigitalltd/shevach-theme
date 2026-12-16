@@ -23,8 +23,32 @@ final class Settings {
 	 * @var array<string, mixed>
 	 */
 	private const DEFAULTS = array(
-		'he_public' => false,
+		'he_public'      => false,
+		'phone'          => '',
+		'email'          => '',
+		'address_en'     => '',
+		'address_he'     => '',
+		'map_url'        => '',
+		'whatsapp'       => '',
+		'form_recipient' => '',
 	);
+
+	/**
+	 * Business detail fields: key => [ label, input type ].
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	private static function detail_fields(): array {
+		return array(
+			'phone'          => array( __( 'Phone', 'shevach-core' ), 'tel' ),
+			'email'          => array( __( 'Public email', 'shevach-core' ), 'email' ),
+			'address_en'     => array( __( 'Address (English)', 'shevach-core' ), 'text' ),
+			'address_he'     => array( __( 'Address (Hebrew)', 'shevach-core' ), 'text' ),
+			'map_url'        => array( __( 'Map / Waze link', 'shevach-core' ), 'url' ),
+			'whatsapp'       => array( __( 'WhatsApp number (international, digits only)', 'shevach-core' ), 'tel' ),
+			'form_recipient' => array( __( 'Contact form recipient (empty = site admin email)', 'shevach-core' ), 'email' ),
+		);
+	}
 
 	/**
 	 * Hook the admin screen.
@@ -76,8 +100,16 @@ final class Settings {
 	 */
 	public static function sanitize( $input ): array {
 		$input = is_array( $input ) ? $input : array();
+		$phone = static fn( $v ) => preg_replace( '/[^0-9+\-\s()]/', '', (string) $v );
 		return array(
-			'he_public' => ! empty( $input['he_public'] ),
+			'he_public'      => ! empty( $input['he_public'] ),
+			'phone'          => $phone( $input['phone'] ?? '' ),
+			'email'          => sanitize_email( (string) ( $input['email'] ?? '' ) ),
+			'address_en'     => sanitize_text_field( (string) ( $input['address_en'] ?? '' ) ),
+			'address_he'     => sanitize_text_field( (string) ( $input['address_he'] ?? '' ) ),
+			'map_url'        => esc_url_raw( (string) ( $input['map_url'] ?? '' ), array( 'https', 'http' ) ),
+			'whatsapp'       => preg_replace( '/\D/', '', (string) ( $input['whatsapp'] ?? '' ) ),
+			'form_recipient' => sanitize_email( (string) ( $input['form_recipient'] ?? '' ) ),
 		);
 	}
 
@@ -117,6 +149,17 @@ final class Settings {
 							<p class="description"><?php esc_html_e( 'While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew.', 'shevach-core' ); ?></p>
 						</td>
 					</tr>
+				</table>
+				<h2><?php esc_html_e( 'Business details', 'shevach-core' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<?php foreach ( self::detail_fields() as $key => $field ) : ?>
+						<tr>
+							<th scope="row"><label for="shevach-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $field[0] ); ?></label></th>
+							<td>
+								<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>" id="shevach-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo 'address_he' === $key ? ' dir="rtl"' : ''; ?> />
+							</td>
+						</tr>
+					<?php endforeach; ?>
 				</table>
 				<?php submit_button(); ?>
 			</form>

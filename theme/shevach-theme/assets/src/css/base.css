@@ -2,3 +2,6 @@
 @import "_tokens.css";
 @import "_base.css";
 @import "_layout.css";
+@import "_header.css";
+@import "_offcanvas.css";
+@import "_footer.css";

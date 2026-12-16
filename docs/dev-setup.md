@@ -17,6 +17,10 @@ vendor/bin/phpcs   # coding standard check (must be clean before delivery)
 - WordPress 7.2 + WooCommerce 11.3.2, MariaDB, PHP 8.3 built-in server on `http://localhost:8080`.
 - Theme and plugin are symlinked from this repo into `wp-content/`.
 - `WP_ENVIRONMENT_TYPE=local`, `WP_DEBUG_LOG=true` (log must stay clean).
+- `WP_HTTP_BLOCK_EXTERNAL=true` (no update checks from the container).
+- Server: `PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8080 -t public router.php`. The router gzips text and
+  sets cache headers like LiteSpeed/Cloudflare do, so Lighthouse numbers are comparable to production.
+- `wp-content/mu-plugins/local-mail-sink.php` writes outgoing mail to `wp-content/mail.log` (local only, not in the repo).
 
 Seed data comes from the **public** Store API / REST of the live site (no customers, no orders):
 
@@ -26,11 +30,29 @@ python3 -I tools/seed/download_images.py DATA_DIR     # product images
 wp eval-file tools/seed/seed.php DATA_DIR             # refuses to run unless environment is "local"
 ```
 
+Homepage content, menus, rail icons and business details (from the live homepage; design images must already be
+in `wp-content/uploads` at their live paths):
+
+```bash
+wp eval-file tools/seed/seed-home.php
+```
+
 `tools/seed/he-map.json` maps English slugs to today's Hebrew slugs (categories and pages). It is also the
 cross-check for the WPML migration in phase 7.
+
+## Translations (he_IL)
+
+Theme/plugin UI strings are in English in the code and translated in `.po` files:
+`theme/shevach-theme/languages/he_IL.po` and `plugin/shevach-core/languages/shevach-core-he_IL.po`.
+After changing strings:
+
+```bash
+tools/i18n/build.sh   # .pot -> .po (dictionary in tools/i18n/fill-he.py) -> .mo + .l10n.php
+```
 
 ## Tests
 
 ```bash
-tools/test-i18n.sh http://localhost:8080
+tools/test-i18n.sh http://localhost:8080      # language engine (31 checks)
+tools/test-contact.sh http://localhost:8080   # contact form: nonce, honeypot, rate limit, no-JS fallback
 ```
