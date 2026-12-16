@@ -37,7 +37,14 @@ $shevach_labels = array(
 ?>
 <dialog id="side-cart" class="side-cart" aria-labelledby="side-cart-title"
 	data-src="<?php echo esc_url( $shevach_script['url'] . '?ver=' . rawurlencode( $shevach_script['ver'] ) ); ?>"
-	data-labels="<?php echo esc_attr( (string) wp_json_encode( $shevach_labels ) ); ?>">
+	data-labels="<?php echo esc_attr( (string) wp_json_encode( $shevach_labels ) ); ?>"
+	<?php
+	// The Store API returns totals without tax; add it when the store shows cart prices with tax.
+	if ( wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_cart' ) ) {
+		echo ' data-tax-incl';
+	}
+	?>
+	>
 	<div class="side-cart__head">
 		<h2 class="side-cart__title" id="side-cart-title"><?php esc_html_e( 'Shopping cart', 'shevach-theme' ); ?></h2>
 		<button type="button" class="side-cart__close" data-side-cart-close>

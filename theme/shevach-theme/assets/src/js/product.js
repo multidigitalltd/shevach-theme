@@ -285,6 +285,14 @@ import { initCarousels } from './_carousel.js';
       window.shevachCart.load().then(function (cart) {
         cart.add({ id: id, quantity: parseFloat(data.get('quantity')) || 1, variation: variation }, submitter, title ? title.textContent.trim() : '');
       }, function () {
+        // form.submit() leaves out the clicked button, which carries add-to-cart on simple products.
+        if (submitter && submitter.name && !ajaxForm.querySelector('input[name="' + submitter.name + '"]')) {
+          var hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = submitter.name;
+          hidden.value = submitter.value;
+          ajaxForm.appendChild(hidden);
+        }
         ajaxForm.submit();
       });
     });

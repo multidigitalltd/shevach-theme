@@ -11,6 +11,11 @@
   }
   var api = shared.root + 'wc/store/v1/cart';
   var text = JSON.parse(dialog.getAttribute('data-labels') || '{}');
+  var taxIncl = dialog.hasAttribute('data-tax-incl');
+  // Minor-unit amount plus its tax when the store displays cart prices with tax.
+  function withTax(amount, tax) {
+    return String((parseInt(amount, 10) || 0) + (taxIncl ? parseInt(tax, 10) || 0 : 0));
+  }
   var body = dialog.querySelector('[data-side-cart-body]');
   var foot = dialog.querySelector('[data-side-cart-foot]');
   var empty = dialog.querySelector('[data-side-cart-empty]');
@@ -143,7 +148,7 @@
       qty.appendChild(input);
       qty.appendChild(plus);
       row.appendChild(qty);
-      row.appendChild(el('p', 'side-cart__total', format(item.totals.line_total, item.totals)));
+      row.appendChild(el('p', 'side-cart__total', format(withTax(item.totals.line_subtotal, item.totals.line_subtotal_tax), item.totals)));
       info.appendChild(row);
       li.appendChild(info);
 
@@ -157,7 +162,7 @@
       list.appendChild(li);
     });
     body.appendChild(list);
-    subtotal.textContent = format(cart.totals.total_items, cart.totals);
+    subtotal.textContent = format(withTax(cart.totals.total_items, cart.totals.total_items_tax), cart.totals);
   }
 
   function setBusy(on) {
