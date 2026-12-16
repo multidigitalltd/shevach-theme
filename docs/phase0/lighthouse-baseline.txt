@@ -1,0 +1,12 @@
+page                   perf a11y   bp  seo    FCP    LCP    TBT    CLS     SI  req     KB
+category-desktop         80   89   96   85   0.5s   2.1s   230ms  0.029   1.5s  242   2312
+category-mobile          40   89   93   77   2.9s  10.1s  1413ms  0.040   5.3s  221   1854
+home-desktop             79   87   96   85   0.6s   1.0s   362ms  0.025   1.9s  240   2974
+home-mobile              61   89   93   77   2.3s   2.5s  2167ms  0.040   5.8s  222   2420
+product-desktop          87   80   93   85   0.5s   1.3s   208ms  0.046   1.6s  232   2139
+product-mobile           45   80   89   85   2.2s   9.8s  1151ms  0.040   5.0s  209   1975
+
+home-mobile a11y failures:
+ - color-contrast - Background and foreground colors do not have a sufficient contrast ratio.
+ - link-name - Links do not have a discernible name
+ - meta-viewport - `[user-scalable="no"]` is used in the `<meta name="viewport">` element or the `[maximum-scale]` attribute is less than 5.

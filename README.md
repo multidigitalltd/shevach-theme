@@ -1,0 +1,25 @@
+# Shevach Fruit Store — custom theme
+
+Lightweight custom WooCommerce theme for shevachfruitstore.co.il, replacing Woodmart + Elementor.
+Built to the Multi Digital development standard (see `docs/standard.md`).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `theme/shevach-theme/` | The WordPress theme (presentation only) |
+| `plugin/shevach-core/` | Companion plugin: bilingual EN/HE engine, side cart, product labels, WhatsApp button, WPML migration |
+| `docs/` | Plans, phase reports, reference screenshots of the live site |
+| `tools/` | Dev scripts (inventory fetch, reference screenshots, perf/a11y checks) |
+
+## Phases
+
+0. Reference & baseline — `docs/phase0/`
+1. Theme + plugin skeleton, language engine
+2. Header, footer, homepage
+3. Shop / category / product
+4. Side cart, labels, WhatsApp (plugin)
+5. Cart, checkout, account (staging)
+6. Content pages
+7. WPML → built-in migration (staging)
+8. Standard compliance checks & launch checklist

@@ -1,0 +1,21 @@
+[
+  { "name": "home", "path": "/" },
+  { "name": "home-he", "path": "/he/" },
+  { "name": "shop", "path": "/shop/" },
+  { "name": "category-fruit", "path": "/product-category/fruit/" },
+  { "name": "category-fresh-vegetables", "path": "/product-category/vegetables/fresh-vegetables/" },
+  { "name": "product-variable", "path": "/product/japanese-sweet-potato/" },
+  { "name": "product-simple", "path": "/product/jacquet-burger-buns/" },
+  { "name": "cart", "path": "/cart-2/" },
+  { "name": "my-account", "path": "/my-account/" },
+  { "name": "all-products", "path": "/all-products/" },
+  { "name": "menu", "path": "/menu/" },
+  { "name": "about-us", "path": "/about-us/" },
+  { "name": "contact-us", "path": "/contact-us/" },
+  { "name": "delivery", "path": "/delivery/" },
+  { "name": "promotions", "path": "/promotions/" },
+  { "name": "store-locations", "path": "/store-locations/" },
+  { "name": "accessibility", "path": "/accessibility/" },
+  { "name": "search", "path": "/?s=apple&post_type=product" },
+  { "name": "404", "path": "/this-page-does-not-exist/" }
+]
