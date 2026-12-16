@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.2.0\n"
+"Project-Id-Version: Shevach 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T19:00:19+00:00\n"
+"POT-Creation-Date: 2026-12-16T19:24:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -70,6 +70,7 @@ msgstr "(נפתח בכרטיסייה חדשה)"
 
 #: footer.php:92
 #: inc/template-tags.php:207
+#: template-parts/side-cart.php:35
 msgid "Cart"
 msgstr "סל קניות"
 
@@ -298,15 +299,15 @@ msgstr ""
 msgid "Logo name (alt text)"
 msgstr ""
 
-#: inc/setup.php:47
+#: inc/setup.php:49
 msgid "Top bar"
 msgstr ""
 
-#: inc/setup.php:48
+#: inc/setup.php:50
 msgid "Categories menu"
 msgstr ""
 
-#: inc/setup.php:49
+#: inc/setup.php:51
 msgid "Footer"
 msgstr ""
 
@@ -355,6 +356,10 @@ msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחו
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
+#: inc/shop.php:244
+msgid "Sold out"
+msgstr "אזל מהמלאי"
+
 #: inc/template-tags.php:25
 msgid "Language"
 msgstr "שפה"
@@ -384,6 +389,7 @@ msgid "Search"
 msgstr "חיפוש"
 
 #: inc/template-tags.php:200
+#: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr "רשימת משאלות"
 
@@ -476,22 +482,17 @@ msgstr "הפעלת סרטון: %s"
 msgid "Next videos"
 msgstr "הסרטונים הבאים"
 
-#: template-parts/product-card.php:41
-#: woocommerce/single-product/product-image.php:51
-msgid "Sold out"
-msgstr "אזל מהמלאי"
-
-#: template-parts/product-card.php:63
+#: template-parts/product-card.php:61
 msgid "Add to cart"
 msgstr "הוספה לסל"
 
-#: template-parts/product-card.php:70
+#: template-parts/product-card.php:68
 #: template-parts/product-sticky-bar.php:39
 #: template-parts/product-sticky-bar.php:42
 msgid "Select options"
 msgstr "בחירת אפשרויות"
 
-#: template-parts/product-card.php:70
+#: template-parts/product-card.php:68
 msgid "Read more"
 msgstr "לפרטים"
 
@@ -505,6 +506,83 @@ msgstr "כל המוצרים"
 msgid "in %s"
 msgstr "ב%s"
 
+#: template-parts/side-cart.php:19
+#: template-parts/side-cart.php:59
+msgid "Your cart is empty."
+msgstr "סל הקניות ריק."
+
+#: template-parts/side-cart.php:20
+msgid "Loading your cart…"
+msgstr "טוען את סל הקניות…"
+
+#: template-parts/side-cart.php:21
+msgid "Something went wrong. Please try again."
+msgstr "משהו השתבש. נא לנסות שוב."
+
+#. translators: %s: product name
+#: template-parts/side-cart.php:23
+#, php-format
+msgid "%s was added to your cart."
+msgstr "המוצר %s נוסף לסל."
+
+#. translators: %s: product name
+#: template-parts/side-cart.php:25
+#, php-format
+msgid "%s was removed from your cart."
+msgstr "המוצר %s הוסר מהסל."
+
+#: template-parts/side-cart.php:26
+msgid "Cart updated."
+msgstr "הסל עודכן."
+
+#. translators: %s: product name
+#: template-parts/side-cart.php:28
+#, php-format
+msgid "Remove %s"
+msgstr "הסרת %s"
+
+#. translators: %s: product name
+#: template-parts/side-cart.php:30
+#, php-format
+msgid "Quantity of %s"
+msgstr "כמות של %s"
+
+#. translators: %s: product name
+#: template-parts/side-cart.php:32
+#, php-format
+msgid "One less %s"
+msgstr "הפחתת יחידה של %s"
+
+#. translators: %s: product name
+#: template-parts/side-cart.php:34
+#, php-format
+msgid "One more %s"
+msgstr "הוספת יחידה של %s"
+
+#: template-parts/side-cart.php:42
+msgid "Shopping cart"
+msgstr "סל קניות"
+
+#: template-parts/side-cart.php:45
+msgid "Close cart"
+msgstr "סגירת הסל"
+
+#: template-parts/side-cart.php:52
+msgid "Subtotal:"
+msgstr "סכום ביניים:"
+
+#: template-parts/side-cart.php:55
+msgid "View cart"
+msgstr "לצפייה בסל"
+
+#: template-parts/side-cart.php:56
+msgid "Checkout"
+msgstr "לתשלום"
+
+#: template-parts/side-cart.php:60
+msgid "Return to shop"
+msgstr "חזרה לחנות"
+
 #: woocommerce/loop/orderby.php:14
 msgid "Sort products"
 msgstr "מיון מוצרים"
@@ -513,12 +591,8 @@ msgstr "מיון מוצרים"
 msgid "Sort"
 msgstr "מיון"
 
-#: woocommerce/single-product/product-image.php:49
-msgid "Sale"
-msgstr "מבצע"
-
 #. translators: 1: image number, 2: number of images
-#: woocommerce/single-product/product-image.php:83
+#: woocommerce/single-product/product-image.php:80
 #, php-format
 msgid "Show image %1$d of %2$d"
 msgstr "הצגת תמונה %1$d מתוך %2$d"

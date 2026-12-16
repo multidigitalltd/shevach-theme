@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const axe = require('axe-core');
 /**
  * Shop pages in a real browser (EN/HE, desktop/mobile): axe, one H1, no overflow, no JS
- * errors, sorting, variation form, quantity, sticky bar, add to cart, live search.
+ * errors, sorting, variation form, quantity, sticky bar, add to cart (side cart), live search.
  * Needs the Hebrew site open (tools/test-browser.sh does that). Usage: node tools/browser/test-shop.js [base]
  */
 const base = (process.argv[2] || 'http://localhost:8080').replace(/\/$/, '');
@@ -80,9 +80,11 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.waitForTimeout(400);
       ok(`${label} variable: sticky bar hides at top`, await p.evaluate(() => !document.querySelector('[data-sticky-atc]').classList.contains('is-visible') && getComputedStyle(document.querySelector('[data-sticky-atc]')).visibility === 'hidden'));
-      await Promise.all([p.waitForNavigation(), p.click('.single_add_to_cart_button')]);
-      ok(`${label} variable: added to cart notice`, (await p.locator('.woocommerce-message').count()) === 1);
-      await p.waitForTimeout(600);
+      // Phase 4: added in place (Store API), the side cart opens instead of a reload.
+      await p.click('.single_add_to_cart_button');
+      ok(`${label} variable: added, side cart opens`, await p.waitForSelector('#side-cart.is-open', { timeout: 8000 }).then(() => true, () => false));
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(300);
       ok(`${label} variable: cart count badge`, await p.evaluate(() => { const b = document.querySelector('[data-cart-count]'); return b && !b.hidden && +b.textContent > 0; }));
 
       // ---- Simple product via sticky bar ----
@@ -90,8 +92,10 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await audit(p, `${label} simple`);
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
       await p.waitForTimeout(400);
-      await Promise.all([p.waitForNavigation(), p.click('[data-sticky-button]')]);
-      ok(`${label} simple: sticky bar adds to cart`, (await p.locator('.woocommerce-message').count()) === 1);
+      await p.click('[data-sticky-button]');
+      ok(`${label} simple: sticky bar adds to cart`, await p.waitForSelector('#side-cart.is-open', { timeout: 8000 }).then(() => true, () => false));
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(300);
 
       // ---- Live search ----
       const input = width > 1024 ? '.mainbar__search input[type="search"]' : 'header input[type="search"] >> visible=true';

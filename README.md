@@ -18,7 +18,7 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 1. Theme + plugin skeleton, language engine — `docs/phase1/`
 2. Header, footer, homepage, contact form — `docs/phase2/`
 3. Shop / category / product, live search — `docs/phase3/`
-4. Side cart, labels, WhatsApp (plugin)
+4. Side cart, wishlist, product labels, WhatsApp — `docs/phase4/`
 5. Cart, checkout, account (staging)
 6. Content pages
 7. WPML → built-in migration (staging)

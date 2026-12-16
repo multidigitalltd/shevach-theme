@@ -50,5 +50,10 @@
   display: flex; align-items: center; min-block-size: 52px; padding-inline: var(--space-4);
   border-block-end: 1px solid var(--c-border); color: #000; text-decoration: none; font-weight: var(--fw-medium);
 }
+.oc-wishlist {
+  display: flex; align-items: center; gap: 10px; min-block-size: 52px; padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--c-border); color: #000; font-weight: var(--fw-medium); text-decoration: none;
+}
+.oc-wishlist:hover { background: var(--c-bg); }
 .oc-phone { margin: var(--space-5) var(--space-4); }
 html.has-dialog { overflow: hidden; }

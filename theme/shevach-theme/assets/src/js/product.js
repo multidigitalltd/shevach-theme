@@ -253,6 +253,43 @@ import { initCarousels } from './_carousel.js';
     setupVariations();
   }
 
+  /* ---- Add to cart without a page reload (side cart) ---- */
+  // Only plain simple/variable forms: a form with extra fields (add-ons, a plugin's
+  // inputs) is submitted normally so nothing it sends is lost.
+  var KNOWN = /^(quantity|add-to-cart|product_id|variation_id|attribute_.+)$/;
+  var ajaxForm = document.querySelector('.summary form.cart');
+  if (ajaxForm && window.shevachCart && window.shevachCart.dialog && window.FormData) {
+    ajaxForm.addEventListener('submit', function (event) {
+      if (event.defaultPrevented) {
+        return; // Blocked above (no variation chosen yet).
+      }
+      var data = new FormData(ajaxForm);
+      var submitter = ajaxForm.querySelector('.single_add_to_cart_button');
+      var fields = [];
+      data.forEach(function (value, key) { fields.push(key); });
+      if (submitter && submitter.name) {
+        data.append(submitter.name, submitter.value);
+      }
+      var id = parseInt(data.get('variation_id'), 10) || parseInt(data.get('add-to-cart') || (submitter && submitter.value), 10);
+      if (!id || fields.some(function (key) { return !KNOWN.test(key); })) {
+        return;
+      }
+      event.preventDefault();
+      var variation = [];
+      fields.forEach(function (key) {
+        if (key.indexOf('attribute_') === 0) {
+          variation.push({ attribute: key, value: data.get(key) });
+        }
+      });
+      var title = document.querySelector('.product_title');
+      window.shevachCart.load().then(function (cart) {
+        cart.add({ id: id, quantity: parseFloat(data.get('quantity')) || 1, variation: variation }, submitter, title ? title.textContent.trim() : '');
+      }, function () {
+        ajaxForm.submit();
+      });
+    });
+  }
+
   /* ---- Sticky add-to-cart bar ---- */
   var bar = document.querySelector('[data-sticky-atc]');
   var cartForm = document.querySelector('.summary form.cart');

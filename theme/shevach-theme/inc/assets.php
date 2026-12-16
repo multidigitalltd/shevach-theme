@@ -26,6 +26,9 @@ function shevach_theme_bundle(): string {
 		if ( is_cart() || is_checkout() || is_account_page() ) {
 			return 'checkout';
 		}
+		if ( function_exists( 'shevach_is_wishlist' ) && shevach_is_wishlist() ) {
+			return 'shop';
+		}
 	}
 	return 'page';
 }

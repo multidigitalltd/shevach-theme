@@ -11,10 +11,6 @@
 .product-gallery { min-inline-size: 0; }
 .product-gallery__main { position: relative; aspect-ratio: 1; border-radius: var(--radius); background: #fff; overflow: hidden; }
 .product-gallery__img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
-.product-gallery__badge {
-  position: absolute; inset-block-start: 14px; inset-inline-start: 14px; padding: 4px 12px; border-radius: 14px;
-  background: var(--c-yellow); font-size: 0.8125rem; font-weight: var(--fw-semibold); text-transform: uppercase;
-}
 .product-gallery__thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
 .product-gallery__thumb {
   display: block; inline-size: 76px; aspect-ratio: 1; padding: 4px; border: 2px solid transparent;
@@ -111,7 +107,14 @@ table.variations select {
   background: var(--c-lime); color: var(--c-on-lime); font-size: 0.875rem; font-weight: var(--fw-semibold); white-space: nowrap;
 }
 .sticky-atc__btn:hover { background: var(--c-lime-2); }
-body.has-sticky-atc .floating-cart { inset-block-end: 96px; }
+body.has-sticky-atc .floating-cart, body.has-sticky-atc .wa-float { inset-block-end: 96px; }
+.wishlist-btn--icon { border: 1px solid var(--c-border); }
+
+/* "Add to wishlist" under the add-to-cart form (live: text link with a heart). */
+.wishlist-btn--text {
+  min-block-size: 44px; margin-block: 14px 0; padding: 0; font-size: 0.9375rem; font-weight: var(--fw-medium);
+}
+.wishlist-btn--text:hover .wishlist-btn__text { text-decoration: underline; }
 
 @media (max-width: 1024px) {
   /* One column; the breadcrumb moves above the gallery as on the live site. */

@@ -31,6 +31,9 @@ final class Settings {
 		'map_url'        => '',
 		'whatsapp'       => '',
 		'form_recipient' => '',
+		'wa_message_en'  => '',
+		'wa_message_he'  => '',
+		'wishlist_page'  => 0,
 	);
 
 	/**
@@ -47,6 +50,8 @@ final class Settings {
 			'map_url'        => array( __( 'Map / Waze link', 'shevach-core' ), 'url' ),
 			'whatsapp'       => array( __( 'WhatsApp number (international, digits only)', 'shevach-core' ), 'tel' ),
 			'form_recipient' => array( __( 'Contact form recipient (empty = site admin email)', 'shevach-core' ), 'email' ),
+			'wa_message_en'  => array( __( 'WhatsApp opening message (English; {url} = the page address)', 'shevach-core' ), 'text' ),
+			'wa_message_he'  => array( __( 'WhatsApp opening message (Hebrew)', 'shevach-core' ), 'text' ),
 		);
 	}
 
@@ -110,6 +115,9 @@ final class Settings {
 			'map_url'        => esc_url_raw( (string) ( $input['map_url'] ?? '' ), array( 'https', 'http' ) ),
 			'whatsapp'       => preg_replace( '/\D/', '', (string) ( $input['whatsapp'] ?? '' ) ),
 			'form_recipient' => sanitize_email( (string) ( $input['form_recipient'] ?? '' ) ),
+			'wa_message_en'  => sanitize_text_field( (string) ( $input['wa_message_en'] ?? '' ) ),
+			'wa_message_he'  => sanitize_text_field( (string) ( $input['wa_message_he'] ?? '' ) ),
+			'wishlist_page'  => absint( $input['wishlist_page'] ?? 0 ),
 		);
 	}
 
@@ -156,10 +164,30 @@ final class Settings {
 						<tr>
 							<th scope="row"><label for="shevach-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $field[0] ); ?></label></th>
 							<td>
-								<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>" id="shevach-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo 'address_he' === $key ? ' dir="rtl"' : ''; ?> />
+								<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>" id="shevach-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo in_array( $key, array( 'address_he', 'wa_message_he' ), true ) ? ' dir="rtl"' : ''; ?> />
 							</td>
 						</tr>
 					<?php endforeach; ?>
+				</table>
+				<h2><?php esc_html_e( 'Store features', 'shevach-core' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="shevach-wishlist-page"><?php esc_html_e( 'Wishlist page', 'shevach-core' ); ?></label></th>
+						<td>
+							<?php
+							wp_dropdown_pages(
+								array(
+									'name'              => esc_attr( self::OPTION . '[wishlist_page]' ),
+									'id'                => 'shevach-wishlist-page',
+									'selected'          => (int) self::get( 'wishlist_page' ),
+									'show_option_none'  => esc_html__( '— None (wishlist off) —', 'shevach-core' ),
+									'option_none_value' => '0',
+								)
+							);
+							?>
+							<p class="description"><?php esc_html_e( 'The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing).', 'shevach-core' ); ?></p>
+						</td>
+					</tr>
 				</table>
 				<?php submit_button(); ?>
 			</form>

@@ -46,11 +46,7 @@ $shevach_sizes   = '(max-width: 767px) calc(100vw - 40px), 480px';
 				)
 			);
 		}
-		if ( $product->is_on_sale() ) {
-			echo '<span class="product-gallery__badge onsale">' . esc_html__( 'Sale', 'shevach-theme' ) . '</span>';
-		} elseif ( ! $product->is_in_stock() ) {
-			echo '<span class="product-gallery__badge">' . esc_html__( 'Sold out', 'shevach-theme' ) . '</span>';
-		}
+		shevach_theme_product_labels( $product, 'gallery' );
 		?>
 	</div>
 	<?php if ( count( $shevach_ids ) > 1 ) : ?>
