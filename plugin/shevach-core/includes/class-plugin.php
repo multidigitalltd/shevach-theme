@@ -1,0 +1,82 @@
+<?php
+/**
+ * Plugin bootstrap.
+ *
+ * @package Shevach\Core
+ */
+
+namespace Shevach\Core;
+
+use Shevach\Core\I18n\Admin as I18n_Admin;
+use Shevach\Core\I18n\Content;
+use Shevach\Core\I18n\Language;
+use Shevach\Core\I18n\Links;
+use Shevach\Core\I18n\Router;
+use Shevach\Core\I18n\Seo;
+use Shevach\Core\I18n\Slugs;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Wires the plugin modules together.
+ */
+final class Plugin {
+
+	/**
+	 * Singleton instance.
+	 *
+	 * @var Plugin|null
+	 */
+	private static ?Plugin $instance = null;
+
+	/**
+	 * Get the plugin instance.
+	 */
+	public static function instance(): Plugin {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Register all hooks. Runs at plugin load time.
+	 */
+	public function boot(): void {
+		Language::register();
+		Router::register();
+		Links::register();
+		Slugs::register();
+		Content::register();
+		Seo::register();
+
+		if ( is_admin() ) {
+			Settings::register();
+			I18n_Admin::register();
+		}
+
+		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+	}
+
+	/**
+	 * Load plugin translations.
+	 */
+	public function load_textdomain(): void {
+		load_plugin_textdomain( 'shevach-core', false, dirname( plugin_basename( SHEVACH_CORE_FILE ) ) . '/languages' );
+	}
+
+	/**
+	 * Activation: add the language rewrite rules.
+	 */
+	public static function activate(): void {
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Deactivation: remove the language rewrite rules.
+	 */
+	public static function deactivate(): void {
+		remove_filter( 'rewrite_rules_array', array( Router::class, 'add_language_rules' ) );
+		flush_rewrite_rules();
+	}
+}
