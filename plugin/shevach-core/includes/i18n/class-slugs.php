@@ -259,12 +259,17 @@ final class Slugs {
 		if ( '' === $native || $native === $he || empty( $target ) || ! is_string( $target ) ) {
 			return;
 		}
-		$segments = explode( '/', Language::request_path() );
-		$segments = array_map( array( self::class, 'normalize' ), $segments );
-		if ( ! in_array( $native, $segments, true ) || in_array( $he, $segments, true ) ) {
+		$segments = array_map( array( self::class, 'normalize' ), explode( '/', Language::request_path() ) );
+		$index    = array_search( $native, $segments, true );
+		if ( false === $index || in_array( $he, $segments, true ) ) {
 			return;
 		}
-		wp_safe_redirect( $target, 301, 'Shevach' );
+		// Keep whatever followed the slug (page/2, feed, endpoints) and the query string.
+		$rest = array_slice( $segments, (int) $index + 1 );
+		if ( $rest ) {
+			$target = user_trailingslashit( trailingslashit( $target ) . implode( '/', $rest ) );
+		}
+		wp_safe_redirect( Links::with_request_query( $target ), 301, 'Shevach' );
 		exit;
 	}
 

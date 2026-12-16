@@ -8,7 +8,7 @@ pass=0; fail=0
 
 check() { # name url expected_code [expected_location_substring] [body_grep]
   local name="$1" url="$2" code="$3" loc="${4:-}" body="${5:-}"
-  local out; out=$(curl -s -o /tmp/shevach-body.html -w '%{http_code} %{redirect_url}' "$url")
+  local out; out=$(curl -g -s -o /tmp/shevach-body.html -w '%{http_code} %{redirect_url}' "$url")
   local got_code="${out%% *}" got_loc="${out#* }"
   local ok=1
   [ "$got_code" = "$code" ] || ok=0
@@ -16,6 +16,11 @@ check() { # name url expected_code [expected_location_substring] [body_grep]
   if [ -n "$body" ]; then grep -q -- "$body" /tmp/shevach-body.html || ok=0; fi
   if [ $ok = 1 ]; then pass=$((pass+1)); echo "PASS  $name";
   else fail=$((fail+1)); echo "FAIL  $name -> $got_code $got_loc (want $code ${loc} ${body})"; fi
+}
+
+absent() { # name url text  -> passes when text is NOT in the body
+  curl -s -o /tmp/shevach-body.html "$2"
+  if grep -q -- "$3" /tmp/shevach-body.html; then fail=$((fail+1)); echo "FAIL  $1 (found '$3')"; else pass=$((pass+1)); echo "PASS  $1"; fi
 }
 
 he() { python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$1"; }
@@ -46,6 +51,20 @@ check "EN page unaffected"          "$BASE/about-us/"                         20
 check "EN cat unaffected"           "$BASE/product-category/fruit/"           200
 check "hreflang he present"         "$BASE/about-us/"                         200 "" 'hreflang="he"'
 check "switcher on EN page -> HE"   "$BASE/about-us/"                         200 "" "/he/$(he 'אודותינו' | tr 'A-F' 'a-f')/"
+check "nested query args keep page"  "$BASE/he/product-category/$(he "פירות")/?filters%5Bcolor%5D%5B%5D=red" 200 "" 'hreflang="he"'
+check "literal nested brackets no 500" "$BASE/about-us/?filters[color][]=red" 200 "" 'hreflang="he"'
+check "switcher keeps nested query"  "$BASE/about-us/?filters%5Bcolor%5D%5B%5D=red" 200 "" 'filters%5Bcolor%5D%5B%5D=red'
+check "EN slug redirect keeps page+query" "$BASE/he/product-category/fruit/page/2/?min_price=20" 301 "/page/2/?min_price=20"
+check "EN slug redirect uses HE path"     "$BASE/he/product-category/fruit/page/2/?min_price=20" 301 "/he/product-category/%d7%a4"
+# Password-protected page: the Hebrew translation must stay locked.
+pid=$($WP post list --post_type=page --name=secret-test --field=ID)
+if [ -z "$pid" ]; then
+  pid=$($WP post create --post_type=page --post_status=publish --post_title='Secret test' --post_name=secret-test --post_password=pw --post_content='english-secret' --porcelain)
+  $WP post meta update "$pid" _shevach_he_content 'hebrew-secret-text' >/dev/null
+  $WP post meta update "$pid" _shevach_he_excerpt 'hebrew-secret-excerpt' >/dev/null
+fi
+check  "HE protected page shows form"  "$BASE/he/secret-test/"             200 "" 'post_password'
+absent "HE protected content hidden"   "$BASE/he/secret-test/"             'hebrew-secret-text'
 check "HE 404 stays 404"            "$BASE/he/no-such-page-xyz/"              404
 check "EN wp-json reachable"        "$BASE/wp-json/"                          200
 check "HE wp-json reachable"        "$BASE/he/wp-json/"                       200

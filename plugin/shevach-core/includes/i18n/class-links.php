@@ -113,13 +113,7 @@ final class Links {
 	public static function current_url_in( string $lang ): string {
 		$url = Language::run_in( $lang, array( self::class, 'queried_object_url' ) );
 		if ( is_string( $url ) && '' !== $url ) {
-			$query = isset( $_SERVER['QUERY_STRING'] ) ? sanitize_text_field( wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
-			if ( '' !== $query ) {
-				parse_str( $query, $args );
-				unset( $args['lang'] );
-				$url = $args ? add_query_arg( array_map( 'rawurlencode', $args ), $url ) : $url;
-			}
-			return $url;
+			return self::with_request_query( $url );
 		}
 
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
@@ -130,6 +124,33 @@ final class Links {
 			$uri = substr( $uri, strlen( $home_path ) );
 		}
 		return self::localize_url( self::site_root() . '/' . ltrim( $uri, '/' ), $lang );
+	}
+
+	/**
+	 * Append the current request's query string (without "lang") to a URL.
+	 *
+	 * The raw query string is kept as is, so nested parameters such as
+	 * filters[color][]=red survive. Callers escape the URL on output.
+	 *
+	 * @param string $url Target URL (without query string).
+	 */
+	public static function with_request_query( string $url ): string {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Re-encoded by esc_url_raw() below.
+		$query = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
+		if ( '' === $query ) {
+			return $url;
+		}
+		$pairs = array_filter(
+			explode( '&', $query ),
+			static function ( string $pair ): bool {
+				$name = strtolower( rawurldecode( (string) strtok( $pair, '=' ) ) );
+				return '' !== $pair && 'lang' !== $name;
+			}
+		);
+		if ( ! $pairs ) {
+			return $url;
+		}
+		return esc_url_raw( $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs ) );
 	}
 
 	/**

@@ -172,7 +172,7 @@ final class Content {
 	 */
 	public static function filter_excerpt( $excerpt, $post = null ): string {
 		$id = $post instanceof \WP_Post ? $post->ID : 0;
-		if ( ! $id || ! self::is_translatable_post( $id ) ) {
+		if ( ! $id || ! self::is_translatable_post( $id ) || post_password_required( $id ) ) {
 			return (string) $excerpt;
 		}
 		return self::post_value( $id, self::META_EXCERPT ) ?? (string) $excerpt;
@@ -185,8 +185,8 @@ final class Content {
 	 */
 	public static function filter_content( $content ): string {
 		$id = (int) get_the_ID();
-		if ( ! $id || ! in_the_loop() || ! self::is_translatable_post( $id ) ) {
-			return (string) $content;
+		if ( ! $id || ! in_the_loop() || ! self::is_translatable_post( $id ) || post_password_required( $id ) ) {
+			return (string) $content; // Keeps the password form for protected posts.
 		}
 		return self::post_value( $id, self::META_CONTENT ) ?? (string) $content;
 	}
@@ -226,7 +226,11 @@ final class Content {
 	 * @param \WC_Product $product Product.
 	 */
 	public static function filter_product_short( $value, $product ): string {
-		return self::post_value( (int) $product->get_id(), self::META_EXCERPT ) ?? (string) $value;
+		$id = (int) $product->get_id();
+		if ( post_password_required( $id ) ) {
+			return (string) $value;
+		}
+		return self::post_value( $id, self::META_EXCERPT ) ?? (string) $value;
 	}
 
 	/**
@@ -236,7 +240,11 @@ final class Content {
 	 * @param \WC_Product $product Product.
 	 */
 	public static function filter_product_description( $value, $product ): string {
-		return self::post_value( (int) $product->get_id(), self::META_CONTENT ) ?? (string) $value;
+		$id = (int) $product->get_id();
+		if ( post_password_required( $id ) ) {
+			return (string) $value;
+		}
+		return self::post_value( $id, self::META_CONTENT ) ?? (string) $value;
 	}
 
 	/**
