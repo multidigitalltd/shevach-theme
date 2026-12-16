@@ -15,6 +15,7 @@ use Shevach\Core\I18n\Links;
 use Shevach\Core\I18n\Router;
 use Shevach\Core\I18n\Seo;
 use Shevach\Core\I18n\Slugs;
+use Shevach\Core\Search\Search;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,6 +52,7 @@ final class Plugin {
 		Content::register();
 		Seo::register();
 		Contact_Form::register();
+		Search::register();
 
 		if ( is_admin() ) {
 			Settings::register();

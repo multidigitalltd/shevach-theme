@@ -1,0 +1,4 @@
+/* Product carousel rows (homepage rails, related products, up-sells). */
+.products-row { gap: 20px; grid-auto-columns: calc((100% - 4 * 20px) / 5); }
+@media (max-width: 1024px) { .products-row { grid-auto-columns: calc((100% - 2 * 20px) / 3); } }
+@media (max-width: 767px) { .products-row { gap: 12px; grid-auto-columns: calc((100% - 12px) / 2); } }

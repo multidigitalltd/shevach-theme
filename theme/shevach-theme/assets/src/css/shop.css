@@ -1,0 +1,72 @@
+/* Shop, product categories/tags and product search results. */
+@import "_product-card.css";
+
+.archive-header { padding-block: 2px 24px; }
+.archive-header .section-title { margin: 0 0 14px; }
+.archive-header__description { max-inline-size: 70ch; margin-block-start: 16px; color: var(--c-text-muted); }
+
+.shop-layout { display: grid; gap: 30px; grid-template-columns: 245px minmax(0, 1fr); align-items: start; padding-block-end: 60px; }
+.shop-main { grid-column: 2; }
+
+/* Side navigation: the live site leaves this column empty; here it lists the sub-categories. */
+.shop-nav { position: sticky; inset-block-start: 20px; }
+.shop-nav__title { margin: 0 0 10px; font-size: 1.25rem; font-weight: var(--fw-bold); }
+.shop-nav__title a { color: #000; text-decoration: none; }
+.shop-nav__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.shop-nav__link {
+  display: block; padding: 7px 12px; border-radius: var(--radius);
+  color: #000; text-decoration: none; font-size: 1rem;
+}
+.shop-nav__link:hover { background: #fff; }
+.shop-nav__link[aria-current="page"] { background: var(--c-primary-soft); font-weight: var(--fw-semibold); }
+
+/* Toolbar: sorting on the end side. */
+.shop-toolbar { display: flex; justify-content: flex-end; margin-block-end: 20px; }
+.woocommerce-ordering { display: flex; align-items: center; gap: 8px; }
+.woocommerce-ordering .select { position: relative; display: inline-flex; align-items: center; }
+.woocommerce-ordering .orderby {
+  appearance: none; min-inline-size: 190px; min-block-size: 40px; padding-block: 6px; padding-inline: 0 28px;
+  border: 0; border-block-end: 1px solid #d9d9d9; background: transparent;
+  font-size: 0.9375rem; font-weight: var(--fw-semibold); cursor: pointer;
+}
+.woocommerce-ordering .icon { position: absolute; inset-inline-end: 4px; pointer-events: none; }
+.woocommerce-ordering__submit {
+  min-block-size: 36px; padding-inline: 14px; border: 0; border-radius: var(--radius-pill);
+  background: var(--c-lime); color: var(--c-on-lime); font-weight: var(--fw-semibold);
+}
+
+/* Grid: 4 columns like the live site. */
+.products-grid { display: grid; gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.products-grid .product-card__body { padding-block-end: 16px; }
+
+/* Pagination. */
+.woocommerce-pagination { margin-block-start: 30px; }
+.woocommerce-pagination ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.woocommerce-pagination .page-numbers {
+  display: grid; place-items: center; min-inline-size: 34px; block-size: 34px; padding-inline: 6px;
+  border-radius: 4px; color: #000; font-size: 0.875rem; font-weight: var(--fw-semibold); text-decoration: none;
+}
+.woocommerce-pagination a.page-numbers:hover { background: #fff; }
+.woocommerce-pagination .page-numbers.current { background: var(--c-primary); color: #000; }
+
+.woocommerce-no-products-found .woocommerce-info { margin-block-start: 0; }
+
+@media (max-width: 1024px) {
+  .shop-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .shop-main { grid-column: auto; }
+  .shop-nav { position: static; }
+  .shop-nav__title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .shop-nav__list {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block-end: 4px;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+  }
+  .shop-nav__list::-webkit-scrollbar { display: none; }
+  .shop-nav__link { padding: 6px 14px; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: #fff; white-space: nowrap; font-size: 0.9375rem; }
+  .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .archive-header { padding-block: 0 16px; }
+  .products-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .products-grid .product-card__body { padding: 10px 10px 12px; }
+  .breadcrumb p { font-size: 0.9375rem; }
+}

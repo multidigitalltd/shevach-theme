@@ -55,4 +55,6 @@ tools/i18n/build.sh   # .pot -> .po (dictionary in tools/i18n/fill-he.py) -> .mo
 ```bash
 tools/test-i18n.sh http://localhost:8080      # language engine (31 checks)
 tools/test-contact.sh http://localhost:8080   # contact form: nonce, honeypot, rate limit, no-JS fallback
+tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage and shop pages, EN/HE, desktop/mobile
+                                              # (uses the preinstalled Playwright; npm install adds axe-core)
 ```

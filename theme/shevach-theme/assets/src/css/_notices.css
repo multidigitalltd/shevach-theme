@@ -1,0 +1,25 @@
+/* WooCommerce notices (added to cart, errors) and breadcrumb: can appear on any page. */
+.woocommerce-notices-wrapper:empty { display: none; }
+.woocommerce-message, .woocommerce-info, .woocommerce-error {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  margin: 0 0 20px; padding: 14px 18px; list-style: none;
+  border-radius: var(--radius); border-inline-start: 4px solid var(--c-primary); background: #fff; box-shadow: var(--shadow);
+}
+.woocommerce-info { border-color: var(--c-accent); }
+.woocommerce-error { display: block; border-color: #b3261e; }
+.woocommerce-error li + li { margin-block-start: 6px; }
+.woocommerce-message .button, .woocommerce-info .button {
+  display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: 18px;
+  border-radius: var(--radius-pill); background: var(--c-lime); color: var(--c-on-lime);
+  font-weight: var(--fw-semibold); text-decoration: none;
+}
+.woocommerce-message .button:hover { background: var(--c-lime-2); }
+.woocommerce-message a:not(.button), .woocommerce-error a { color: inherit; }
+
+.breadcrumb p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 1.125rem; }
+.breadcrumb a { color: #000; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb__current { font-weight: var(--fw-semibold); }
+.breadcrumb__sep { color: var(--c-text-muted); }
+
+.js .no-js-only { display: none; }
