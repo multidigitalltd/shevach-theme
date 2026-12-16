@@ -80,3 +80,10 @@ function shevach_site_info( string $key ): string {
 function shevach_contact_form( array $args = array() ): string {
 	return Form::render( $args );
 }
+
+/**
+ * Live search suggestions endpoint for the current language.
+ */
+function shevach_search_endpoint(): string {
+	return \Shevach\Core\Search\Search::endpoint();
+}

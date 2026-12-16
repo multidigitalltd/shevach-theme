@@ -1,0 +1,120 @@
+const { chromium } = require('playwright');
+const axe = require('axe-core');
+/**
+ * Shop pages in a real browser (EN/HE, desktop/mobile): axe, one H1, no overflow, no JS
+ * errors, sorting, variation form, quantity, sticky bar, add to cart, live search.
+ * Needs the Hebrew site open (tools/test-browser.sh does that). Usage: node tools/browser/test-shop.js [base]
+ */
+const base = (process.argv[2] || 'http://localhost:8080').replace(/\/$/, '');
+const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+(async () => {
+  const b = await chromium.launch();
+  const out = [];
+  const ok = (name, cond) => out.push((cond ? 'PASS ' : 'FAIL ') + name);
+  async function audit(p, label) {
+    await p.addScriptTag({ content: axe.source });
+    const res = await p.evaluate(async (tags) => (await axe.run(document, { runOnly: tags })).violations.map(v => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`), AXE);
+    ok(`${label}: axe 0 violations ${res.length ? '\n   ' + res.join('\n   ') : ''}`, res.length === 0);
+    const h1 = await p.locator('h1').count();
+    ok(`${label}: one h1 (${h1})`, h1 === 1);
+    ok(`${label}: no horizontal overflow`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  async function page(width, errs) {
+    const ctx = await b.newContext({ viewport: { width, height: 900 } });
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/ytimg|youtube|wordpress\.org/.test(m.text())) errs.push(m.text()); });
+    return p;
+  }
+  // Hebrew URLs from the hreflang links.
+  const probe = await b.newPage();
+  const urls = { en: { cat: base + '/product-category/fruit/', variable: base + '/product/japanese-sweet-potato/', simple: base + '/product/sliced-pineapple/' }, he: {} };
+  for (const k of Object.keys(urls.en)) {
+    await probe.goto(urls.en[k]);
+    urls.he[k] = await probe.evaluate(() => document.querySelector('link[hreflang="he"]')?.href || '');
+  }
+  await probe.close();
+
+  for (const lang of ['en', 'he']) {
+    if (!urls[lang].cat) { ok(`${lang}: hreflang URLs found`, false); continue; }
+    for (const width of [1440, 393]) {
+      const label = `${lang.toUpperCase()} ${width}`;
+      const errs = [];
+      const p = await page(width, errs);
+
+      // ---- Category ----
+      await p.goto(urls[lang].cat, { waitUntil: 'load' });
+      await audit(p, `${label} category`);
+      ok(`${label} category: 4/3/2 col grid has products`, (await p.locator('.products-grid > li').count()) > 4);
+      ok(`${label} category: breadcrumb current`, (await p.locator('.breadcrumb [aria-current="page"]').count()) === 1);
+      await Promise.all([p.waitForURL(/orderby=price/, { timeout: 8000 }).catch(() => {}), p.selectOption('.woocommerce-ordering select', 'price')]);
+      await p.waitForLoadState('load');
+      ok(`${label} category: sort submits on change`, /orderby=price/.test(p.url()));
+      const prices = await p.$$eval('.products-grid .product-card__price', els => els.slice(0, 6).map(e => parseFloat((e.textContent.match(/[\d.]+/) || ['0'])[0])));
+      ok(`${label} category: sorted by price (${prices.join(',')})`, prices.every((v, i) => i === 0 || v >= prices[i - 1]));
+
+      // ---- Variable product ----
+      await p.goto(urls[lang].variable, { waitUntil: 'load' });
+      await audit(p, `${label} variable`);
+      const select = '.variations select';
+      await p.click('.single_add_to_cart_button', { force: true });
+      ok(`${label} variable: submit blocked without choice + message`, (await p.evaluate(() => document.querySelector('.reset_variations_alert').textContent.length > 0)) && p.url().indexOf('add-to-cart') === -1);
+      ok(`${label} variable: focus moved to the option`, await p.evaluate(() => document.activeElement.matches('.variations select')));
+      const value = await p.$eval(select, s => [...s.options].find(o => o.value && !o.disabled).value);
+      await p.selectOption(select, value);
+      ok(`${label} variable: variation_id set`, (await p.inputValue('input.variation_id')) !== '');
+      ok(`${label} variable: variation price shown`, await p.evaluate(() => !!document.querySelector('.single_variation .woocommerce-variation-price .amount')));
+      ok(`${label} variable: button enabled`, await p.evaluate(() => !document.querySelector('.single_add_to_cart_button').classList.contains('disabled')));
+      ok(`${label} variable: clear button visible`, await p.isVisible('.reset_variations'));
+      await audit(p, `${label} variable (chosen)`);
+      await p.click('.reset_variations');
+      ok(`${label} variable: clear resets`, (await p.inputValue('input.variation_id')) === '' && !(await p.isVisible('.reset_variations')));
+      await p.selectOption(select, value);
+      await p.click('.qty-btn[data-qty="1"]');
+      ok(`${label} variable: qty + works`, (await p.inputValue('.quantity .qty')) === '2');
+      await p.click('.qty-btn[data-qty="-1"]');
+      ok(`${label} variable: qty - works`, (await p.inputValue('.quantity .qty')) === '1');
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+      await p.waitForTimeout(400);
+      ok(`${label} variable: sticky bar appears`, await p.evaluate(() => document.querySelector('[data-sticky-atc]').classList.contains('is-visible')));
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.waitForTimeout(400);
+      ok(`${label} variable: sticky bar hides at top`, await p.evaluate(() => !document.querySelector('[data-sticky-atc]').classList.contains('is-visible') && getComputedStyle(document.querySelector('[data-sticky-atc]')).visibility === 'hidden'));
+      await Promise.all([p.waitForNavigation(), p.click('.single_add_to_cart_button')]);
+      ok(`${label} variable: added to cart notice`, (await p.locator('.woocommerce-message').count()) === 1);
+      await p.waitForTimeout(600);
+      ok(`${label} variable: cart count badge`, await p.evaluate(() => { const b = document.querySelector('[data-cart-count]'); return b && !b.hidden && +b.textContent > 0; }));
+
+      // ---- Simple product via sticky bar ----
+      await p.goto(urls[lang].simple, { waitUntil: 'load' });
+      await audit(p, `${label} simple`);
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+      await p.waitForTimeout(400);
+      await Promise.all([p.waitForNavigation(), p.click('[data-sticky-button]')]);
+      ok(`${label} simple: sticky bar adds to cart`, (await p.locator('.woocommerce-message').count()) === 1);
+
+      // ---- Live search ----
+      const input = width > 1024 ? '.mainbar__search input[type="search"]' : 'header input[type="search"] >> visible=true';
+      await p.locator(input).first().click();
+      await p.keyboard.type(lang === 'he' ? 'לחמניות' : 'apple', { delay: 30 });
+      await p.waitForSelector('.search-suggest:not([hidden])', { timeout: 4000 }).catch(() => {});
+      const count = await p.locator('.search-suggest:not([hidden]) [role="option"]').count();
+      ok(`${label} search: suggestions shown (${count})`, count > 1);
+      if (count < 2) { await p.context().close(); continue; }
+      ok(`${label} search: aria-expanded`, (await p.locator(input).first().getAttribute('aria-expanded')) === 'true');
+      await audit(p, `${label} search open`);
+      await p.keyboard.press('ArrowDown');
+      ok(`${label} search: activedescendant`, !!(await p.locator(input).first().getAttribute('aria-activedescendant')));
+      const target = await p.evaluate(() => document.querySelector('.search-suggest [aria-selected="true"]')?.getAttribute('data-url'));
+      await Promise.all([p.waitForNavigation(), p.keyboard.press('Enter')]);
+      ok(`${label} search: Enter opens product`, decodeURI(p.url()) === decodeURI(target));
+      ok(`${label}: no JS errors ${errs.join(';')}`, errs.length === 0);
+      await p.context().close();
+    }
+  }
+  await b.close();
+  console.log(out.join('\n'));
+  const passed = out.filter(l => l.startsWith('PASS')).length;
+  console.log(`\n${passed}/${out.length} passed`);
+  process.exitCode = passed === out.length ? 0 : 1;
+})();

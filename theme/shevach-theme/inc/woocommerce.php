@@ -16,26 +16,74 @@ add_filter(
 	}
 );
 
-/*
- * WooCommerce's jQuery scripts (add-to-cart, blockUI, cookie, woocommerce.js) are only
- * needed on store pages. Elsewhere they would pull render-blocking jQuery into <head>.
- * The theme's product cards add to cart with a plain link (no JS required).
+/**
+ * Whether this request needs WooCommerce's jQuery scripts.
+ *
+ * Only cart, checkout and account (phase 5, payment/delivery plugins) do. The shop and
+ * product pages use the theme's vanilla JS (quantity, gallery, variations), so no
+ * render-blocking jQuery is loaded there. A variable product whose variations are loaded
+ * over AJAX (more than the woocommerce_ajax_variation_threshold) keeps WooCommerce's script.
  */
-add_action(
-	'wp_enqueue_scripts',
-	static function () {
-		if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) {
-			return;
+function shevach_theme_needs_wc_jquery(): bool {
+	if ( is_cart() || is_checkout() || is_account_page() ) {
+		return true;
+	}
+	if ( is_product() ) {
+		$product = wc_get_product( get_queried_object_id() );
+		if ( $product && $product->is_type( 'variable' ) ) {
+			$threshold = (int) apply_filters( 'woocommerce_ajax_variation_threshold', 30, $product ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter.
+			return count( $product->get_children() ) > $threshold;
 		}
-		foreach ( array( 'woocommerce', 'wc-add-to-cart', 'jquery-blockui', 'js-cookie', 'wc-cart-fragments' ) as $handle ) {
+	}
+	/**
+	 * Force WooCommerce's jQuery scripts on (e.g. for a plugin that needs them).
+	 *
+	 * @param bool $needs Default false.
+	 */
+	return (bool) apply_filters( 'shevach_theme_needs_wc_jquery', false );
+}
+
+/**
+ * Dequeue WooCommerce's jQuery scripts where the theme's vanilla JS replaces them.
+ *
+ * Runs twice: at enqueue time and again before footer scripts print, because the
+ * variable add-to-cart template enqueues its script while the page renders.
+ */
+function shevach_theme_dequeue_wc_scripts(): void {
+	if ( shevach_theme_needs_wc_jquery() ) {
+		return;
+	}
+		$handles = array(
+			'woocommerce',
+			'wc-add-to-cart',
+			'wc-add-to-cart-variation',
+			'wp-util',
+			'wc-single-product',
+			'wc-cart-fragments',
+			'jquery-blockui',
+			'js-cookie',
+			'wc-flexslider',
+			'flexslider',
+			'wc-photoswipe',
+			'photoswipe',
+			'wc-photoswipe-ui-default',
+			'photoswipe-ui-default',
+			'wc-zoom',
+			'zoom',
+		);
+		foreach ( $handles as $handle ) {
 			wp_dequeue_script( $handle );
 		}
-	},
-	99
-);
+		wp_dequeue_style( 'photoswipe' );
+		wp_dequeue_style( 'photoswipe-default-skin' );
+}
+add_action( 'wp_enqueue_scripts', 'shevach_theme_dequeue_wc_scripts', 99 );
+add_action( 'wp_footer', 'shevach_theme_dequeue_wc_scripts', 1 );
 
 // Prices like the live site: "50 ₪" and "14.90 ₪".
 add_filter( 'woocommerce_price_trim_zeros', '__return_true' );
+
+require SHEVACH_THEME_DIR . '/inc/shop.php';
 
 // No sidebars in this design.
 remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );

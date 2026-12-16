@@ -17,7 +17,7 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 0. Reference & baseline — `docs/phase0/`
 1. Theme + plugin skeleton, language engine — `docs/phase1/`
 2. Header, footer, homepage, contact form — `docs/phase2/`
-3. Shop / category / product
+3. Shop / category / product, live search — `docs/phase3/`
 4. Side cart, labels, WhatsApp (plugin)
 5. Cart, checkout, account (staging)
 6. Content pages

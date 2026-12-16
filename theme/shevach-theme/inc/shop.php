@@ -1,0 +1,228 @@
+<?php
+/**
+ * Shop, category and product page layout (hooks only; markup lives in woocommerce/).
+ *
+ * @package Shevach\Theme
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// ---------------------------------------------------------------------------
+// Archives (shop, categories, tags, product search).
+// ---------------------------------------------------------------------------
+
+// Live site: 4 columns, 48 products per page.
+add_filter(
+	'loop_shop_per_page',
+	static function () {
+		return 48;
+	},
+	20
+);
+add_filter(
+	'loop_shop_columns',
+	static function () {
+		return 4;
+	}
+);
+
+// The archive template prints its own breadcrumb and title; no result count (live has none).
+remove_action( 'woocommerce_before_main_content', 'woocommerce_breadcrumb', 20 );
+remove_action( 'woocommerce_before_shop_loop', 'woocommerce_result_count', 20 );
+remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30 );
+remove_action( 'woocommerce_archive_description', 'woocommerce_taxonomy_archive_description', 10 );
+remove_action( 'woocommerce_archive_description', 'woocommerce_product_archive_description', 10 );
+remove_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archive_header', 10 );
+
+// Sorting options as on the live site (no rating sort).
+add_filter(
+	'woocommerce_catalog_orderby',
+	static function ( $options ) {
+		unset( $options['rating'] );
+		return $options;
+	}
+);
+
+// Pagination: arrows instead of text, accessible names.
+add_filter(
+	'woocommerce_pagination_args',
+	static function ( $args ) {
+		$args['prev_text'] = shevach_theme_icon( is_rtl() ? 'chevron-right' : 'chevron-left', 18 ) . '<span class="screen-reader-text">' . esc_html__( 'Previous page', 'shevach-theme' ) . '</span>';
+		$args['next_text'] = shevach_theme_icon( is_rtl() ? 'chevron-left' : 'chevron-right', 18 ) . '<span class="screen-reader-text">' . esc_html__( 'Next page', 'shevach-theme' ) . '</span>';
+		$args['end_size']  = 1;
+		$args['mid_size']  = 1;
+		return $args;
+	}
+);
+
+// Breadcrumb: "Home / Category / Product".
+add_filter(
+	'woocommerce_breadcrumb_defaults',
+	static function ( $defaults ) {
+		$defaults['delimiter']   = '<span class="breadcrumb__sep" aria-hidden="true">/</span>';
+		$defaults['wrap_before'] = '<nav class="breadcrumb" aria-label="' . esc_attr__( 'Breadcrumb', 'shevach-theme' ) . '"><p>';
+		$defaults['wrap_after']  = '</p></nav>';
+		return $defaults;
+	}
+);
+
+/**
+ * Sub-categories for the archive side navigation.
+ *
+ * On a category: its children (or its siblings when it has none). On the shop: top level.
+ *
+ * @return array{title: string, url: string, items: array<int, array{name: string, url: string, count: int, current: bool}>}
+ */
+function shevach_theme_archive_nav(): array {
+	$current = is_product_category() ? get_queried_object() : null;
+	$parent  = 0;
+	$title   = __( 'Categories', 'shevach-theme' );
+	$url     = (string) wc_get_page_permalink( 'shop' );
+	if ( $current instanceof WP_Term ) {
+		$has_children = (bool) get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'parent'     => $current->term_id,
+				'hide_empty' => true,
+				'fields'     => 'ids',
+				'number'     => 1,
+			)
+		);
+		$parent       = $has_children ? (int) $current->term_id : (int) $current->parent;
+		if ( $parent ) {
+			$parent_term = get_term( $parent, 'product_cat' );
+			if ( $parent_term instanceof WP_Term ) {
+				$title = $parent_term->name;
+				$url   = (string) get_term_link( $parent_term );
+			}
+		}
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'parent'     => $parent,
+			'hide_empty' => true,
+			'menu_order' => 'ASC',
+			'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
+		)
+	);
+	$items = array();
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
+		$items[] = array(
+			'name'    => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ),
+			'url'     => (string) get_term_link( $term ),
+			'count'   => (int) $term->count,
+			'current' => $current instanceof WP_Term && $current->term_id === $term->term_id,
+		);
+	}
+	return array(
+		'title' => html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ),
+		'url'   => $url,
+		'items' => $items,
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Single product.
+// ---------------------------------------------------------------------------
+
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_rating', 10 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_sharing', 50 );
+add_action( 'woocommerce_single_product_summary', 'woocommerce_breadcrumb', 1 );
+
+// No tabs: the live site shows no description block (its descriptions repeat the size
+// text the chosen variation already shows; they still feed the product schema and meta).
+// A theme option can turn a plain description section on.
+remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
+add_action(
+	'woocommerce_after_single_product_summary',
+	static function () {
+		global $product;
+		/**
+		 * Show the long description below the product summary.
+		 *
+		 * @param bool       $show    Default false (as on the live site).
+		 * @param WC_Product $product Product.
+		 */
+		if ( ! $product instanceof WC_Product || ! apply_filters( 'shevach_theme_show_product_description', false, $product ) ) {
+			return;
+		}
+		if ( '' === trim( (string) $product->get_description() ) ) {
+			return;
+		}
+		echo '<section class="product-description" aria-labelledby="product-description-title">';
+		echo '<h2 id="product-description-title" class="product-description__title">' . esc_html__( 'Description', 'shevach-theme' ) . '</h2>';
+		echo '<div class="entry-content">';
+		the_content();
+		echo '</div></section>';
+	},
+	10
+);
+
+// Related products: a carousel of 12 (live: "More products you might like").
+add_filter(
+	'woocommerce_output_related_products_args',
+	static function ( $args ) {
+		$args['posts_per_page'] = 12;
+		$args['columns']        = 7;
+		return $args;
+	}
+);
+
+// Sale flash is shown inside our gallery, which also prints its own thumbnails.
+remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
+remove_action( 'woocommerce_product_thumbnails', 'woocommerce_show_product_thumbnails', 20 );
+
+// Sticky add-to-cart bar (shown when the main button scrolls out of view).
+add_action(
+	'woocommerce_after_single_product',
+	static function () {
+		get_template_part( 'template-parts/product-sticky-bar' );
+	}
+);
+
+// Quantity: "-" and "+" buttons around the number field (product page only; cart in phase 5).
+add_action(
+	'woocommerce_before_quantity_input_field',
+	static function () {
+		if ( is_product() ) {
+			echo '<button type="button" class="qty-btn" data-qty="-1" tabindex="-1" aria-hidden="true">−</button>';
+		}
+	}
+);
+add_action(
+	'woocommerce_after_quantity_input_field',
+	static function () {
+		if ( is_product() ) {
+			echo '<button type="button" class="qty-btn" data-qty="1" tabindex="-1" aria-hidden="true">+</button>';
+		}
+	}
+);
+
+// Variation "Clear" link: a real button, with an icon (live: "× Clear").
+add_filter(
+	'woocommerce_reset_variations_link',
+	static function () {
+		// Passed through wp_kses_post() by WooCommerce, so no SVG here.
+		return '<button type="button" class="reset_variations" aria-label="' . esc_attr__( 'Clear options', 'shevach-theme' ) . '"><span aria-hidden="true">×</span> ' . esc_html__( 'Clear', 'shevach-theme' ) . '</button>';
+	}
+);
+
+// Messages for the theme's variation script (product.js), which replaces WooCommerce's.
+add_action(
+	'wp_enqueue_scripts',
+	static function () {
+		if ( ! is_product() || ! wp_script_is( 'shevach-product', 'enqueued' ) ) {
+			return;
+		}
+		$messages = array(
+			'selectOptions' => esc_html__( 'Please choose an option before adding this product to your cart.', 'shevach-theme' ),
+			'unavailable'   => esc_html__( 'Sorry, this option is unavailable. Please choose another one.', 'shevach-theme' ),
+			'noMatch'       => esc_html__( 'Sorry, no product matches your choice. Please choose another option.', 'shevach-theme' ),
+			'cleared'       => esc_html__( 'Product options cleared.', 'shevach-theme' ),
+		);
+		wp_add_inline_script( 'shevach-product', 'window.shevachProduct=' . wp_json_encode( $messages ) . ';', 'before' );
+	},
+	20
+);
