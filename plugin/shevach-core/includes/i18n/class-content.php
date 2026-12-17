@@ -54,7 +54,12 @@ final class Content {
 		 *
 		 * @param array<int, string> $taxonomies Taxonomy names.
 		 */
-		return (array) apply_filters( 'shevach_translatable_taxonomies', array( 'product_cat', 'product_tag', 'product_brand', 'category', 'post_tag' ) );
+		$taxonomies = array( 'product_cat', 'product_tag', 'product_brand', 'category', 'post_tag' );
+		if ( function_exists( 'wc_get_attribute_taxonomy_names' ) ) {
+			// Product attribute values (e.g. pa_sizes: "Kg" / "ק\"ג").
+			$taxonomies = array_merge( $taxonomies, wc_get_attribute_taxonomy_names() );
+		}
+		return (array) apply_filters( 'shevach_translatable_taxonomies', $taxonomies );
 	}
 
 	/**
