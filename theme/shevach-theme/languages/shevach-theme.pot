@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.7.0\n"
+"Project-Id-Version: Shevach 0.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T12:00:20+00:00\n"
+"POT-Creation-Date: 2026-12-17T15:26:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -89,7 +89,7 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #: footer.php:92
-#: inc/template-tags.php:214
+#: inc/template-tags.php:250
 #: template-parts/side-cart.php:35
 msgid "Cart"
 msgstr ""
@@ -389,30 +389,30 @@ msgid "Language"
 msgstr ""
 
 #. translators: %d: number of products
-#: inc/template-tags.php:170
+#: inc/template-tags.php:206
 #, php-format
 msgid "%d products found. Use the arrow keys to browse."
 msgstr ""
 
 #. translators: %d: number of products
-#: inc/template-tags.php:171
+#: inc/template-tags.php:207
 msgid "No products found"
 msgstr ""
 
-#: inc/template-tags.php:172
+#: inc/template-tags.php:208
 msgid "Show all results"
 msgstr ""
 
-#: inc/template-tags.php:175
+#: inc/template-tags.php:211
 msgid "Search products"
 msgstr ""
 
-#: inc/template-tags.php:178
-#: inc/template-tags.php:180
+#: inc/template-tags.php:214
+#: inc/template-tags.php:216
 msgid "Search"
 msgstr ""
 
-#: inc/template-tags.php:207
+#: inc/template-tags.php:243
 #: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr ""
@@ -528,12 +528,12 @@ msgstr ""
 msgid "Read more"
 msgstr ""
 
-#: template-parts/product-rail.php:31
+#: template-parts/product-rail.php:39
 msgid "All Products"
 msgstr ""
 
 #. translators: %s: section title
-#: template-parts/product-rail.php:35
+#: template-parts/product-rail.php:43
 #, php-format
 msgid "in %s"
 msgstr ""

@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const axe = require('axe-core');
+const { execSync } = require('child_process');
 /**
  * Phase 5 cart / checkout / account in a real browser (EN/HE, desktop/mobile): empty cart,
  * quantity auto-update, coupon, checkout validation (errors above the form, fields marked),
@@ -100,6 +101,12 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.click('#place_order');
       await p.waitForURL(/order-received/, { timeout: 20000 }).catch(() => {});
       ok(`${label} order: thank-you page in the same language`, /order-received/.test(p.url()) && (lang === 'he') === p.url().includes('/he/'));
+      // The order remembers its language (customer emails follow it). Needs WP-CLI: SHEVACH_WP.
+      const orderId = (p.url().match(/order-received\/(\d+)/) || [])[1];
+      if (process.env.SHEVACH_WP && orderId) {
+        const saved = execSync(`${process.env.SHEVACH_WP} eval 'echo wc_get_order(${Number(orderId)})->get_meta("_shevach_lang");'`).toString().trim();
+        ok(`${label} order: language saved on the order (${saved})`, saved === lang);
+      }
       ok(`${label} order: overview shown`, (await p.locator('.woocommerce-order-overview').count()) === 1);
       ok(`${label} order: one h1`, (await p.locator('h1').count()) === 1);
       await audit(p, `${label} thank-you`);
