@@ -153,11 +153,15 @@ function shevach_theme_phone_link( string $class_name, string $icon = 'phone' ):
  * Product search form (a real form: works without JavaScript).
  *
  * @param string $class_name CSS class.
+ * @param string $label      Accessible name of the search landmark; give one when a page has two.
  */
-function shevach_theme_search_form( string $class_name ): void {
+function shevach_theme_search_form( string $class_name, string $label = '' ): void {
 	$id = 'search-' . wp_unique_id();
 	?>
 	<form role="search" method="get" class="search-pill <?php echo esc_attr( $class_name ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>"
+		<?php if ( '' !== $label ) : ?>
+			aria-label="<?php echo esc_attr( $label ); ?>"
+		<?php endif; ?>
 		<?php if ( function_exists( 'shevach_search_endpoint' ) && class_exists( 'WooCommerce' ) ) : ?>
 			data-suggest="<?php echo esc_url( shevach_search_endpoint() ); ?>"
 			data-label-results="<?php /* translators: %d: number of products */ echo esc_attr__( '%d products found. Use the arrow keys to browse.', 'shevach-theme' ); ?>"

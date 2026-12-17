@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.5.0\n"
+"Project-Id-Version: Shevach 0.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T07:14:11+00:00\n"
+"POT-Creation-Date: 2026-12-17T09:18:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -36,23 +36,45 @@ msgstr ""
 msgid "Multi Digital"
 msgstr ""
 
-#: 404.php:13
-msgid "Page not found"
-msgstr "העמוד לא נמצא"
+#: 404.php:24
+msgid "Oops!"
+msgstr "אופס!"
 
-#: 404.php:14
-msgid "The page you were looking for does not exist."
-msgstr "העמוד שחיפשתם לא קיים."
+#: 404.php:25
+msgid "We can’t find what you’re looking for."
+msgstr "לא מצאנו את העמוד המבוקש."
 
-#: 404.php:15
+#: 404.php:27
+msgid "The page may have moved. Search for a product, or pick a category below."
+msgstr "ייתכן שהעמוד הועבר. אפשר לחפש מוצר או לבחור קטגוריה מהרשימה שלמטה."
+
+#: 404.php:28
+msgid "Search again"
+msgstr "חיפוש חוזר"
+
+#: 404.php:29
 msgid "Back to home"
 msgstr "חזרה לדף הבית"
+
+#: 404.php:33
+#: template-parts/header/rail.php:12
+msgid "Shop by category"
+msgstr "קנייה לפי קטגוריה"
+
+#: 404.php:37
+msgid "Previous categories"
+msgstr "הקטגוריות הקודמות"
+
+#: 404.php:62
+msgid "Next categories"
+msgstr "הקטגוריות הבאות"
 
 #: footer.php:21
 msgid "Let’s stay in touch"
 msgstr "דברו איתנו"
 
 #: footer.php:44
+#: page-templates/contact.php:53
 msgid "(opens navigation in a new tab)"
 msgstr "(פותח ניווט בכרטיסייה חדשה)"
 
@@ -69,7 +91,7 @@ msgid "(opens in a new tab)"
 msgstr "(נפתח בכרטיסייה חדשה)"
 
 #: footer.php:92
-#: inc/template-tags.php:207
+#: inc/template-tags.php:211
 #: template-parts/side-cart.php:35
 msgid "Cart"
 msgstr "סל קניות"
@@ -365,30 +387,30 @@ msgid "Language"
 msgstr "שפה"
 
 #. translators: %d: number of products
-#: inc/template-tags.php:163
+#: inc/template-tags.php:167
 #, php-format
 msgid "%d products found. Use the arrow keys to browse."
 msgstr "נמצאו %d מוצרים. אפשר לעבור ביניהם עם מקשי החיצים."
 
 #. translators: %d: number of products
-#: inc/template-tags.php:164
+#: inc/template-tags.php:168
 msgid "No products found"
 msgstr "לא נמצאו מוצרים"
 
-#: inc/template-tags.php:165
+#: inc/template-tags.php:169
 msgid "Show all results"
 msgstr "לכל התוצאות"
 
-#: inc/template-tags.php:168
+#: inc/template-tags.php:172
 msgid "Search products"
 msgstr "חיפוש מוצרים"
 
-#: inc/template-tags.php:171
-#: inc/template-tags.php:173
+#: inc/template-tags.php:175
+#: inc/template-tags.php:177
 msgid "Search"
 msgstr "חיפוש"
 
-#: inc/template-tags.php:200
+#: inc/template-tags.php:204
 #: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr "רשימת משאלות"
@@ -402,6 +424,18 @@ msgstr "תוצאות חיפוש עבור: %s"
 #: index.php:35
 msgid "Nothing found."
 msgstr "לא נמצאו תוצאות."
+
+#. Template Name of the theme
+msgid "Contact page"
+msgstr ""
+
+#: page-templates/contact.php:41
+msgid "Opening hours"
+msgstr "שעות פתיחה"
+
+#: page-templates/contact.php:48
+msgid "Address"
+msgstr "כתובת"
 
 #: template-parts/header/offcanvas.php:14
 #: template-parts/header/offcanvas.php:18
@@ -417,10 +451,6 @@ msgstr "סגירת התפריט"
 #, php-format
 msgid "Show subcategories of %s"
 msgstr "הצגת תתי־קטגוריות של %s"
-
-#: template-parts/header/rail.php:12
-msgid "Shop by category"
-msgstr "קנייה לפי קטגוריה"
 
 #: template-parts/header/rail.php:15
 msgid "All categories"
@@ -507,7 +537,7 @@ msgid "in %s"
 msgstr "ב%s"
 
 #: template-parts/side-cart.php:19
-#: template-parts/side-cart.php:66
+#: template-parts/side-cart.php:68
 msgid "Your cart is empty."
 msgstr "סל הקניות ריק."
 
@@ -559,27 +589,27 @@ msgstr "הפחתת יחידה של %s"
 msgid "One more %s"
 msgstr "הוספת יחידה של %s"
 
-#: template-parts/side-cart.php:49
+#: template-parts/side-cart.php:51
 msgid "Shopping cart"
 msgstr "סל קניות"
 
-#: template-parts/side-cart.php:52
+#: template-parts/side-cart.php:54
 msgid "Close cart"
 msgstr "סגירת הסל"
 
-#: template-parts/side-cart.php:59
+#: template-parts/side-cart.php:61
 msgid "Subtotal:"
 msgstr "סכום ביניים:"
 
-#: template-parts/side-cart.php:62
+#: template-parts/side-cart.php:64
 msgid "View cart"
 msgstr "לצפייה בסל"
 
-#: template-parts/side-cart.php:63
+#: template-parts/side-cart.php:65
 msgid "Checkout"
 msgstr "לתשלום"
 
-#: template-parts/side-cart.php:67
+#: template-parts/side-cart.php:69
 #: woocommerce/cart/cart-empty.php:24
 msgid "Return to shop"
 msgstr "חזרה לחנות"

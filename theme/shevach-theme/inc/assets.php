@@ -16,6 +16,9 @@ function shevach_theme_bundle(): string {
 	if ( is_front_page() ) {
 		return 'home';
 	}
+	if ( is_404() ) {
+		return 'notfound';
+	}
 	if ( function_exists( 'is_woocommerce' ) ) {
 		if ( is_product() ) {
 			return 'product';

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.5.0\n"
+"Project-Id-Version: Shevach Core 0.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T07:14:11+00:00\n"
+"POT-Creation-Date: 2026-12-17T09:18:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -31,149 +31,330 @@ msgstr ""
 msgid "Multi Digital"
 msgstr ""
 
-#: includes/class-settings.php:46
-#: includes/contact/class-form.php:155
-#: includes/contact/class-form.php:241
-#: includes/contact/class-form.php:242
+#: includes/class-settings.php:57
+#: includes/contact/class-form.php:167
+#: includes/contact/class-form.php:281
+#: includes/contact/class-form.php:282
 msgid "Phone"
 msgstr "טלפון"
 
-#: includes/class-settings.php:47
+#: includes/class-settings.php:58
+msgid "Mobile phone (contact page)"
+msgstr "טלפון נייד (עמוד צרו קשר)"
+
+#: includes/class-settings.php:59
 msgid "Public email"
 msgstr ""
 
-#: includes/class-settings.php:48
+#: includes/class-settings.php:60
 msgid "Address (English)"
 msgstr ""
 
-#: includes/class-settings.php:49
+#: includes/class-settings.php:61
 msgid "Address (Hebrew)"
 msgstr ""
 
-#: includes/class-settings.php:50
+#: includes/class-settings.php:62
 msgid "Map / Waze link"
 msgstr ""
 
-#: includes/class-settings.php:51
+#: includes/class-settings.php:63
 msgid "WhatsApp number (international, digits only)"
 msgstr ""
 
-#: includes/class-settings.php:52
+#: includes/class-settings.php:64
 msgid "Contact form recipient (empty = site admin email)"
 msgstr ""
 
-#: includes/class-settings.php:53
+#: includes/class-settings.php:65
 msgid "WhatsApp opening message (English; {url} = the page address)"
 msgstr ""
 
-#: includes/class-settings.php:54
+#: includes/class-settings.php:66
 msgid "WhatsApp opening message (Hebrew)"
 msgstr ""
 
-#: includes/class-settings.php:129
-#: includes/class-settings.php:146
+#: includes/class-settings.php:67
+msgid "Opening hours (English, one line per row)"
+msgstr "שעות פתיחה (אנגלית, שורה לכל שורה בטבלה)"
+
+#: includes/class-settings.php:68
+msgid "Opening hours (Hebrew, one line per row)"
+msgstr "שעות פתיחה (עברית, שורה לכל שורה בטבלה)"
+
+#: includes/class-settings.php:79
+msgid "Accessibility coordinator name"
+msgstr "שם רכז/ת הנגישות"
+
+#: includes/class-settings.php:80
+msgid "Coordinator phone (empty = business phone)"
+msgstr "טלפון רכז/ת הנגישות (ריק = טלפון העסק)"
+
+#: includes/class-settings.php:81
+msgid "Coordinator email (empty = public email)"
+msgstr "דוא\"ל רכז/ת הנגישות (ריק = הדוא\"ל הציבורי)"
+
+#: includes/class-settings.php:82
+msgid "Statement last reviewed"
+msgstr "תאריך העדכון האחרון של ההצהרה"
+
+#: includes/class-settings.php:83
+msgid "Store accessibility arrangements (English, one per line)"
+msgstr "הסדרי נגישות בחנות (אנגלית, אחד בכל שורה)"
+
+#: includes/class-settings.php:84
+msgid "Store accessibility arrangements (Hebrew, one per line)"
+msgstr "הסדרי נגישות בחנות (עברית, אחד בכל שורה)"
+
+#: includes/class-settings.php:85
+msgid "Known limitations on the website (English, one per line)"
+msgstr "רכיבים באתר שאינם נגישים במלואם (אנגלית, אחד בכל שורה)"
+
+#: includes/class-settings.php:86
+msgid "Known limitations on the website (Hebrew, one per line)"
+msgstr "רכיבים באתר שאינם נגישים במלואם (עברית, אחד בכל שורה)"
+
+#: includes/class-settings.php:185
+#: includes/class-settings.php:202
 msgid "Shevach settings"
 msgstr ""
 
-#: includes/class-settings.php:130
+#: includes/class-settings.php:186
 msgid "Shevach"
 msgstr ""
 
-#: includes/class-settings.php:151
+#: includes/class-settings.php:207
 msgid "Hebrew site"
 msgstr ""
 
-#: includes/class-settings.php:155
+#: includes/class-settings.php:211
 msgid "Open the Hebrew site (/he/) to visitors"
 msgstr ""
 
-#: includes/class-settings.php:157
+#: includes/class-settings.php:213
 msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
 msgstr ""
 
-#: includes/class-settings.php:161
+#: includes/class-settings.php:217
 msgid "Business details"
 msgstr ""
 
-#: includes/class-settings.php:172
+#: includes/class-settings.php:221
+msgid "Accessibility statement"
+msgstr "הצהרת נגישות"
+
+#: includes/class-settings.php:222
+msgid "Shown by the [shevach_accessibility_statement] shortcode, in the page language."
+msgstr "מוצג על ידי הקוד המקוצר [shevach_accessibility_statement], בשפת העמוד."
+
+#: includes/class-settings.php:226
 msgid "Store features"
 msgstr "תכונות החנות"
 
-#: includes/class-settings.php:175
+#: includes/class-settings.php:229
 msgid "Wishlist page"
 msgstr "עמוד רשימת המשאלות"
 
-#: includes/class-settings.php:183
+#: includes/class-settings.php:237
 msgid "— None (wishlist off) —"
 msgstr ""
 
-#: includes/class-settings.php:188
+#: includes/class-settings.php:242
 msgid "The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing)."
 msgstr ""
 
 #. translators: %s: site name
-#: includes/contact/class-form.php:151
+#: includes/contact/class-form.php:163
 #, php-format
 msgid "New contact request – %s"
 msgstr "פנייה חדשה מהאתר – %s"
 
-#: includes/contact/class-form.php:153
-#: includes/contact/class-form.php:233
-#: includes/contact/class-form.php:234
+#: includes/contact/class-form.php:165
+#: includes/contact/class-form.php:272
+#: includes/contact/class-form.php:273
 msgid "Name"
 msgstr "שם"
 
-#: includes/contact/class-form.php:154
-#: includes/contact/class-form.php:237
-#: includes/contact/class-form.php:238
+#: includes/contact/class-form.php:166
+#: includes/contact/class-form.php:276
+#: includes/contact/class-form.php:277
 msgid "Email"
 msgstr "אימייל"
 
-#: includes/contact/class-form.php:156
+#: includes/contact/class-form.php:168
 msgid "Language"
 msgstr "שפה"
 
-#: includes/contact/class-form.php:244
+#: includes/contact/class-form.php:171
+msgid "Agrees to receive promotional emails"
+msgstr "מאשר/ת קבלת דיוור פרסומי"
+
+#: includes/contact/class-form.php:171
+msgid "Yes"
+msgstr "כן"
+
+#: includes/contact/class-form.php:171
+msgid "No"
+msgstr "לא"
+
+#: includes/contact/class-form.php:175
+#: includes/contact/class-form.php:287
+#: includes/contact/class-form.php:288
+msgid "Message"
+msgstr "הודעה"
+
+#: includes/contact/class-form.php:291
+#: includes/contact/class-form.php:318
 msgid "Send"
 msgstr "שליחה"
 
 #. translators: %s: privacy policy link
-#: includes/contact/class-form.php:253
+#: includes/contact/class-form.php:301
 #, php-format
 msgid "I have read and agree to the %s"
 msgstr "קראתי ואני מסכים/ה ל%s"
 
-#: includes/contact/class-form.php:254
+#: includes/contact/class-form.php:302
 msgid "Privacy Policy"
 msgstr "מדיניות הפרטיות"
 
-#: includes/contact/class-form.php:257
+#: includes/contact/class-form.php:305
 msgid "I agree to be contacted about my request"
 msgstr "אני מסכים/ה שיחזרו אליי בנוגע לפנייה"
 
-#: includes/contact/class-form.php:275
+#: includes/contact/class-form.php:314
+msgid "I agree to receive promotional emails"
+msgstr "מאשר/ת לקבל דיוור פרסומי במייל"
+
+#: includes/contact/class-form.php:333
 msgid "Sending…"
 msgstr "שולח…"
 
-#: includes/contact/class-form.php:276
+#: includes/contact/class-form.php:334
 msgid "Thank you! We will get back to you soon."
 msgstr "תודה! נחזור אליכם בהקדם."
 
-#: includes/contact/class-form.php:277
+#: includes/contact/class-form.php:335
 msgid "Please enter your name, an email or phone number, and accept the privacy policy."
 msgstr "נא למלא שם, אימייל או טלפון, ולאשר את מדיניות הפרטיות."
 
-#: includes/contact/class-form.php:278
+#: includes/contact/class-form.php:336
 msgid "Too many requests. Please try again in a few minutes or call us."
 msgstr "יותר מדי פניות. נא לנסות שוב בעוד כמה דקות או להתקשר אלינו."
 
-#: includes/contact/class-form.php:279
+#: includes/contact/class-form.php:337
 msgid "The form expired. Please send it again."
 msgstr "תוקף הטופס פג. נא לשלוח שוב."
 
-#: includes/contact/class-form.php:280
+#: includes/contact/class-form.php:338
 msgid "Something went wrong. Please call us or try again later."
 msgstr "משהו השתבש. נא להתקשר אלינו או לנסות שוב מאוחר יותר."
+
+#: includes/content/class-accessibility.php:61
+msgid "The whole site can be used with the keyboard alone. A “Skip to content” link is the first item on every page, and the focused element always has a visible outline."
+msgstr "אפשר להשתמש בכל האתר באמצעות המקלדת בלבד. קישור \"דילוג לתוכן\" הוא הפריט הראשון בכל עמוד, והרכיב שבפוקוס מסומן תמיד במסגרת בולטת."
+
+#: includes/content/class-accessibility.php:62
+msgid "Pages are built with semantic HTML: one main heading per page, ordered sub-headings, landmarks (header, navigation, main content, footer) and named buttons and links, so screen readers can follow them."
+msgstr "העמודים בנויים ב-HTML סמנטי: כותרת ראשית אחת בכל עמוד, כותרות משנה לפי סדר, אזורי ניווט מוגדרים (כותרת עליונה, תפריט, תוכן ראשי, כותרת תחתונה) וכפתורים וקישורים עם שמות ברורים, כך שקוראי מסך יכולים לעקוב אחריהם."
+
+#: includes/content/class-accessibility.php:63
+msgid "Text and controls meet the AA colour-contrast ratios."
+msgstr "הטקסטים והפקדים עומדים ביחסי הניגודיות של רמה AA."
+
+#: includes/content/class-accessibility.php:64
+msgid "Zoom is never blocked. Pages can be enlarged to 200% and are fully usable on mobile phones and tablets."
+msgstr "ההגדלה (זום) אינה חסומה. אפשר להגדיל את העמודים עד 200%, והם שמישים במלואם בטלפונים ניידים ובטאבלטים."
+
+#: includes/content/class-accessibility.php:65
+msgid "Images that carry information have a text alternative; decorative images are hidden from screen readers."
+msgstr "לתמונות שמעבירות מידע יש חלופה טקסטואלית; תמונות קישוטיות מוסתרות מקוראי מסך."
+
+#: includes/content/class-accessibility.php:66
+msgid "Form fields have accessible names, required fields are marked, and errors and confirmations are announced to screen readers."
+msgstr "לשדות הטפסים יש שמות נגישים, שדות חובה מסומנים, והודעות שגיאה ואישור מוקראות לקוראי מסך."
+
+#: includes/content/class-accessibility.php:67
+msgid "Nothing moves or plays on its own. Carousels move only when asked, and animations are turned off when the device is set to reduce motion."
+msgstr "שום דבר לא זז או מתנגן מעצמו. הקרוסלות זזות רק לפי בקשה, והאנימציות כבויות כשהמכשיר מוגדר להפחתת תנועה."
+
+#: includes/content/class-accessibility.php:68
+msgid "Dialogs such as the cart and the menu keep the keyboard focus inside them, close with the Escape key and return the focus to the button that opened them."
+msgstr "חלונות כמו סל הקניות והתפריט שומרים את פוקוס המקלדת בתוכם, נסגרים במקש Escape ומחזירים את הפוקוס לכפתור שפתח אותם."
+
+#: includes/content/class-accessibility.php:69
+msgid "The site is available in English and in Hebrew, and every page declares its language and text direction."
+msgstr "האתר זמין באנגלית ובעברית, וכל עמוד מגדיר את השפה ואת כיוון הטקסט שלו."
+
+#: includes/content/class-accessibility.php:75
+msgid "We see accessibility as part of good service. We want everyone, including people with disabilities, to be able to browse the site, find products and order independently, with dignity and with ease."
+msgstr "אנו רואים בנגישות חלק משירות טוב. אנו רוצים שכל אחד ואחת, כולל אנשים עם מוגבלות, יוכלו לגלוש באתר, למצוא מוצרים ולהזמין באופן עצמאי, בכבוד ובנוחות."
+
+#: includes/content/class-accessibility.php:77
+msgid "Accessibility level"
+msgstr "רמת הנגישות"
+
+#: includes/content/class-accessibility.php:78
+msgid "The site was built to conform to Israeli Standard SI 5568, which is based on the Web Content Accessibility Guidelines (WCAG) 2.0, at level AA, as required by the Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 2013. The site also follows the newer WCAG 2.2 guidelines at level AA."
+msgstr "האתר נבנה בהתאם לתקן הישראלי ת\"י 5568, המבוסס על הנחיות הנגישות לתוכן אינטרנט (WCAG) 2.0, ברמה AA, כנדרש בתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע\"ג-2013. בנוסף, האתר עומד בהנחיות WCAG 2.2 החדשות יותר ברמה AA."
+
+#: includes/content/class-accessibility.php:79
+msgid "The site works with current versions of the common browsers (Chrome, Safari, Edge and Firefox) on computers and mobile phones, and with the screen readers built into them."
+msgstr "האתר פועל בגרסאות העדכניות של הדפדפנים הנפוצים (Chrome,‏ Safari,‏ Edge ו-Firefox) במחשבים ובטלפונים ניידים, ועם קוראי המסך המובנים בהם."
+
+#: includes/content/class-accessibility.php:81
+msgid "What we did to make the site accessible"
+msgstr "מה עשינו כדי להנגיש את האתר"
+
+#: includes/content/class-accessibility.php:87
+msgid "The site is checked with automated tools (axe and Lighthouse) and by hand: keyboard-only use, 200% zoom and small screens. We repeat these checks whenever the site changes."
+msgstr "האתר נבדק בכלים אוטומטיים (axe ו-Lighthouse) ובבדיקה ידנית: שימוש במקלדת בלבד, הגדלה ל-200% ומסכים קטנים. אנו חוזרים על הבדיקות בכל שינוי באתר."
+
+#: includes/content/class-accessibility.php:89
+msgid "Parts that are not fully accessible"
+msgstr "רכיבים שאינם נגישים במלואם"
+
+#: includes/content/class-accessibility.php:91
+msgid "Despite our efforts, these parts may not yet be fully accessible. We are working on them; until then, our team will gladly help by phone, email or WhatsApp:"
+msgstr "למרות מאמצינו, ייתכן שהרכיבים הבאים עדיין אינם נגישים במלואם. אנו עובדים עליהם, ועד אז הצוות שלנו ישמח לעזור בטלפון, בדוא\"ל או בוואטסאפ:"
+
+#: includes/content/class-accessibility.php:98
+msgid "We do not know of parts of the site that are not accessible. If you find one, please tell us and we will fix it."
+msgstr "לא ידוע לנו על רכיבים באתר שאינם נגישים. אם נתקלתם ברכיב כזה, נשמח שתעדכנו אותנו ונתקן אותו."
+
+#: includes/content/class-accessibility.php:102
+msgid "Accessibility at our store"
+msgstr "נגישות בחנות שלנו"
+
+#: includes/content/class-accessibility.php:110
+msgid "Contact the accessibility coordinator"
+msgstr "פנייה לרכז/ת הנגישות"
+
+#: includes/content/class-accessibility.php:111
+msgid "Found an accessibility problem, or need help ordering? Contact us. To help us fix it quickly, please tell us which page it was on, what happened, and which device, browser and assistive technology you used. We will get back to you as soon as we can."
+msgstr "נתקלתם בבעיית נגישות או שאתם צריכים עזרה בהזמנה? פנו אלינו. כדי שנוכל לטפל במהירות, נשמח לדעת באיזה עמוד זה קרה, מה קרה, ובאיזה מכשיר, דפדפן וטכנולוגיה מסייעת השתמשתם. נחזור אליכם בהקדם האפשרי."
+
+#: includes/content/class-accessibility.php:114
+msgid "Accessibility coordinator:"
+msgstr "רכז/ת הנגישות:"
+
+#: includes/content/class-accessibility.php:117
+msgid "Phone:"
+msgstr "טלפון:"
+
+#: includes/content/class-accessibility.php:120
+msgid "Email:"
+msgstr "דוא\"ל:"
+
+#: includes/content/class-accessibility.php:123
+msgid "Address:"
+msgstr "כתובת:"
+
+#. translators: %s: date.
+#: includes/content/class-accessibility.php:132
+#, php-format
+msgid "This statement was last updated on %s."
+msgstr "ההצהרה עודכנה לאחרונה בתאריך %s."
 
 #: includes/i18n/class-admin.php:37
 msgid "Hebrew (עברית)"

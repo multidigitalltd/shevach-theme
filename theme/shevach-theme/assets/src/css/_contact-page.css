@@ -1,0 +1,36 @@
+/* Contact page template: form card beside opening hours and details (live: Elementor page 17). */
+.contact-page { display: grid; gap: var(--space-6) 50px; align-items: start; max-inline-size: calc(1000px + 2 * var(--gutter)); }
+@media (min-width: 900px) { .contact-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.contact-page__content { grid-column: 1 / -1; }
+
+.contact-page__title {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin: 0 0 20px; padding: 22px 50px; border-radius: 18px;
+  background: var(--c-lime); color: var(--c-on-lime);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); font-weight: var(--fw-semibold);
+}
+.contact-page__title::before {
+  content: ""; position: absolute; z-index: -1; inset-block-end: -60px; inset-inline-start: -40px;
+  inline-size: 150px; block-size: 115px; border-radius: 50%; background: rgb(255 255 255 / 45%);
+}
+
+.contact-form--full .contact-form__fields { grid-template-columns: 1fr; gap: 16px; }
+.contact-form--full input[type="text"], .contact-form--full input[type="email"], .contact-form--full input[type="tel"],
+.contact-form--full textarea { border-color: var(--c-border); }
+.contact-form--full textarea {
+  display: block; inline-size: 100%; min-block-size: 190px; padding: 18px 26px; resize: vertical;
+  border: 1px solid var(--c-border); border-radius: 26px; background: #fff; font-size: 1.125rem; line-height: 1.5;
+}
+.contact-form--full textarea::placeholder { color: #595959; opacity: 1; }
+.contact-form--full textarea:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+.contact-form--full .contact-form__consent a { color: var(--c-primary-strong); }
+.contact-form--full .contact-form__consent--marketing { margin-block-start: var(--space-3); }
+.contact-form--full .contact-form__submit { display: block; inline-size: min(193px, 100%); min-block-size: 66px; margin-block-start: var(--space-4); margin-inline-start: auto; font-size: 1.75rem; }
+
+.contact-page__info { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); }
+.contact-page__info h2 { margin: 0 0 var(--space-3); font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem); font-weight: var(--fw-semibold); }
+.contact-page__info h2:not(:first-child) { margin-block-start: var(--space-5); }
+.contact-page__list { display: grid; gap: var(--space-3); }
+.contact-page__list a { color: #000; text-decoration: none; }
+.contact-page__list a:hover { text-decoration: underline; }
+[dir="rtl"] .contact-page__list a[dir="ltr"] { unicode-bidi: isolate; }

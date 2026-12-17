@@ -1,0 +1,75 @@
+/* Content pages: page box, rich text from the editor (core blocks), legal text. */
+.page-title { margin: 0 0 var(--space-5); font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); font-weight: var(--fw-semibold); }
+
+.page-content--art { position: relative; padding-block-end: clamp(100px, 16vw, 240px); }
+.page-content--art .page-content__box {
+  position: relative; z-index: 1; max-inline-size: 90%;
+  padding-block-end: var(--space-5); border-end-end-radius: 18px; border-end-start-radius: 18px;
+  background: var(--c-bg);
+}
+/* Live: the artwork sits in the bottom corner, 52% wide on phones and 34% on larger screens. */
+.page-content__art {
+  position: absolute; z-index: 0; inset-block-end: 0; inset-inline-end: var(--gutter);
+  inline-size: 52%; block-size: auto; pointer-events: none;
+}
+@media (min-width: 768px) { .page-content__art { inline-size: min(34%, 460px); } }
+
+.entry-content { font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem); line-height: 1.6; }
+.entry-content > * { margin-block: 0; }
+.entry-content > * + * { margin-block-start: var(--space-4); }
+.entry-content > :is(h2, h3, h4) { margin-block-start: var(--space-6); }
+.entry-content > :is(h2, h3, h4) + * { margin-block-start: var(--space-3); }
+.entry-content h2 { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); font-weight: var(--fw-semibold); }
+.entry-content h3 { font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.375rem); font-weight: var(--fw-semibold); }
+.entry-content h4 { font-size: 1.125rem; }
+.entry-content :is(ul, ol) { padding-inline-start: 1.4em; }
+.entry-content li + li { margin-block-start: var(--space-2); }
+.entry-content a { color: var(--c-primary-strong); font-weight: var(--fw-medium); text-decoration: underline; }
+.entry-content a:hover { color: #000; }
+.entry-content hr, .entry-content .wp-block-separator { border: 0; border-block-start: 1px solid var(--c-border); }
+.entry-content blockquote { margin-inline: 0; padding-inline-start: var(--space-4); border-inline-start: 4px solid var(--c-primary); }
+.entry-content figure { margin-inline: 0; }
+.entry-content figcaption { margin-block-start: var(--space-2); color: var(--c-text-muted); font-size: var(--fs-sm); }
+.entry-content table { inline-size: 100%; border-collapse: collapse; font-size: var(--fs-base); }
+.entry-content :is(th, td) { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); text-align: start; vertical-align: top; }
+.entry-content th { background: var(--c-primary-soft); }
+.entry-content .wp-block-table { overflow-x: auto; }
+
+/* Core layout blocks used by content pages (no block-library CSS is loaded). */
+.entry-content .wp-block-columns { display: grid; gap: var(--space-5); }
+@media (min-width: 782px) { .entry-content .wp-block-columns { grid-auto-columns: 1fr; grid-auto-flow: column; } }
+.entry-content .wp-block-group.has-background, .entry-content .is-style-card {
+  padding: clamp(1rem, 0.6rem + 1.5vw, 1.875rem); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow);
+}
+.entry-content .wp-block-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.entry-content .wp-block-button__link {
+  display: inline-flex; align-items: center; min-block-size: 44px; padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill); background: var(--c-lime); color: var(--c-on-lime); font-weight: var(--fw-bold); text-decoration: none;
+}
+.entry-content .wp-block-button__link:hover { background: var(--c-primary-strong); color: #fff; }
+.entry-content .aligncenter { margin-inline: auto; text-align: center; }
+.entry-content .has-text-align-center { text-align: center; }
+.entry-content [dir="rtl"], .entry-content [dir="ltr"] { text-align: start; }
+
+/* FAQ: core Details block (<details>/<summary>), keyboard accessible without JS. */
+.entry-content details { border-block-end: 1px solid var(--c-border); }
+.entry-content details + details { margin-block-start: 0; }
+.entry-content summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-block-size: 44px; padding-block: var(--space-4); cursor: pointer; font-weight: var(--fw-semibold); list-style: none;
+}
+.entry-content summary::-webkit-details-marker { display: none; }
+.entry-content summary::after {
+  content: ""; inline-size: 10px; block-size: 10px; flex-shrink: 0; margin-inline-end: 4px;
+  border-block-end: 2px solid currentColor; border-inline-end: 2px solid currentColor; rotate: 45deg; translate: 0 -3px;
+  transition: rotate 0.2s var(--ease);
+}
+.entry-content details[open] > summary { color: var(--c-primary-strong); }
+.entry-content details[open] > summary::after { rotate: -135deg; translate: 0 3px; }
+.entry-content details > :not(summary) { margin-block: 0 var(--space-4); }
+
+/* Accessibility statement (Shevach Core shortcode). */
+.a11y-statement > * + * { margin-block-start: var(--space-4); }
+.a11y-statement > h2 { margin-block-start: var(--space-6); }
+.a11y-statement__contact { padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--c-surface); list-style: none; }
+.a11y-statement__updated { color: var(--c-text-muted); }

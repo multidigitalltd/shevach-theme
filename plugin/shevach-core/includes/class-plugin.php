@@ -8,6 +8,7 @@
 namespace Shevach\Core;
 
 use Shevach\Core\Contact\Form as Contact_Form;
+use Shevach\Core\Content\Accessibility;
 use Shevach\Core\I18n\Admin as I18n_Admin;
 use Shevach\Core\I18n\Content;
 use Shevach\Core\I18n\Language;
@@ -55,6 +56,7 @@ final class Plugin {
 		Content::register();
 		Seo::register();
 		Contact_Form::register();
+		Accessibility::register();
 		Search::register();
 		Wishlist::register();
 		Labels::register();

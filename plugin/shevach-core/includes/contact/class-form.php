@@ -106,7 +106,7 @@ final class Form {
 	 */
 	public static function handle_post(): void {
 		$back = wp_validate_redirect( (string) wp_get_referer(), home_url( '/' ) );
-		$back = remove_query_arg( 'contact', $back );
+		$back = remove_query_arg( array( 'contact', 'cf' ), $back );
 
 		$nonce = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, self::ACTION ) ) {
@@ -115,7 +115,17 @@ final class Form {
 			// Fields are sanitized one by one in process().
 			$status = self::process( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		}
-		wp_safe_redirect( add_query_arg( 'contact', $status, $back ) . '#contact' );
+		$anchor = isset( $_POST['anchor'] ) ? sanitize_key( wp_unslash( $_POST['anchor'] ) ) : '';
+		$anchor = '' !== $anchor ? $anchor : 'contact';
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'contact' => $status,
+					'cf'      => $anchor,
+				),
+				$back
+			) . '#' . $anchor
+		);
 		exit;
 	}
 
@@ -135,6 +145,8 @@ final class Form {
 		$email   = sanitize_email( (string) ( $data['email'] ?? '' ) );
 		$phone   = mb_substr( preg_replace( '/[^0-9+\-\s()]/', '', (string) ( $data['phone'] ?? '' ) ), 0, 30 );
 		$consent = ! empty( $data['consent'] );
+		$message = mb_substr( sanitize_textarea_field( (string) ( $data['message'] ?? '' ) ), 0, 2000 );
+		$promo   = ! empty( $data['marketing'] );
 
 		if ( '' === $name || ! $consent || ( ! is_email( $email ) && strlen( preg_replace( '/\D/', '', $phone ) ) < 9 ) ) {
 			return 'invalid';
@@ -155,6 +167,14 @@ final class Form {
 			__( 'Phone', 'shevach-core' ) . ': ' . ( '' !== $phone ? $phone : '—' ),
 			__( 'Language', 'shevach-core' ) . ': ' . ( 'he' === ( $data['lang'] ?? '' ) ? 'עברית' : 'English' ),
 		);
+		if ( ! empty( $data['marketing_offered'] ) ) {
+			$lines[] = __( 'Agrees to receive promotional emails', 'shevach-core' ) . ': ' . ( $promo ? __( 'Yes', 'shevach-core' ) : __( 'No', 'shevach-core' ) );
+		}
+		if ( '' !== $message ) {
+			$lines[] = '';
+			$lines[] = __( 'Message', 'shevach-core' ) . ':';
+			$lines[] = $message;
+		}
 		$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
 		if ( is_email( $email ) ) {
 			$headers[] = 'Reply-To: ' . str_replace( array( '"', '<', '>' ), '', $name ) . ' <' . $email . '>';
@@ -163,14 +183,16 @@ final class Form {
 		/**
 		 * Fires before the contact e-mail is sent. Use it to forward leads to a CRM.
 		 *
-		 * @param array{name: string, email: string, phone: string} $lead Sanitized lead.
+		 * @param array{name: string, email: string, phone: string, message: string, marketing: bool} $lead Sanitized lead.
 		 */
 		do_action(
 			'shevach_contact_submitted',
 			array(
-				'name'  => $name,
-				'email' => $email,
-				'phone' => $phone,
+				'name'      => $name,
+				'email'     => $email,
+				'phone'     => $phone,
+				'message'   => $message,
+				'marketing' => $promo,
 			)
 		);
 
@@ -201,20 +223,36 @@ final class Form {
 	/**
 	 * Form HTML.
 	 *
-	 * @param array{privacy_url?: string} $args Options.
+	 * Options:
+	 * - privacy_url: privacy policy link (default: the WordPress privacy page).
+	 * - phone: show the phone field (default true). Without it the email is required.
+	 * - message: show a message box (default false).
+	 * - marketing: add a separate, unticked opt-in for promotional email (default false).
+	 * - class: extra class on the form.
+	 * - anchor: id of the element the no-JS submission returns to (default "contact").
+	 *
+	 * @param array{privacy_url?: string, phone?: bool, message?: bool, marketing?: bool, class?: string, anchor?: string} $args Options.
 	 */
 	public static function render( array $args = array() ): string {
 		wp_enqueue_script( 'shevach-contact' );
 
+		$with_phone   = $args['phone'] ?? true;
+		$with_message = $args['message'] ?? false;
+		$with_promo   = $args['marketing'] ?? false;
+		$class        = trim( 'contact-form ' . ( $with_message ? 'contact-form--full ' : '' ) . ( $args['class'] ?? '' ) );
+
 		$he      = function_exists( 'shevach_is_he' ) && shevach_is_he();
 		$privacy = $args['privacy_url'] ?? get_privacy_policy_url();
+		$anchor  = sanitize_key( $args['anchor'] ?? 'contact' );
 		$status  = isset( $_GET['contact'] ) ? sanitize_key( wp_unslash( $_GET['contact'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		$target  = isset( $_GET['cf'] ) ? sanitize_key( wp_unslash( $_GET['cf'] ) ) : 'contact'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		$status  = $target === $anchor ? $status : '';
 		$msgs    = self::messages();
 		$id      = 'cf-' . wp_unique_id();
 
 		ob_start();
 		?>
-		<form class="contact-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post"
+		<form class="<?php echo esc_attr( $class ); ?>" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post"
 			data-endpoint="<?php echo esc_url( rest_url( self::REST_NS . '/contact' ) ); ?>"
 			data-msg-sent="<?php echo esc_attr( $msgs['sent'] ); ?>"
 			data-msg-invalid="<?php echo esc_attr( $msgs['invalid'] ); ?>"
@@ -223,6 +261,7 @@ final class Form {
 			data-msg-sending="<?php echo esc_attr( $msgs['sending'] ); ?>">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>" />
 			<input type="hidden" name="token" value="<?php echo esc_attr( wp_create_nonce( self::ACTION ) ); ?>" />
+			<input type="hidden" name="anchor" value="<?php echo esc_attr( $anchor ); ?>" />
 			<input type="hidden" name="lang" value="<?php echo esc_attr( $he ? 'he' : 'en' ); ?>" />
 			<div class="contact-form__hp" aria-hidden="true">
 				<label for="<?php echo esc_attr( $id ); ?>-company">Company</label>
@@ -235,13 +274,22 @@ final class Form {
 				</p>
 				<p class="contact-form__field">
 					<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>-email"><?php esc_html_e( 'Email', 'shevach-core' ); ?></label>
-					<input type="email" id="<?php echo esc_attr( $id ); ?>-email" name="email" autocomplete="email" dir="ltr" placeholder="<?php esc_attr_e( 'Email', 'shevach-core' ); ?>" />
+					<input type="email" id="<?php echo esc_attr( $id ); ?>-email" name="email"<?php echo $with_phone ? '' : ' required'; ?> autocomplete="email" dir="ltr" placeholder="<?php esc_attr_e( 'Email', 'shevach-core' ); ?>" />
 				</p>
+				<?php if ( $with_phone ) : ?>
 				<p class="contact-form__field">
 					<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>-phone"><?php esc_html_e( 'Phone', 'shevach-core' ); ?></label>
 					<input type="tel" id="<?php echo esc_attr( $id ); ?>-phone" name="phone" autocomplete="tel" dir="ltr" maxlength="30" placeholder="<?php esc_attr_e( 'Phone', 'shevach-core' ); ?>" />
 				</p>
+				<?php endif; ?>
+				<?php if ( $with_message ) : ?>
+				<p class="contact-form__field contact-form__field--message">
+					<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>-message"><?php esc_html_e( 'Message', 'shevach-core' ); ?></label>
+					<textarea id="<?php echo esc_attr( $id ); ?>-message" name="message" rows="6" maxlength="2000" placeholder="<?php esc_attr_e( 'Message', 'shevach-core' ); ?>"></textarea>
+				</p>
+				<?php else : ?>
 				<button type="submit" class="contact-form__submit"><?php esc_html_e( 'Send', 'shevach-core' ); ?></button>
+				<?php endif; ?>
 			</div>
 			<p class="contact-form__consent">
 				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>-consent" name="consent" value="1" required />
@@ -259,6 +307,16 @@ final class Form {
 					?>
 				</label>
 			</p>
+			<?php if ( $with_promo ) : ?>
+			<input type="hidden" name="marketing_offered" value="1" />
+			<p class="contact-form__consent contact-form__consent--marketing">
+				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>-marketing" name="marketing" value="1" />
+				<label for="<?php echo esc_attr( $id ); ?>-marketing"><?php esc_html_e( 'I agree to receive promotional emails', 'shevach-core' ); ?></label>
+			</p>
+			<?php endif; ?>
+			<?php if ( $with_message ) : ?>
+			<button type="submit" class="contact-form__submit"><?php esc_html_e( 'Send', 'shevach-core' ); ?></button>
+			<?php endif; ?>
 			<p class="contact-form__status" role="status" aria-live="polite"><?php echo isset( $msgs[ $status ] ) ? esc_html( $msgs[ $status ] ) : ''; ?></p>
 		</form>
 		<?php

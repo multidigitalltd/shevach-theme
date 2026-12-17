@@ -73,9 +73,19 @@ function shevach_site_info( string $key ): string {
 }
 
 /**
+ * Opening hours in the page language, one row per line (Hebrew falls back to English).
+ *
+ * @return array<int, string>
+ */
+function shevach_opening_hours(): array {
+	$he = Language::is_he() ? Settings::lines( 'hours_he' ) : array();
+	return $he ? $he : Settings::lines( 'hours_en' );
+}
+
+/**
  * Contact form HTML (escaped).
  *
- * @param array{privacy_url?: string} $args Options.
+ * @param array<string, mixed> $args Options, see Form::render().
  */
 function shevach_contact_form( array $args = array() ): string {
 	return Form::render( $args );
