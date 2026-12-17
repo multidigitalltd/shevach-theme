@@ -161,6 +161,20 @@ add_action( 'woocommerce_new_product', 'shevach_theme_bump_products_version' );
 add_action( 'woocommerce_delete_product', 'shevach_theme_bump_products_version' );
 add_action( 'woocommerce_trash_product', 'shevach_theme_bump_products_version' );
 
+/**
+ * Trash and restore from the admin go through wp_trash_post() / wp_untrash_post(), which
+ * do not fire woocommerce_trash_product (only the CRUD delete does), so hook them directly.
+ *
+ * @param int $post_id Post ID.
+ */
+function shevach_theme_bump_products_version_for_post( $post_id ): void {
+	if ( 'product' === get_post_type( (int) $post_id ) ) {
+		shevach_theme_bump_products_version();
+	}
+}
+add_action( 'trashed_post', 'shevach_theme_bump_products_version_for_post' );
+add_action( 'untrashed_post', 'shevach_theme_bump_products_version_for_post' );
+
 /*
  * Checkout coupon link: WooCommerce gives it aria-label="Enter your coupon code", which does
  * not contain the visible text "Click here to enter your code" (WCAG 2.5.3 Label in Name).

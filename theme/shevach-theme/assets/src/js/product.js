@@ -25,10 +25,14 @@ import { initQuantityButtons } from './_quantity.js';
 
   // Swap the main image once the new one has loaded (no blank flash while it downloads).
   function showImage(src, srcset, sizes, alt) {
-    if (!main || !src || (main.currentSrc || main.src) === src) {
+    if (!main || !src) {
       return;
     }
+    // Every selection cancels older pending swaps, also a click back on the image already shown.
     var ticket = ++pending;
+    if ((main.currentSrc || main.src) === src) {
+      return;
+    }
     var next = new Image();
     if (srcset) {
       next.srcset = srcset;
