@@ -22,4 +22,4 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 5. Cart, checkout, account (PayPlus / delivery slots verified on staging) — `docs/phase5/`
 6. Content pages: About, Contact, accessibility statement, privacy policy, 404 — `docs/phase6/`
 7. WPML → built-in languages: `wp shevach wpml` (status / migrate / verify / cleanup), Hebrew attribute names — `docs/phase7/`
-8. Standard compliance checks & launch checklist
+8. Standard compliance audit (static, runtime, Lighthouse, security review), `wp shevach preflight`, launch runbook — `docs/phase8/`

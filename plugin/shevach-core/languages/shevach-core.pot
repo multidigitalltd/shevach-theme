@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.6.0\n"
+"Project-Id-Version: Shevach Core 0.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T09:52:33+00:00\n"
+"POT-Creation-Date: 2026-12-17T12:00:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -30,9 +30,9 @@ msgid "Multi Digital"
 msgstr ""
 
 #: includes/class-settings.php:57
-#: includes/contact/class-form.php:167
-#: includes/contact/class-form.php:281
-#: includes/contact/class-form.php:282
+#: includes/contact/class-form.php:171
+#: includes/contact/class-form.php:310
+#: includes/contact/class-form.php:311
 msgid "Phone"
 msgstr ""
 
@@ -162,89 +162,89 @@ msgid "The page that shows the visitor’s saved products. Its content should in
 msgstr ""
 
 #. translators: %s: site name
-#: includes/contact/class-form.php:163
+#: includes/contact/class-form.php:167
 #, php-format
 msgid "New contact request – %s"
 msgstr ""
 
-#: includes/contact/class-form.php:165
-#: includes/contact/class-form.php:272
-#: includes/contact/class-form.php:273
+#: includes/contact/class-form.php:169
+#: includes/contact/class-form.php:301
+#: includes/contact/class-form.php:302
 msgid "Name"
 msgstr ""
 
-#: includes/contact/class-form.php:166
-#: includes/contact/class-form.php:276
-#: includes/contact/class-form.php:277
+#: includes/contact/class-form.php:170
+#: includes/contact/class-form.php:305
+#: includes/contact/class-form.php:306
 msgid "Email"
 msgstr ""
 
-#: includes/contact/class-form.php:168
+#: includes/contact/class-form.php:172
 msgid "Language"
 msgstr ""
 
-#: includes/contact/class-form.php:171
+#: includes/contact/class-form.php:175
 msgid "Agrees to receive promotional emails"
 msgstr ""
 
-#: includes/contact/class-form.php:171
+#: includes/contact/class-form.php:175
 msgid "Yes"
 msgstr ""
 
-#: includes/contact/class-form.php:171
+#: includes/contact/class-form.php:175
 msgid "No"
 msgstr ""
 
-#: includes/contact/class-form.php:175
-#: includes/contact/class-form.php:287
-#: includes/contact/class-form.php:288
+#: includes/contact/class-form.php:179
+#: includes/contact/class-form.php:316
+#: includes/contact/class-form.php:317
 msgid "Message"
 msgstr ""
 
-#: includes/contact/class-form.php:291
-#: includes/contact/class-form.php:318
+#: includes/contact/class-form.php:320
+#: includes/contact/class-form.php:347
 msgid "Send"
 msgstr ""
 
 #. translators: %s: privacy policy link
-#: includes/contact/class-form.php:301
+#: includes/contact/class-form.php:330
 #, php-format
 msgid "I have read and agree to the %s"
 msgstr ""
 
-#: includes/contact/class-form.php:302
+#: includes/contact/class-form.php:331
 msgid "Privacy Policy"
 msgstr ""
 
-#: includes/contact/class-form.php:305
+#: includes/contact/class-form.php:334
 msgid "I agree to be contacted about my request"
 msgstr ""
 
-#: includes/contact/class-form.php:314
+#: includes/contact/class-form.php:343
 msgid "I agree to receive promotional emails"
 msgstr ""
 
-#: includes/contact/class-form.php:333
+#: includes/contact/class-form.php:362
 msgid "Sending…"
 msgstr ""
 
-#: includes/contact/class-form.php:334
+#: includes/contact/class-form.php:363
 msgid "Thank you! We will get back to you soon."
 msgstr ""
 
-#: includes/contact/class-form.php:335
+#: includes/contact/class-form.php:364
 msgid "Please enter your name, an email or phone number, and accept the privacy policy."
 msgstr ""
 
-#: includes/contact/class-form.php:336
+#: includes/contact/class-form.php:365
 msgid "Too many requests. Please try again in a few minutes or call us."
 msgstr ""
 
-#: includes/contact/class-form.php:337
+#: includes/contact/class-form.php:366
 msgid "The form expired. Please send it again."
 msgstr ""
 
-#: includes/contact/class-form.php:338
+#: includes/contact/class-form.php:367
 msgid "Something went wrong. Please call us or try again later."
 msgstr ""
 

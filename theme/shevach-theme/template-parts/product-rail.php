@@ -19,6 +19,14 @@ $shevach_products = array_filter(
 if ( ! $shevach_products ) {
 	return;
 }
+shevach_theme_prime_images(
+	array_map(
+		static function ( WC_Product $p ): int {
+			return (int) $p->get_image_id();
+		},
+		$shevach_products
+	)
+);
 $shevach_title = (string) ( $args['title'] ?? '' );
 $shevach_hid   = (string) ( $args['id'] ?? 'products-' . wp_unique_id() );
 $shevach_more  = (string) ( $args['more_url'] ?? '' );

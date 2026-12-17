@@ -25,6 +25,51 @@ final class Links {
 	public static function register(): void {
 		add_filter( 'home_url', array( self::class, 'filter_home_url' ), 10, 2 );
 		add_filter( 'woocommerce_ajax_get_endpoint', array( self::class, 'filter_wc_ajax_endpoint' ) );
+		// Pagination links copy the request's query string: keep tracking tags out (see is_tracking_param()).
+		add_filter( 'get_pagenum_link', array( self::class, 'strip_tracking' ) );
+	}
+
+	/**
+	 * Remove tracking tags from a URL's query string.
+	 *
+	 * @param string $url URL.
+	 */
+	public static function strip_tracking( $url ): string {
+		$url   = (string) $url;
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		if ( '' === $query ) {
+			return $url;
+		}
+		$remove = array_values( array_filter( self::query_names( $query ), array( self::class, 'is_tracking_param' ) ) );
+		return $remove ? remove_query_arg( $remove, $url ) : $url;
+	}
+
+	/**
+	 * Tracking tags present in the current request (for forms that copy the query string).
+	 *
+	 * @return array<int, string>
+	 */
+	public static function request_tracking_params(): array {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only names are compared.
+		$query = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
+		return array_values( array_filter( self::query_names( $query ), array( self::class, 'is_tracking_param' ) ) );
+	}
+
+	/**
+	 * Lowercase parameter names of a query string.
+	 *
+	 * @param string $query Query string.
+	 * @return array<int, string>
+	 */
+	private static function query_names( string $query ): array {
+		$names = array();
+		foreach ( explode( '&', $query ) as $pair ) {
+			$name = strtolower( rawurldecode( (string) strtok( $pair, '=' ) ) );
+			if ( '' !== $name ) {
+				$names[] = $name;
+			}
+		}
+		return $names;
 	}
 
 	/**
@@ -129,16 +174,19 @@ final class Links {
 	 * Uses the queried object's own link in that language (Hebrew slugs differ from
 	 * English ones); falls back to swapping the prefix on the raw request path.
 	 *
-	 * @param string $lang Target language.
+	 * @param string $lang          Target language.
+	 * @param bool   $with_query    Keep the request's query string (filters, sorting). False for
+	 *                              hreflang, which names the page itself.
+	 * @param bool   $keep_tracking Keep tracking tags too (redirects: analytics keeps the source).
 	 */
-	public static function current_url_in( string $lang ): string {
+	public static function current_url_in( string $lang, bool $with_query = true, bool $keep_tracking = false ): string {
 		$url = Language::run_in( $lang, array( self::class, 'queried_object_url' ) );
 		if ( is_string( $url ) && '' !== $url ) {
-			return self::with_request_query( $url );
+			return $with_query ? self::with_request_query( $url, $keep_tracking ) : $url;
 		}
 
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
-		$uri = remove_query_arg( array( 'lang' ), $uri );
+		$uri = $with_query ? self::with_request_query( (string) strtok( $uri, '?' ), $keep_tracking ) : (string) strtok( $uri, '?' );
 
 		$home_path = (string) wp_parse_url( self::site_root(), PHP_URL_PATH );
 		if ( '' !== $home_path && str_starts_with( $uri, $home_path ) ) {
@@ -148,14 +196,19 @@ final class Links {
 	}
 
 	/**
-	 * Append the current request's query string (without "lang") to a URL.
+	 * Append the current request's query string (without "lang" and tracking tags) to a URL.
 	 *
 	 * The raw query string is kept as is, so nested parameters such as
 	 * filters[color][]=red survive. Callers escape the URL on output.
 	 *
-	 * @param string $url Target URL (without query string).
+	 * Tracking tags (utm_*, gclid, fbclid...) are dropped from links printed in pages: page
+	 * caches (LiteSpeed, Cloudflare) leave them out of the cache key, so a link built from them
+	 * would be served to everyone. Redirects keep them, so analytics keeps the source.
+	 *
+	 * @param string $url           Target URL (without query string).
+	 * @param bool   $keep_tracking Keep tracking tags (for redirects).
 	 */
-	public static function with_request_query( string $url ): string {
+	public static function with_request_query( string $url, bool $keep_tracking = false ): string {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Re-encoded by esc_url_raw() below.
 		$query = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
 		if ( '' === $query ) {
@@ -163,15 +216,36 @@ final class Links {
 		}
 		$pairs = array_filter(
 			explode( '&', $query ),
-			static function ( string $pair ): bool {
+			static function ( string $pair ) use ( $keep_tracking ): bool {
 				$name = strtolower( rawurldecode( (string) strtok( $pair, '=' ) ) );
-				return '' !== $pair && 'lang' !== $name;
+				return '' !== $pair && 'lang' !== $name && ( $keep_tracking || ! self::is_tracking_param( $name ) );
 			}
 		);
 		if ( ! $pairs ) {
 			return $url;
 		}
 		return esc_url_raw( $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . implode( '&', $pairs ) );
+	}
+
+	/**
+	 * Whether a query parameter is a campaign / click tracking tag.
+	 *
+	 * @param string $name Parameter name (lowercase).
+	 */
+	public static function is_tracking_param( string $name ): bool {
+		/**
+		 * Tracking parameters never copied into links (prefixes end with "_").
+		 *
+		 * @param array<int, string> $params Names and prefixes.
+		 */
+		$params = (array) apply_filters( 'shevach_tracking_params', array( 'utm_', 'gclid', 'gbraid', 'wbraid', 'gad_source', 'fbclid', 'msclkid', 'ttclid', 'twclid', 'li_fat_id', 'mc_cid', 'mc_eid', '_ga', '_gl', '_ke', 'srsltid', 'yclid', 'igshid' ) );
+		foreach ( $params as $param ) {
+			$param = (string) $param;
+			if ( $name === $param || ( str_ends_with( $param, '_' ) && str_starts_with( $name, $param ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

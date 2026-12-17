@@ -17,7 +17,7 @@ $shevach_info    = static function ( string $key ): string {
 			<div class="footer-info">
 				<div class="container footer-info__inner">
 					<div class="footer-info__text">
-						<?php shevach_theme_logo(); ?>
+						<?php shevach_theme_logo( false ); ?>
 						<h2 class="footer-info__title"><?php esc_html_e( 'Let’s stay in touch', 'shevach-theme' ); ?></h2>
 						<ul class="footer-info__list" role="list">
 							<?php if ( $shevach_info( 'phone' ) ) : ?>

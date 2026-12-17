@@ -50,6 +50,16 @@ function shevach_lang_url( string $lang ): string {
 }
 
 /**
+ * Tracking tags (utm_*, gclid...) in the current request: forms that copy the query string
+ * leave them out, so a cached page never carries one visitor's campaign to everyone.
+ *
+ * @return array<int, string>
+ */
+function shevach_request_tracking_params(): array {
+	return Links::request_tracking_params();
+}
+
+/**
  * Items for a language switcher.
  *
  * @return array<int, array{code: string, label: string, name: string, url: string, current: bool, hreflang: string}>

@@ -1048,14 +1048,13 @@ final class Wpml {
 	 */
 
 	/**
-	 * A post as stored (no language filters).
+	 * A post as stored (raw fields: the language filters work on display, not on get_post()).
 	 *
 	 * @param int $id Post ID.
 	 */
 	private function raw_post( int $id ): ?\WP_Post {
-		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		return $row ? new \WP_Post( $row ) : null;
+		$post = get_post( $id );
+		return $post instanceof \WP_Post ? $post : null;
 	}
 
 	/**

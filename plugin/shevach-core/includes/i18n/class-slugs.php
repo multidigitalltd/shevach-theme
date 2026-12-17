@@ -54,6 +54,87 @@ final class Slugs {
 	}
 
 	/**
+	 * A Hebrew post slug no other item in the same URL space uses ("-2", "-3"... added).
+	 *
+	 * Products share /product/; posts and pages share the site root. A slug is taken when
+	 * another item has it as its Hebrew slug, or as its own slug while it has no Hebrew one
+	 * (its Hebrew URL then uses the native slug).
+	 *
+	 * @param string   $slug Normalized slug ('' passes through).
+	 * @param \WP_Post $post The post it is for.
+	 */
+	public static function unique_post_slug( string $slug, \WP_Post $post ): string {
+		if ( '' === $slug ) {
+			return '';
+		}
+		global $wpdb;
+		$types = 'product' === $post->post_type ? array( 'product' ) : array( 'post', 'page' );
+		$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		$taken = static function ( string $candidate ) use ( $wpdb, $post, $types, $in ): bool {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- %s list built above.
+			return (bool) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT p.ID FROM {$wpdb->posts} p
+					LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
+					WHERE p.ID <> %d AND p.post_type IN ({$in}) AND p.post_status NOT IN ('trash', 'auto-draft', 'inherit')
+					AND ( m.meta_value = %s OR ( p.post_name = %s AND ( m.meta_value IS NULL OR m.meta_value = '' ) ) )
+					LIMIT 1",
+					array_merge( array( self::POST_META, $post->ID ), $types, array( $candidate, $candidate ) )
+				)
+			);
+			// phpcs:enable
+		};
+		return self::first_free( $slug, $taken );
+	}
+
+	/**
+	 * A Hebrew term slug no other term of the taxonomy uses (see unique_post_slug()).
+	 *
+	 * @param string $slug     Normalized slug ('' passes through).
+	 * @param int    $term_id  The term it is for.
+	 * @param string $taxonomy Taxonomy.
+	 */
+	public static function unique_term_slug( string $slug, int $term_id, string $taxonomy ): string {
+		if ( '' === $slug ) {
+			return '';
+		}
+		global $wpdb;
+		$taken = static function ( string $candidate ) use ( $wpdb, $term_id, $taxonomy ): bool {
+			return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare(
+					"SELECT t.term_id FROM {$wpdb->terms} t
+					JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id AND tt.taxonomy = %s
+					LEFT JOIN {$wpdb->termmeta} m ON m.term_id = t.term_id AND m.meta_key = %s
+					WHERE t.term_id <> %d AND ( m.meta_value = %s OR ( t.slug = %s AND ( m.meta_value IS NULL OR m.meta_value = '' ) ) )
+					LIMIT 1",
+					$taxonomy,
+					self::TERM_META,
+					$term_id,
+					$candidate,
+					$candidate
+				)
+			);
+		};
+		return self::first_free( $slug, $taken );
+	}
+
+	/**
+	 * The slug itself, or with the first free "-N" suffix.
+	 *
+	 * @param string   $slug  Slug.
+	 * @param callable $taken Whether a candidate is taken.
+	 */
+	private static function first_free( string $slug, callable $taken ): string {
+		$candidate = $slug;
+		$n         = 2;
+		while ( $n < 100 && $taken( $candidate ) ) {
+			$candidate = $slug . '-' . $n;
+			++$n;
+		}
+		return $candidate;
+	}
+
+	/**
 	 * Whether slug translation applies to the current language.
 	 */
 	private static function active(): bool {
@@ -236,6 +317,28 @@ final class Slugs {
 				$vars[ $qv ] = self::map_term_path( $vars[ $qv ], $tax->name );
 			}
 		}
+		return self::shop_as_archive( $vars );
+	}
+
+	/**
+	 * The shop page's Hebrew address must show the product archive, like /shop/ does.
+	 *
+	 * In English WooCommerce's own rewrite rule sends /shop/ to the product archive. The
+	 * Hebrew slug resolves to the shop *page* instead, which has no product loop.
+	 *
+	 * @param array<string, mixed> $vars Query vars.
+	 * @return array<string, mixed>
+	 */
+	private static function shop_as_archive( array $vars ): array {
+		if ( empty( $vars['pagename'] ) || ! is_string( $vars['pagename'] ) || ! function_exists( 'wc_get_page_id' ) ) {
+			return $vars;
+		}
+		$shop = wc_get_page_id( 'shop' );
+		if ( $shop <= 0 || trim( $vars['pagename'], '/' ) !== get_page_uri( $shop ) ) {
+			return $vars;
+		}
+		unset( $vars['pagename'], $vars['name'], $vars['page'] );
+		$vars['post_type'] = 'product';
 		return $vars;
 	}
 
@@ -300,6 +403,12 @@ final class Slugs {
 			$native = $object->slug;
 			$he     = self::term_slug( $object );
 			$target = get_term_link( $object );
+		} elseif ( function_exists( 'is_shop' ) && is_shop() && wc_get_page_id( 'shop' ) > 0 ) {
+			// The product archive: /he/shop/ -> /he/<Hebrew shop slug>/.
+			$shop   = get_post( wc_get_page_id( 'shop' ) );
+			$native = $shop instanceof \WP_Post ? $shop->post_name : '';
+			$he     = $shop instanceof \WP_Post ? self::post_slug( $shop ) : '';
+			$target = $shop instanceof \WP_Post ? get_permalink( $shop ) : '';
 		}
 		if ( '' === $native || $native === $he || empty( $target ) || ! is_string( $target ) ) {
 			return;
@@ -314,7 +423,7 @@ final class Slugs {
 		if ( $rest ) {
 			$target = user_trailingslashit( trailingslashit( $target ) . implode( '/', $rest ) );
 		}
-		wp_safe_redirect( Links::with_request_query( $target ), 301, 'Shevach' );
+		wp_safe_redirect( Links::with_request_query( $target, true ), 301, 'Shevach' );
 		exit;
 	}
 

@@ -62,6 +62,8 @@ add_filter(
 		$defaults['delimiter']   = '<span class="breadcrumb__sep" aria-hidden="true">/</span>';
 		$defaults['wrap_before'] = '<nav class="breadcrumb" aria-label="' . esc_attr__( 'Breadcrumb', 'shevach-theme' ) . '"><p>';
 		$defaults['wrap_after']  = '</p></nav>';
+		// Our own string, so the Hebrew site says "דף הבית" without WooCommerce's language pack.
+		$defaults['home'] = __( 'Home', 'shevach-theme' );
 		return $defaults;
 	}
 );
