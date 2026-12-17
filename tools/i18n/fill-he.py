@@ -101,6 +101,7 @@ HE = {
     "Next page": "העמוד הבא",
     "Breadcrumb": "פירורי לחם",
     "Home": "דף הבית",
+    "Customer language:": "שפת הלקוח:",
     "Description": "תיאור",
     "Clear options": "ניקוי הבחירה",
     "Clear": "ניקוי",

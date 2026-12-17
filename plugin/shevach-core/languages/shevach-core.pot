@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.7.0\n"
+"Project-Id-Version: Shevach Core 0.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T12:00:20+00:00\n"
+"POT-Creation-Date: 2026-12-17T15:26:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -31,8 +31,8 @@ msgstr ""
 
 #: includes/class-settings.php:57
 #: includes/contact/class-form.php:171
-#: includes/contact/class-form.php:310
-#: includes/contact/class-form.php:311
+#: includes/contact/class-form.php:312
+#: includes/contact/class-form.php:313
 msgid "Phone"
 msgstr ""
 
@@ -168,14 +168,14 @@ msgid "New contact request – %s"
 msgstr ""
 
 #: includes/contact/class-form.php:169
-#: includes/contact/class-form.php:301
-#: includes/contact/class-form.php:302
+#: includes/contact/class-form.php:303
+#: includes/contact/class-form.php:304
 msgid "Name"
 msgstr ""
 
 #: includes/contact/class-form.php:170
-#: includes/contact/class-form.php:305
-#: includes/contact/class-form.php:306
+#: includes/contact/class-form.php:307
+#: includes/contact/class-form.php:308
 msgid "Email"
 msgstr ""
 
@@ -196,55 +196,55 @@ msgid "No"
 msgstr ""
 
 #: includes/contact/class-form.php:179
-#: includes/contact/class-form.php:316
-#: includes/contact/class-form.php:317
+#: includes/contact/class-form.php:318
+#: includes/contact/class-form.php:319
 msgid "Message"
 msgstr ""
 
-#: includes/contact/class-form.php:320
-#: includes/contact/class-form.php:347
+#: includes/contact/class-form.php:322
+#: includes/contact/class-form.php:349
 msgid "Send"
 msgstr ""
 
 #. translators: %s: privacy policy link
-#: includes/contact/class-form.php:330
+#: includes/contact/class-form.php:332
 #, php-format
 msgid "I have read and agree to the %s"
 msgstr ""
 
-#: includes/contact/class-form.php:331
+#: includes/contact/class-form.php:333
 msgid "Privacy Policy"
 msgstr ""
 
-#: includes/contact/class-form.php:334
+#: includes/contact/class-form.php:336
 msgid "I agree to be contacted about my request"
 msgstr ""
 
-#: includes/contact/class-form.php:343
+#: includes/contact/class-form.php:345
 msgid "I agree to receive promotional emails"
 msgstr ""
 
-#: includes/contact/class-form.php:362
+#: includes/contact/class-form.php:364
 msgid "Sending…"
 msgstr ""
 
-#: includes/contact/class-form.php:363
+#: includes/contact/class-form.php:365
 msgid "Thank you! We will get back to you soon."
 msgstr ""
 
-#: includes/contact/class-form.php:364
+#: includes/contact/class-form.php:366
 msgid "Please enter your name, an email or phone number, and accept the privacy policy."
 msgstr ""
 
-#: includes/contact/class-form.php:365
+#: includes/contact/class-form.php:367
 msgid "Too many requests. Please try again in a few minutes or call us."
 msgstr ""
 
-#: includes/contact/class-form.php:366
+#: includes/contact/class-form.php:368
 msgid "The form expired. Please send it again."
 msgstr ""
 
-#: includes/contact/class-form.php:367
+#: includes/contact/class-form.php:369
 msgid "Something went wrong. Please call us or try again later."
 msgstr ""
 
@@ -414,6 +414,10 @@ msgstr ""
 #: includes/i18n/class-attributes.php:91
 #: includes/i18n/class-attributes.php:110
 msgid "Shown on the Hebrew site. Empty = the English name."
+msgstr ""
+
+#: includes/i18n/class-emails.php:200
+msgid "Customer language:"
 msgstr ""
 
 #: includes/store/class-labels.php:45

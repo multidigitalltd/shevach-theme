@@ -61,6 +61,14 @@ final class Language {
 	private static ?string $override = null;
 
 	/**
+	 * Languages forced with switch_to(), innermost last: the override to put back, whether
+	 * the WordPress locale was switched, and the locale to reload if we loaded it ourselves.
+	 *
+	 * @var array<int, array{override: string|null, locale: bool, reloaded: string|null}>
+	 */
+	private static array $switched = array();
+
+	/**
 	 * Run a callback as if the request were in another language (used to build
 	 * the other language's links for the switcher and hreflang).
 	 *
@@ -79,6 +87,74 @@ final class Language {
 	}
 
 	/**
+	 * Serve everything that follows in a language, front end or not, until restore().
+	 *
+	 * For work outside the visitor's request, such as an order email sent from the admin
+	 * or a payment callback: strings (locale), text direction, links and Hebrew slugs all
+	 * follow the language. Calls nest; every switch_to() needs one restore().
+	 *
+	 * @param string $lang Language code.
+	 */
+	public static function switch_to( string $lang ): void {
+		$lang   = isset( self::LANGS[ $lang ] ) ? $lang : self::DEFAULT_LANG;
+		$locale = self::LANGS[ $lang ]['locale'];
+		$before = get_locale();
+		// Switch the locale first: with the override already set, WordPress would see the
+		// target locale as current and skip loading its translations.
+		$switched         = switch_to_locale( $locale );
+		self::$switched[] = array(
+			'override' => self::$override,
+			'locale'   => $switched,
+			'reloaded' => ! $switched && $locale !== $before ? $before : null,
+		);
+		self::$override   = $lang;
+		if ( ! $switched && $locale !== $before ) {
+			// WordPress switches only to locales with a core language pack installed. Without
+			// one, load the translations here so the theme, plugin and WooCommerce follow.
+			self::load_locale( $locale );
+		}
+		self::apply_direction();
+	}
+
+	/**
+	 * Undo the last switch_to().
+	 */
+	public static function restore(): void {
+		$last = array_pop( self::$switched );
+		if ( null === $last ) {
+			return;
+		}
+		self::$override = $last['override'];
+		if ( $last['locale'] ) {
+			restore_previous_locale();
+		} elseif ( null !== $last['reloaded'] ) {
+			self::load_locale( $last['reloaded'] );
+		}
+		self::apply_direction();
+	}
+
+	/**
+	 * Loads a locale's translations the way WordPress's own locale switch does.
+	 *
+	 * @param string $locale Locale to load.
+	 */
+	private static function load_locale( string $locale ): void {
+		global $l10n, $wp_locale;
+		$domains = $l10n ? array_keys( $l10n ) : array();
+		load_default_textdomain( $locale );
+		foreach ( $domains as $domain ) {
+			if ( 'default' !== $domain ) {
+				unload_textdomain( $domain, true );
+				get_translations_for_domain( $domain );
+			}
+		}
+		$wp_locale = new \WP_Locale(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- as WP_Locale_Switcher does.
+		\WP_Translation_Controller::get_instance()->set_locale( $locale );
+		/** This action is documented in wp-includes/class-wp-locale-switcher.php */
+		do_action( 'change_locale', $locale ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own hook.
+	}
+
+	/**
 	 * Hook locale and direction.
 	 */
 	public static function register(): void {
@@ -92,7 +168,7 @@ final class Language {
 	 * Whether the request is a front-end view (not an admin screen).
 	 */
 	public static function is_frontend(): bool {
-		return ! is_admin() || wp_doing_ajax();
+		return ! empty( self::$switched ) || ! is_admin() || wp_doing_ajax();
 	}
 
 	/**
@@ -224,7 +300,8 @@ final class Language {
 	 * @param string $locale Locale.
 	 */
 	public static function filter_locale( $locale ): string {
-		if ( ! self::is_frontend() ) {
+		// An explicit switch_to_locale() (ours or WooCommerce's) wins over the request language.
+		if ( ! self::is_frontend() || ( ! empty( $GLOBALS['wp_locale_switcher'] ) && is_locale_switched() ) ) {
 			return (string) $locale;
 		}
 		return self::data()['locale'];

@@ -25,5 +25,5 @@ else
   $WP user create "$SHEVACH_TEST_USER" customer-test@example.com --role=customer --first_name=Test --last_name=Customer --user_pass="$SHEVACH_TEST_PASS" >/dev/null
 fi
 export SHEVACH_TEST_USER SHEVACH_TEST_PASS
-node tools/browser/test-checkout.js "$BASE" | grep -E "^FAIL|^   |passed" || status=1
+SHEVACH_WP="$WP" node tools/browser/test-checkout.js "$BASE" | grep -E "^FAIL|^   |passed" || status=1
 exit $status
