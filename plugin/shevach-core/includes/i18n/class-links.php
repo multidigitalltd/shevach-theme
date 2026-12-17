@@ -24,6 +24,27 @@ final class Links {
 	 */
 	public static function register(): void {
 		add_filter( 'home_url', array( self::class, 'filter_home_url' ), 10, 2 );
+		add_filter( 'woocommerce_ajax_get_endpoint', array( self::class, 'filter_wc_ajax_endpoint' ) );
+	}
+
+	/**
+	 * Carry the language on WooCommerce AJAX calls (?wc-ajax=…).
+	 *
+	 * WooCommerce builds that endpoint from a relative home URL, which the prefix
+	 * filter leaves alone, so checkout, order review and coupons would answer in
+	 * English and redirect to the English thank-you page. Language::requested()
+	 * reads the lang parameter; access rules still apply.
+	 *
+	 * @param string $url Endpoint URL.
+	 */
+	public static function filter_wc_ajax_endpoint( $url ): string {
+		$url  = (string) $url;
+		$lang = Language::current();
+		if ( Language::is_default( $lang ) ) {
+			return $url;
+		}
+		// Appended by hand: add_query_arg() would encode Woo's %%endpoint%% placeholder.
+		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . 'lang=' . rawurlencode( $lang );
 	}
 
 	/**

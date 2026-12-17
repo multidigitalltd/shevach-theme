@@ -206,7 +206,8 @@ final class Language {
 	 * Request path relative to the site root, without slashes at the ends.
 	 */
 	public static function request_path(): string {
-		$uri       = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		// esc_url_raw() keeps percent-encoded (Hebrew) segments; sanitize_text_field() would strip them.
+		$uri       = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$path      = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$home_path = (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_PATH );
 		$home_path = trim( $home_path, '/' );

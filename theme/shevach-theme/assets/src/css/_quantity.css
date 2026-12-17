@@ -1,0 +1,9 @@
+/* Quantity field with -/+ buttons (product page, cart). */
+.quantity { display: inline-flex; align-items: stretch; block-size: 42px; border: 1px solid #ddd; border-radius: var(--radius-pill); background: #fff; overflow: hidden; }
+.quantity .qty {
+  inline-size: 44px; padding: 0; border: 0; border-inline: 1px solid #ddd; background: none; text-align: center;
+  font-size: 0.9375rem; appearance: textfield; -moz-appearance: textfield;
+}
+.quantity .qty::-webkit-inner-spin-button, .quantity .qty::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.qty-btn { inline-size: 30px; padding: 0; border: 0; background: none; font-size: 1rem; }
+.qty-btn:hover { background: var(--c-bg); }

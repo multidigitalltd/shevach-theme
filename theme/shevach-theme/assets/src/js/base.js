@@ -83,7 +83,8 @@ document.documentElement.classList.add('js');
 (function () {
   var badges = document.querySelectorAll('[data-cart-count]');
   var dialog = document.getElementById('side-cart');
-  var root = ((document.querySelector('link[rel="https://api.w.org/"]') || {}).href || '/wp-json/').replace(/\/?$/, '/');
+  // The dialog carries the REST root in the page's language, so cart items come back translated.
+  var root = ((dialog && dialog.getAttribute('data-rest')) || '/wp-json/').replace(/\/?$/, '/');
   var loading = null;
 
   function setCount(count) {

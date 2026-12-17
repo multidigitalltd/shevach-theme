@@ -53,6 +53,20 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.click('.side-cart__step[data-step="1"]');
       await p.waitForFunction(() => document.querySelector('.side-cart__input')?.value === '2', null, { timeout: 5000 }).catch(() => {});
       ok(`${label} side cart: quantity + works`, (await p.inputValue('.side-cart__input')) === '2');
+      ok(`${label} side cart: product link in the page language`, (await p.getAttribute('.side-cart__item a', 'href')).includes('/he/') === (lang === 'he'));
+      // A typed quantity still waiting to be sent must not undo a later click on +.
+      const sent = [];
+      const onReq = (r) => { if (r.url().includes('/update-item')) sent.push(JSON.parse(r.postData() || '{}').quantity); };
+      p.on('request', onReq);
+      await p.fill('.side-cart__input', '4');
+      await p.click('.side-cart__step[data-step="1"]');
+      await p.waitForTimeout(1500);
+      p.off('request', onReq);
+      ok(`${label} side cart: typed then + sends only the newest quantity`, sent.join(',') === '5' && (await p.inputValue('.side-cart__input')) === '5');
+      await p.fill('.side-cart__input', '2');
+      await p.locator('.side-cart__input').press('Tab');
+      await p.waitForFunction(() => document.querySelector('.side-cart__input')?.value === '2' && !document.getElementById('side-cart').classList.contains('is-busy'), null, { timeout: 5000 }).catch(() => {});
+      await p.waitForTimeout(800);
       await p.keyboard.press('Escape');
       await p.waitForTimeout(300);
       ok(`${label} side cart: Esc closes`, await p.evaluate(() => !document.getElementById('side-cart').open));

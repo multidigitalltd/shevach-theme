@@ -65,6 +65,13 @@ if [ -z "$pid" ]; then
 fi
 check  "HE protected page shows form"  "$BASE/he/secret-test/"             200 "" 'post_password'
 absent "HE protected content hidden"   "$BASE/he/secret-test/"             'hebrew-secret-text'
+# WooCommerce endpoints after a Hebrew page slug (thank-you page, account sections).
+check "HE account endpoint (Hebrew slug)"  "$BASE/he/$(he 'החשבון-שלי')/lost-password/" 200 "" 'woocommerce-ResetPassword'
+check "HE order-received (Hebrew slug)"   "$BASE/he/$(he 'תשלום')/order-received/1/" 200 "" 'dir="rtl"'
+check "HE account EN slug -> HE + endpoint" "$BASE/he/my-account/lost-password/" 301 "/lost-password/"
+check "HE unknown account sub-path 404"   "$BASE/he/$(he 'החשבון-שלי')/no-such-endpoint/" 404
+check "wc-ajax carries lang in HE"        "$BASE/he/$(he 'החשבון-שלי')/" 200 "" '%%endpoint%%&lang=he'
+absent "wc-ajax has no lang in EN"        "$BASE/my-account/" 'lang=he'
 check "HE 404 stays 404"            "$BASE/he/no-such-page-xyz/"              404
 check "EN wp-json reachable"        "$BASE/wp-json/"                          200
 check "HE wp-json reachable"        "$BASE/he/wp-json/"                       200

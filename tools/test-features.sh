@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Store features (phase 4) server checks against a LOCAL site: wishlist page caching and
-# cookie handling, WhatsApp link, product label saving rules.
+# cookie handling, WhatsApp link, product label saving rules, live search visibility.
+# Creates and deletes three temporary products.
 # Needs the wishlist page set in Settings > Shevach and a product with ID $PRODUCT (default 27).
 # Usage: tools/test-features.sh [BASE_URL]
 set -uo pipefail
@@ -53,6 +54,20 @@ got=$($WP eval '
   echo get_post_meta( '"$PRODUCT"', "_shevach_label_en", true ), "|", get_post_meta( '"$PRODUCT"', "_shevach_label_color", true );')
 check "label: sanitized, 24 chars, unknown colour -> green" "$got" "New one that is far too |green"
 $WP post meta update "$PRODUCT" _shevach_label_en "New" >/dev/null
+
+# Live search suggestions: search-only products listed, catalogue-only and protected ones not,
+# also for a logged-in request (the result is cached for everyone).
+ids=$($WP eval '
+  $ids = array();
+  foreach ( array( array( "search", "" ), array( "catalog", "" ), array( "visible", "pw" ) ) as $c ) {
+    $p = new WC_Product_Simple(); $p->set_name( "Zqxfeat " . $c[0] . ( $c[1] ? "-pw" : "" ) ); $p->set_regular_price( "5" );
+    $p->set_status( "publish" ); $p->set_catalog_visibility( $c[0] ); $p->set_post_password( $c[1] ); $ids[] = $p->save();
+  }
+  echo implode( " ", $ids );')
+check "search: anonymous" "$(curl -s "$BASE/wp-json/shevach/v1/search?q=zqxfeat" | python3 -c 'import json,sys;print(",".join(i["name"] for i in json.load(sys.stdin)["items"]))')" "Zqxfeat search"
+got=$($WP eval 'wp_cache_flush(); wp_set_current_user( 1 ); $r = new WP_REST_Request( "GET", "/shevach/v1/search" ); $r->set_param( "q", "zqxfeat" ); echo implode( ",", array_column( rest_do_request( $r )->get_data()["items"], "name" ) );')
+check "search: logged in (no protected products)" "$got" "Zqxfeat search"
+for id in $ids; do $WP post delete "$id" --force >/dev/null; done
 
 echo "== $pass passed, $fail failed"
 [[ $fail -eq 0 ]]

@@ -182,11 +182,11 @@ add_action(
 	}
 );
 
-// Quantity: "-" and "+" buttons around the number field (product page only; cart in phase 5).
+// Quantity: "-" and "+" buttons around the number field (product page and cart).
 add_action(
 	'woocommerce_before_quantity_input_field',
 	static function () {
-		if ( is_product() ) {
+		if ( is_product() || is_cart() ) {
 			echo '<button type="button" class="qty-btn" data-qty="-1" tabindex="-1" aria-hidden="true">−</button>';
 		}
 	}
@@ -194,7 +194,7 @@ add_action(
 add_action(
 	'woocommerce_after_quantity_input_field',
 	static function () {
-		if ( is_product() ) {
+		if ( is_product() || is_cart() ) {
 			echo '<button type="button" class="qty-btn" data-qty="1" tabindex="-1" aria-hidden="true">+</button>';
 		}
 	}
