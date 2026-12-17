@@ -22,12 +22,25 @@ check "missing consent -> 400"   "$(post --form-string token="$T" --form-string 
 check "no email/phone -> 400"    "$(post --form-string token="$T" --form-string name=A --form-string consent=1)" "400"
 check "honeypot -> 200 (silent)" "$(post --form-string token="$T" --form-string name=A --form-string phone=0501234567 --form-string consent=1 --form-string company=spam)" "200"
 check "valid -> 200"             "$(post --form-string token="$T" --form-string name='Test <b>User</b>' --form-string email=test@example.com --form-string phone=0501234567 --form-string consent=1)" "200"
-for i in 2 3 4 5; do post --form-string token="$T" --form-string name=A --form-string phone=0501234567 --form-string consent=1 >/dev/null; done
+# Contact page form: message box and a separate marketing opt-in.
+MAIL="${WP_PATH:-/home/user/wp-local/public}/wp-content/mail.log"
+: > "$MAIL"
+check "message + opt-in -> 200" "$(post --form-string token="$T" --form-string name=Dana --form-string email=dana@example.com --form-string message=$'Line one\n<script>x</script>Line two' --form-string consent=1 --form-string marketing_offered=1 --form-string marketing=1)" "200"
+check "mail has the message"      "$(grep -c 'Line one' "$MAIL")" "1"
+check "mail strips tags"          "$(grep -c '<script>' "$MAIL")" "0"
+check "mail records opt-in yes"   "$(grep -c 'Agrees to receive promotional emails: Yes' "$MAIL")" "1"
+: > "$MAIL"
+post --form-string token="$T" --form-string name=Dana --form-string email=dana@example.com --form-string consent=1 --form-string marketing_offered=1 >/dev/null
+check "mail records opt-in no"    "$(grep -c 'Agrees to receive promotional emails: No' "$MAIL")" "1"
+for i in 4 5; do post --form-string token="$T" --form-string name=A --form-string phone=0501234567 --form-string consent=1 >/dev/null; done
 check "6th in 10 min -> 429"     "$(post --form-string token="$T" --form-string name=A --form-string phone=0501234567 --form-string consent=1)" "429"
 
 # No-JS fallback (admin-post.php): bad nonce redirects back with ?contact=expired.
 loc=$(curl -s -o /dev/null -w '%{redirect_url}' -e "$BASE/" -X POST "$BASE/wp-admin/admin-post.php" --form-string action=shevach_contact --form-string token=bad --form-string name=A)
-check "no-JS bad nonce -> expired" "$(echo "$loc" | grep -c 'contact=expired#contact')" "1"
+check "no-JS bad nonce -> expired" "$(echo "$loc" | grep -c 'contact=expired&cf=contact#contact')" "1"
+loc=$(curl -s -o /dev/null -w '%{redirect_url}' -e "$BASE/contact-us/" -X POST "$BASE/wp-admin/admin-post.php" --form-string action=shevach_contact --form-string token=bad --form-string anchor=contact-page)
+check "no-JS returns to the page form" "$(echo "$loc" | grep -c 'cf=contact-page#contact-page')" "1"
+check "status only in that form" "$(curl -s "$BASE/contact-us/?contact=expired&cf=contact-page" | grep -c 'The form expired')" "1"
 loc=$(curl -s -o /dev/null -w '%{redirect_url}' -e "https://evil.example/" -X POST "$BASE/wp-admin/admin-post.php" --form-string action=shevach_contact --form-string token=bad)
 check "no-JS foreign referer -> stays on site" "$(echo "$loc" | grep -c "^$BASE")" "1"
 check "status message shown" "$(curl -s "$BASE/?contact=expired" | grep -c 'The form expired')" "1"

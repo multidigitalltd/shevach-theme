@@ -34,6 +34,17 @@ final class Settings {
 		'wa_message_en'  => '',
 		'wa_message_he'  => '',
 		'wishlist_page'  => 0,
+		'mobile'         => '',
+		'hours_en'       => '',
+		'hours_he'       => '',
+		'a11y_name'      => '',
+		'a11y_phone'     => '',
+		'a11y_email'     => '',
+		'a11y_updated'   => '',
+		'a11y_store_en'  => '',
+		'a11y_store_he'  => '',
+		'a11y_except_en' => '',
+		'a11y_except_he' => '',
 	);
 
 	/**
@@ -44,6 +55,7 @@ final class Settings {
 	private static function detail_fields(): array {
 		return array(
 			'phone'          => array( __( 'Phone', 'shevach-core' ), 'tel' ),
+			'mobile'         => array( __( 'Mobile phone (contact page)', 'shevach-core' ), 'tel' ),
 			'email'          => array( __( 'Public email', 'shevach-core' ), 'email' ),
 			'address_en'     => array( __( 'Address (English)', 'shevach-core' ), 'text' ),
 			'address_he'     => array( __( 'Address (Hebrew)', 'shevach-core' ), 'text' ),
@@ -52,7 +64,38 @@ final class Settings {
 			'form_recipient' => array( __( 'Contact form recipient (empty = site admin email)', 'shevach-core' ), 'email' ),
 			'wa_message_en'  => array( __( 'WhatsApp opening message (English; {url} = the page address)', 'shevach-core' ), 'text' ),
 			'wa_message_he'  => array( __( 'WhatsApp opening message (Hebrew)', 'shevach-core' ), 'text' ),
+			'hours_en'       => array( __( 'Opening hours (English, one line per row)', 'shevach-core' ), 'textarea' ),
+			'hours_he'       => array( __( 'Opening hours (Hebrew, one line per row)', 'shevach-core' ), 'textarea' ),
 		);
+	}
+
+	/**
+	 * Accessibility statement fields: key => [ label, input type ].
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	private static function a11y_fields(): array {
+		return array(
+			'a11y_name'      => array( __( 'Accessibility coordinator name', 'shevach-core' ), 'text' ),
+			'a11y_phone'     => array( __( 'Coordinator phone (empty = business phone)', 'shevach-core' ), 'tel' ),
+			'a11y_email'     => array( __( 'Coordinator email (empty = public email)', 'shevach-core' ), 'email' ),
+			'a11y_updated'   => array( __( 'Statement last reviewed', 'shevach-core' ), 'date' ),
+			'a11y_store_en'  => array( __( 'Store accessibility arrangements (English, one per line)', 'shevach-core' ), 'textarea' ),
+			'a11y_store_he'  => array( __( 'Store accessibility arrangements (Hebrew, one per line)', 'shevach-core' ), 'textarea' ),
+			'a11y_except_en' => array( __( 'Known limitations on the website (English, one per line)', 'shevach-core' ), 'textarea' ),
+			'a11y_except_he' => array( __( 'Known limitations on the website (Hebrew, one per line)', 'shevach-core' ), 'textarea' ),
+		);
+	}
+
+	/**
+	 * Lines of a multi-line setting, trimmed, without empty lines.
+	 *
+	 * @param string $key Setting key.
+	 * @return array<int, string>
+	 */
+	public static function lines( string $key ): array {
+		$lines = preg_split( '/\R/', (string) self::get( $key ) );
+		return array_values( array_filter( array_map( 'trim', is_array( $lines ) ? $lines : array() ), 'strlen' ) );
 	}
 
 	/**
@@ -106,6 +149,8 @@ final class Settings {
 	public static function sanitize( $input ): array {
 		$input = is_array( $input ) ? $input : array();
 		$phone = static fn( $v ) => preg_replace( '/[^0-9+\-\s()]/', '', (string) $v );
+		$lines = static fn( $v ) => implode( "\n", array_slice( array_filter( array_map( 'sanitize_text_field', (array) preg_split( '/\R/', (string) $v ) ), 'strlen' ), 0, 30 ) );
+		$date  = (string) ( $input['a11y_updated'] ?? '' );
 		return array(
 			'he_public'      => ! empty( $input['he_public'] ),
 			'phone'          => $phone( $input['phone'] ?? '' ),
@@ -118,6 +163,17 @@ final class Settings {
 			'wa_message_en'  => sanitize_text_field( (string) ( $input['wa_message_en'] ?? '' ) ),
 			'wa_message_he'  => sanitize_text_field( (string) ( $input['wa_message_he'] ?? '' ) ),
 			'wishlist_page'  => absint( $input['wishlist_page'] ?? 0 ),
+			'mobile'         => $phone( $input['mobile'] ?? '' ),
+			'hours_en'       => $lines( $input['hours_en'] ?? '' ),
+			'hours_he'       => $lines( $input['hours_he'] ?? '' ),
+			'a11y_name'      => sanitize_text_field( (string) ( $input['a11y_name'] ?? '' ) ),
+			'a11y_phone'     => $phone( $input['a11y_phone'] ?? '' ),
+			'a11y_email'     => sanitize_email( (string) ( $input['a11y_email'] ?? '' ) ),
+			'a11y_updated'   => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ? $date : '',
+			'a11y_store_en'  => $lines( $input['a11y_store_en'] ?? '' ),
+			'a11y_store_he'  => $lines( $input['a11y_store_he'] ?? '' ),
+			'a11y_except_en' => $lines( $input['a11y_except_en'] ?? '' ),
+			'a11y_except_he' => $lines( $input['a11y_except_he'] ?? '' ),
 		);
 	}
 
@@ -160,14 +216,12 @@ final class Settings {
 				</table>
 				<h2><?php esc_html_e( 'Business details', 'shevach-core' ); ?></h2>
 				<table class="form-table" role="presentation">
-					<?php foreach ( self::detail_fields() as $key => $field ) : ?>
-						<tr>
-							<th scope="row"><label for="shevach-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $field[0] ); ?></label></th>
-							<td>
-								<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>" id="shevach-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo in_array( $key, array( 'address_he', 'wa_message_he' ), true ) ? ' dir="rtl"' : ''; ?> />
-							</td>
-						</tr>
-					<?php endforeach; ?>
+					<?php self::render_fields( self::detail_fields() ); ?>
+				</table>
+				<h2><?php esc_html_e( 'Accessibility statement', 'shevach-core' ); ?></h2>
+				<p><?php esc_html_e( 'Shown by the [shevach_accessibility_statement] shortcode, in the page language.', 'shevach-core' ); ?></p>
+				<table class="form-table" role="presentation">
+					<?php self::render_fields( self::a11y_fields() ); ?>
 				</table>
 				<h2><?php esc_html_e( 'Store features', 'shevach-core' ); ?></h2>
 				<table class="form-table" role="presentation">
@@ -193,5 +247,30 @@ final class Settings {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Table rows for a group of fields.
+	 *
+	 * @param array<string, array{0: string, 1: string}> $fields Fields.
+	 */
+	private static function render_fields( array $fields ): void {
+		foreach ( $fields as $key => $field ) {
+			$id   = 'shevach-' . str_replace( '_', '-', $key );
+			$name = self::OPTION . '[' . $key . ']';
+			$rtl  = str_ends_with( $key, '_he' ) ? ' dir="rtl"' : '';
+			?>
+			<tr>
+				<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $field[0] ); ?></label></th>
+				<td>
+					<?php if ( 'textarea' === $field[1] ) : ?>
+						<textarea class="large-text" rows="4" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>"<?php echo $rtl; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?>><?php echo esc_textarea( (string) self::get( $key ) ); ?></textarea>
+					<?php else : ?>
+						<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo $rtl; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?> />
+					<?php endif; ?>
+				</td>
+			</tr>
+			<?php
+		}
 	}
 }

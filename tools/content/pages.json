@@ -1,0 +1,36 @@
+{
+  "_comment": "Clean content for pages that were built with Elementor on the live site. Applied by apply-pages.php (local and staging, never production). Text is the live site's, structure only cleaned. Pages not listed here (delivery, promotions, store-locations, refund_returns-2) hold Woodmart demo content and wait for the client's text.",
+  "pages": [
+    {
+      "slug": "about-us",
+      "title": "About Us",
+      "he_title": "אודותינו",
+      "en": "about-us.en.html",
+      "he": "about-us.he.html",
+      "image": "https://shevachfruitstore.co.il/wp-content/uploads/2026/01/Group-470712-1.png"
+    },
+    {
+      "slug": "contact-us",
+      "title": "Contact Us",
+      "he_title": "צרו קשר",
+      "template": "page-templates/contact.php",
+      "en": "",
+      "he": ""
+    },
+    {
+      "slug": "accessibility",
+      "title": "Accessibility Statement",
+      "he_title": "הצהרת נגישות",
+      "en": "accessibility.html",
+      "he": ""
+    },
+    {
+      "slug": "privacy-policy",
+      "title": "Privacy Policy",
+      "he_title": "מדיניות פרטיות",
+      "en": "privacy-policy.he.html",
+      "en_lang": "he",
+      "he": "privacy-policy.he.html"
+    }
+  ]
+}
