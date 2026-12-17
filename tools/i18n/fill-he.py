@@ -14,6 +14,8 @@ HE = {
     "We can’t find what you’re looking for.": "לא מצאנו את העמוד המבוקש.",
     "The page may have moved. Search for a product, or pick a category below.": "ייתכן שהעמוד הועבר. אפשר לחפש מוצר או לבחור קטגוריה מהרשימה שלמטה.",
     "Search again": "חיפוש חוזר",
+    "Hebrew name": "שם בעברית",
+    "Shown on the Hebrew site. Empty = the English name.": "מוצג באתר העברי. ריק = השם באנגלית.",
     "Previous categories": "הקטגוריות הקודמות",
     "Next categories": "הקטגוריות הבאות",
     "Message": "הודעה",

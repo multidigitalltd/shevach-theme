@@ -9,7 +9,9 @@
  * it with lang="he" dir="rtl", so screen readers read it in Hebrew (WCAG 3.1.2). "image" sets the featured image (the
  * decorative artwork of the page template), downloading it once into the media library.
  *
- * Usage: wp eval-file tools/content/apply-pages.php [--dry-run] --allow-root
+ * Usage: wp eval-file tools/content/apply-pages.php [dry-run] [allow-production]
+ * (WP-CLI takes no --flags after eval-file: pass the words. allow-production: launch day
+ * only, after the same run was reviewed on staging.)
  *
  * @package Shevach\Tools
  */
@@ -19,11 +21,12 @@
 if ( ! defined( 'WP_CLI' ) ) {
 	exit;
 }
-if ( 'production' === wp_get_environment_type() ) {
-	WP_CLI::error( 'Not on production. Run this on local or staging, then review the pages.' );
+$flag = static fn( string $name ): bool => ! empty( $args ) && ( in_array( $name, $args, true ) || in_array( '--' . $name, $args, true ) );
+if ( 'production' === wp_get_environment_type() && ! $flag( 'allow-production' ) ) {
+	WP_CLI::error( 'Not on production. Run this on local or staging, then review the pages (launch day: allow-production).' );
 }
 
-$dry    = in_array( '--dry-run', $GLOBALS['argv'] ?? array(), true ) || ! empty( $args ) && in_array( '--dry-run', $args, true );
+$dry    = $flag( 'dry-run' );
 $dir    = __DIR__ . '/pages/';
 $config = json_decode( (string) file_get_contents( __DIR__ . '/pages.json' ), true );
 if ( ! is_array( $config ) || empty( $config['pages'] ) ) {

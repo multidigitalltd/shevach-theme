@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T09:18:25+00:00\n"
+"POT-Creation-Date: 2026-12-17T09:52:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -396,6 +396,8 @@ msgstr ""
 
 #: includes/i18n/class-admin.php:159
 #: includes/i18n/class-admin.php:184
+#: includes/i18n/class-attributes.php:89
+#: includes/i18n/class-attributes.php:106
 msgid "Hebrew name"
 msgstr ""
 
@@ -407,6 +409,11 @@ msgstr ""
 #: includes/i18n/class-admin.php:167
 #: includes/i18n/class-admin.php:192
 msgid "Hebrew description"
+msgstr ""
+
+#: includes/i18n/class-attributes.php:91
+#: includes/i18n/class-attributes.php:110
+msgid "Shown on the Hebrew site. Empty = the English name."
 msgstr ""
 
 #: includes/store/class-labels.php:45
