@@ -39,12 +39,17 @@ $check( $network->invoke( null, '2001:db8:1:2::1' ) === $network->invoke( null, 
 $check( $network->invoke( null, '2001:db8:1:2::1' ) !== $network->invoke( null, '2001:db8:1:3::1' ), 'different /64s count separately' );
 $check( '203.0.113.7' === $network->invoke( null, '203.0.113.7' ), 'IPv4 counts per address' );
 
-// Site-wide cap.
-$limit = new ReflectionMethod( Form::class, 'within_rate_limit' );
-delete_transient( 'shevach_cf_all' );
-set_transient( 'shevach_cf_all', 50, HOUR_IN_SECONDS );
+// Site-wide cap: one counter per clock hour.
+$limit    = new ReflectionMethod( Form::class, 'within_rate_limit' );
+$hour_key = 'shevach_cf_all_' . gmdate( 'YmdH' );
+$last_key = 'shevach_cf_all_' . gmdate( 'YmdH', time() - HOUR_IN_SECONDS );
+set_transient( $hour_key, 50, HOUR_IN_SECONDS );
 $check( false === $limit->invoke( null ), 'site-wide cap (50/hour) blocks the next message' );
-delete_transient( 'shevach_cf_all' );
+delete_transient( $hour_key );
+set_transient( $last_key, 50, HOUR_IN_SECONDS );
+$check( true === $limit->invoke( null ), 'messages from the previous hour do not count' );
+delete_transient( $last_key );
+delete_transient( $hour_key );
 
 // Tracking parameters.
 foreach ( array( 'utm_source', 'utm_campaign', 'gclid', 'fbclid', '_ga' ) as $param ) {

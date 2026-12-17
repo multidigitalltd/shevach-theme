@@ -225,14 +225,16 @@ final class Form {
 		 * @param int $limit Limit.
 		 */
 		$global_limit = (int) apply_filters( 'shevach_contact_global_limit', self::GLOBAL_LIMIT );
-		$global       = (int) get_transient( 'shevach_cf_all' );
-		$key          = 'shevach_cf_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 20 );
-		$count        = (int) get_transient( $key );
+		// One counter per clock hour, so a steady trickle of messages never adds up across hours.
+		$global_key = 'shevach_cf_all_' . gmdate( 'YmdH' );
+		$global     = (int) get_transient( $global_key );
+		$key        = 'shevach_cf_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 20 );
+		$count      = (int) get_transient( $key );
 		if ( $count >= self::MAX_TRIES || ( $global_limit > 0 && $global >= $global_limit ) ) {
 			return false;
 		}
 		set_transient( $key, $count + 1, self::WINDOW );
-		set_transient( 'shevach_cf_all', $global + 1, HOUR_IN_SECONDS );
+		set_transient( $global_key, $global + 1, HOUR_IN_SECONDS );
 		return true;
 	}
 
