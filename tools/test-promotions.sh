@@ -59,7 +59,11 @@ $WP eval '
   }
   echo wp_json_encode( $made );
 ' > "$STATE"
+HIDDEN=""; HIDDEN_WAS=""
 restore() {
+  if [[ -n "$HIDDEN_WAS" ]]; then # interrupted while a product was hidden
+    VIS="$HIDDEN_WAS" $WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_catalog_visibility( getenv( 'VIS' ) ); \$p->save();" >/dev/null
+  fi
   STATE="$STATE" $WP eval '
     $made = json_decode( (string) file_get_contents( getenv( "STATE" ) ), true );
     foreach ( array_merge( (array) ( $made["simple"] ?? array() ), array( (int) ( $made["variation"] ?? 0 ) ) ) as $id ) {
@@ -111,11 +115,13 @@ check "sorting: unknown value is harmless" "$(curl -s -o /dev/null -w '%{http_co
 
 # A product hidden from the catalog stays hidden here too.
 HIDDEN=$(echo "$SIMPLE" | head -1)
+HIDDEN_WAS=$($WP eval "echo wc_get_product( $HIDDEN )->get_catalog_visibility();")
 $WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_catalog_visibility( 'hidden' ); \$p->save();" >/dev/null
 hp1=$(curl -s "$URL" | ids_in); hp2=$(curl -s "${URL}page/2/" | ids_in)
 check "hidden product left out"                 "$(printf '%s\n%s\n' "$hp1" "$hp2" | grep -cx "$HIDDEN")" "0"
 check "hidden product: page 1 still full, 50 in all" "$(echo "$hp1" | wc -l) $(printf '%s\n%s\n' "$hp1" "$hp2" | sed '/^$/d' | wc -l)" "48 50"
-$WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_catalog_visibility( 'visible' ); \$p->save();" >/dev/null
+VIS="$HIDDEN_WAS" $WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_catalog_visibility( getenv( 'VIS' ) ); \$p->save();" >/dev/null
+HIDDEN_WAS=""
 
 # LiteSpeed Cache is asked to refresh the page when a product changes.
 got=$($WP eval "

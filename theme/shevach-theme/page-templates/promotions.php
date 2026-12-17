@@ -13,6 +13,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Without WooCommerce (inc/shop.php not loaded) the page shows as a plain page.
+if ( ! function_exists( 'shevach_theme_sale_query' ) ) {
+	require get_template_directory() . '/page.php';
+	return;
+}
+
 $shevach_paged = max( 1, (int) get_query_var( 'paged' ) );
 $shevach_query = shevach_theme_sale_query( $shevach_paged );
 
