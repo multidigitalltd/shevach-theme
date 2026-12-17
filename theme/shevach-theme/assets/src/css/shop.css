@@ -1,5 +1,6 @@
 /* Shop, product categories/tags and product search results. */
 @import "_product-card.css";
+@import "_empty-state.css";
 
 .archive-header { padding-block: 2px 24px; }
 .archive-header .section-title { margin: 0 0 14px; }

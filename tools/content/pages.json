@@ -31,6 +31,14 @@
       "en": "privacy-policy.he.html",
       "en_lang": "he",
       "he": "privacy-policy.he.html"
+    },
+    {
+      "slug": "promotions",
+      "title": "Promotions",
+      "he_title": "מבצעים",
+      "template": "page-templates/promotions.php",
+      "en": "",
+      "he": ""
     }
   ]
 }

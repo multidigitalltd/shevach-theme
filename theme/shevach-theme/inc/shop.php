@@ -125,6 +125,102 @@ function shevach_theme_archive_nav(): array {
 }
 
 // ---------------------------------------------------------------------------
+// Promotions page (page-templates/promotions.php).
+// ---------------------------------------------------------------------------
+
+/**
+ * Products on the promotions page: those with a sale price (WooCommerce, scheduled sales
+ * included) and those in the promotions category. The live store marks its promotions with
+ * the "Sale" category (slug "sale") and regular prices, so both are needed. The category is
+ * the theme setting "shevach_promotions_category" (a slug; empty = sale prices only).
+ *
+ * @return array<int, int>
+ */
+function shevach_theme_promotion_ids(): array {
+	$ids  = array_map( 'intval', wc_get_product_ids_on_sale() );
+	$slug = sanitize_title( (string) get_theme_mod( 'shevach_promotions_category', 'sale' ) );
+	$term = '' !== $slug ? get_term_by( 'slug', $slug, 'product_cat' ) : false;
+	if ( $term instanceof WP_Term ) {
+		$in_term = get_posts(
+			array(
+				'post_type'      => 'product',
+				'post_status'    => 'publish',
+				'fields'         => 'ids',
+				'posts_per_page' => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- IDs only, one category.
+				'no_found_rows'  => true,
+				'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_tax_query -- one category.
+					array(
+						'taxonomy' => 'product_cat',
+						'field'    => 'term_id',
+						'terms'    => $term->term_id,
+					),
+				),
+			)
+		);
+		$ids     = array_merge( $ids, array_map( 'intval', $in_term ) );
+	}
+	return array_values( array_unique( $ids ) );
+}
+
+/**
+ * One page of the promotions, with the shop's visibility rules, sorting and page size.
+ *
+ * @param int $paged Page number.
+ */
+function shevach_theme_sale_query( int $paged ): WP_Query {
+	$ids      = shevach_theme_promotion_ids();
+	$ordering = WC()->query->get_catalog_ordering_args();
+	$query    = new WP_Query(
+		array(
+			'post_type'           => 'product',
+			'post_status'         => 'publish',
+			'post__in'            => $ids ? $ids : array( 0 ),
+			'ignore_sticky_posts' => true,
+			'posts_per_page'      => (int) apply_filters( 'loop_shop_per_page', wc_get_default_products_per_row() * wc_get_default_product_rows_per_page() ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
+			'paged'               => $paged,
+			'orderby'             => $ordering['orderby'],
+			'order'               => $ordering['order'],
+			'meta_key'            => $ordering['meta_key'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- empty except for WooCommerce's own sorts.
+			'tax_query'           => WC()->query->get_tax_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_tax_query -- catalog visibility, as in the shop.
+		)
+	);
+	// Price and popularity sorting add query filters; take them off again.
+	WC()->query->remove_ordering_args();
+	return $query;
+}
+
+/**
+ * The page that uses the promotions template, or 0.
+ */
+function shevach_theme_promotions_page(): int {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'fields'         => 'ids',
+			'posts_per_page' => 1,
+			'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- on product saves and sale changes only.
+			'meta_value'     => 'page-templates/promotions.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+		)
+	);
+	return $ids ? (int) $ids[0] : 0;
+}
+
+/**
+ * LiteSpeed Cache: refresh the promotions page when a product or a scheduled sale changes
+ * (it lists products the page cache would not otherwise link to it). No-op without LiteSpeed.
+ */
+function shevach_theme_purge_promotions(): void {
+	$page = shevach_theme_promotions_page();
+	if ( $page ) {
+		do_action( 'litespeed_purge_post', $page ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache API.
+	}
+}
+add_action( 'woocommerce_update_product', 'shevach_theme_purge_promotions' );
+add_action( 'wc_after_products_starting_sales', 'shevach_theme_purge_promotions' );
+add_action( 'wc_after_products_ending_sales', 'shevach_theme_purge_promotions' );
+
+// ---------------------------------------------------------------------------
 // Single product.
 // ---------------------------------------------------------------------------
 

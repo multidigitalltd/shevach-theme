@@ -1,6 +1,7 @@
 /* Cart, checkout, account and order pages (WooCommerce's classic templates, restyled). */
 @import "_forms.css";
 @import "_quantity.css";
+@import "_empty-state.css";
 
 .woocommerce-cart .entry-content > .woocommerce,
 .woocommerce-checkout .entry-content > .woocommerce,
@@ -100,10 +101,7 @@
 }
 
 /* Empty cart (live: grey cart icon, big heading, text, "Return To Shop"). */
-.cart-empty-state { max-inline-size: 560px; margin: clamp(10px, 3vw, 30px) auto 0; text-align: center; }
 .cart-empty-state__icon { inline-size: 130px; block-size: 130px; margin: 0 auto 10px; color: #e1e1e1; }
-.cart-empty-state__title { margin: 0 0 16px; font-size: var(--fs-xl); font-weight: var(--fw-bold); }
-.cart-empty-state__text { margin: 0 0 24px; color: #333; line-height: 1.6; }
 
 /* ================= Checkout ================= */
 .woocommerce-form-coupon-toggle .woocommerce-info { margin-block-end: 16px; }

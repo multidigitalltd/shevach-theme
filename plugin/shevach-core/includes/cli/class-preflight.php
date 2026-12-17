@@ -165,18 +165,24 @@ final class Preflight {
 		$statement = $this->pages_with( '[' . Accessibility::SHORTCODE );
 		$this->add( $statement ? 'PASS' : 'FAIL', 'content', 'Accessibility statement page (IS 5568)', $statement ? '#' . implode( ', #', $statement ) : 'no published page has [' . Accessibility::SHORTCODE . ']' );
 
-		$contact = get_posts(
-			array(
-				'post_type'      => 'page',
-				'post_status'    => 'publish',
-				'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-off CLI check.
-				'meta_value'     => 'page-templates/contact.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- one-off CLI check.
-				'fields'         => 'ids',
-				'posts_per_page' => 1,
-				'no_found_rows'  => true,
-			)
+		$templates = array(
+			'page-templates/contact.php'    => 'Contact page uses the "Contact page" template',
+			'page-templates/promotions.php' => 'Promotions page uses the "Promotions" template (products on sale + Sale category)',
 		);
-		$this->add( $contact ? 'PASS' : 'WARN', 'content', 'Contact page uses the "Contact page" template', $contact ? '#' . $contact[0] : 'none' );
+		foreach ( $templates as $template => $check ) {
+			$page = get_posts(
+				array(
+					'post_type'      => 'page',
+					'post_status'    => 'publish',
+					'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-off CLI check.
+					'meta_value'     => $template, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- one-off CLI check.
+					'fields'         => 'ids',
+					'posts_per_page' => 1,
+					'no_found_rows'  => true,
+				)
+			);
+			$this->add( $page ? 'PASS' : 'WARN', 'content', $check, $page ? '#' . $page[0] : 'none (tools/content/apply-pages.php)' );
+		}
 
 		$locations = (array) get_nav_menu_locations();
 		$missing   = array();

@@ -3,7 +3,7 @@ const axe = require('axe-core');
 /**
  * Phase 6 content pages in a real browser (EN/HE, desktop/mobile): About (artwork), Contact page
  * (form with message and marketing opt-in, opening hours, details), accessibility statement,
- * privacy policy (Hebrew text marked lang="he" on the English site) and the 404 page (category
+ * privacy policy (Hebrew text marked lang="he" on the English site), promotions and the 404 page (category
  * carousel). One h1, language and direction, no sideways scroll, axe on every page.
  * Needs the Hebrew site open and tools/seed/seed-content.php. Usage: node tools/browser/test-content.js [base]
  */
@@ -21,7 +21,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
 
   // Hebrew URLs come from each page's hreflang link, as visitors would follow them.
   const probe = await b.newPage();
-  const urls = { en: { about: '/about-us/', contact: '/contact-us/', a11y: '/accessibility/', privacy: '/privacy-policy/' }, he: {} };
+  const urls = { en: { about: '/about-us/', contact: '/contact-us/', a11y: '/accessibility/', privacy: '/privacy-policy/', promo: '/promotions/' }, he: {} };
   for (const [k, path] of Object.entries(urls.en)) {
     urls.en[k] = base + path;
     await probe.goto(urls.en[k]);
@@ -41,7 +41,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       p.on('pageerror', e => errs.push(e.message));
       p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
 
-      for (const key of ['about', 'contact', 'a11y', 'privacy', 'missing']) {
+      for (const key of ['about', 'contact', 'a11y', 'privacy', 'promo', 'missing']) {
         const res = await p.goto(urls[lang][key], { waitUntil: 'load' });
         const info = await p.evaluate(() => ({
           h1: document.querySelectorAll('h1').length,
@@ -55,7 +55,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
         ok(`${l}: one h1`, info.h1 === 1);
         ok(`${l}: lang/dir`, lang === 'he' ? info.lang.startsWith('he') && info.dir === 'rtl' : info.lang.startsWith('en') && info.dir === 'ltr');
         ok(`${l}: no sideways scroll`, info.overflow <= 0);
-        ok(`${l}: template bundle`, info.bundle.includes(key === 'missing' ? 'notfound.css' : 'page.css'));
+        ok(`${l}: template bundle`, info.bundle.includes({ missing: 'notfound.css', promo: 'shop.css' }[key] || 'page.css'));
 
         if (key === 'about') {
           ok(`${l}: artwork is decorative and lazy`, await p.evaluate(() => { const i = document.querySelector('.page-content__art'); return !!i && i.alt === '' && i.loading === 'lazy'; }));
@@ -87,6 +87,14 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
           await p.waitForFunction((f) => document.querySelector(f + ' .contact-form__status').textContent.trim() !== '' && !document.querySelector(f + ' [type="submit"]').disabled, form, { timeout: 5000 }).catch(() => {});
           ok(`${l}: success announced and form reset`, await p.evaluate((f) => { const s = document.querySelector(f + ' .contact-form__status'); return s.getAttribute('role') === 'status' && s.textContent.trim().length > 5 && document.querySelector(f + ' textarea').value === ''; }, form));
           ok(`${l}: footer form untouched`, await p.evaluate(() => document.querySelector('.footer-contact .contact-form__status').textContent.trim() === ''));
+        }
+        if (key === 'promo') {
+          // The local site has nothing on sale: the empty state (the grid is the shop's, tested there).
+          const empty = await p.locator('.empty-state').count();
+          ok(`${l}: products or the empty state`, empty === 1 || (await p.locator('.products__item').count()) > 0);
+          if (empty) {
+            ok(`${l}: empty state links to the shop in the same language`, ((await p.getAttribute('.empty-state .button', 'href')) || '').includes('/he/') === (lang === 'he'));
+          }
         }
         if (key === 'a11y') {
           const heads = await p.locator('.a11y-statement h2').count();
