@@ -192,6 +192,7 @@ foreach ( $made as $id ) {
 	}
 }
 
+WP_CLI::log( 'DONE' ); // tools/test-emails.sh: the run reached its end.
 if ( $fail ) {
 	WP_CLI::halt( 1 );
 }

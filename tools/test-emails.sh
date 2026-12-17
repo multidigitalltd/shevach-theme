@@ -34,11 +34,16 @@ for pack in $packs; do
     fi
   fi
   for context in cli admin; do
-    out=$($WP eval-file tools/i18n/check-emails.php "$context" 2>&1)
+    out=$($WP eval-file tools/i18n/check-emails.php "$context" 2>&1); rc=$?
     echo "$out" | grep -E '^(PASS|FAIL)' | sed -E "s/^(PASS|FAIL)  /\1  [pack: $pack] /"
     pass=$((pass + $(echo "$out" | grep -c '^PASS')))
-    fail=$((fail + $(echo "$out" | grep -c '^FAIL')))
-    echo "$out" | grep -qE '^(PASS|FAIL)' || { echo "FAIL  [pack: $pack] [$context] script did not run:"; echo "$out" | tail -5; fail=$((fail + 1)); }
+    failed=$(echo "$out" | grep -c '^FAIL')
+    fail=$((fail + failed))
+    # The script must reach its end (after cleanup), and exit non-zero only for failed checks.
+    if ! echo "$out" | grep -q '^DONE$' || { [ "$rc" -ne 0 ] && [ "$failed" -eq 0 ]; }; then
+      echo "FAIL  [pack: $pack] [$context] script stopped early (exit $rc):"; echo "$out" | grep -vE '^(PASS|FAIL|DONE)' | tail -8
+      fail=$((fail + 1))
+    fi
   done
 done
 echo "== $pass passed, $fail failed"
