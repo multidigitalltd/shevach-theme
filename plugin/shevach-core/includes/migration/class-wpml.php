@@ -428,6 +428,11 @@ final class Wpml {
 			$this->count( 'posts missing' );
 			return;
 		}
+		if ( 'trash' === $he->post_status ) {
+			// Retired by cleanup: its slug now ends in "__trashed" and must not be imported.
+			$this->count( 'posts skipped (copy in trash)' );
+			return;
+		}
 		foreach ( $this->post_values( $en_id, $he ) as $key => $value ) {
 			if ( '' === $value ) {
 				continue;

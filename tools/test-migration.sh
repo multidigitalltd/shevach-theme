@@ -57,6 +57,9 @@ step "copies retired"                 $WP eval-file "$DIR/migration/check-wpml.p
 tail -1 "$TMP/out.txt" | sed 's/^/      /'
 step "verify after cleanup"           $WP shevach wpml verify
 step "cleanup again: nothing to do"   $WP shevach wpml cleanup --yes
+step "migrate after cleanup"          $WP shevach wpml migrate --orders
+grep -q "copied" "$TMP/out.txt" && bad "migrate after cleanup copies nothing" || ok "migrate after cleanup copies nothing"
+step "values intact after re-run"     $WP eval-file "$DIR/migration/check-wpml.php" "$TMP/expected.json" migrated
 
 echo "== Hebrew URLs over HTTP"
 $WP option patch update shevach_core_settings he_public true --format=json >/dev/null
