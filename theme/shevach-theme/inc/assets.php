@@ -32,6 +32,9 @@ function shevach_theme_bundle(): string {
 		if ( function_exists( 'shevach_is_wishlist' ) && shevach_is_wishlist() ) {
 			return 'shop';
 		}
+		if ( is_page_template( 'page-templates/promotions.php' ) ) {
+			return 'shop';
+		}
 	}
 	return 'page';
 }

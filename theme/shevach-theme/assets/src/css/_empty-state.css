@@ -1,0 +1,4 @@
+/* Empty states: cart, promotions. */
+.empty-state, .cart-empty-state { max-inline-size: 560px; margin: clamp(10px, 3vw, 30px) auto 0; text-align: center; }
+.empty-state__title, .cart-empty-state__title { margin: 0 0 16px; font-size: var(--fs-xl); font-weight: var(--fw-bold); }
+.empty-state__text, .cart-empty-state__text { margin: 0 0 24px; color: #333; line-height: 1.6; }

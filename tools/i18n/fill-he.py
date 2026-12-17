@@ -101,6 +101,8 @@ HE = {
     "Next page": "העמוד הבא",
     "Breadcrumb": "פירורי לחם",
     "Home": "דף הבית",
+    "There are no promotions right now.": "אין כרגע מבצעים.",
+    "New deals are added all the time. In the meantime, our shop is full of fresh products.": "מבצעים חדשים מתווספים כל הזמן. בינתיים, בחנות מחכים לכם מוצרים טריים רבים.",
     "Customer language:": "שפת הלקוח:",
     "Description": "תיאור",
     "Clear options": "ניקוי הבחירה",
