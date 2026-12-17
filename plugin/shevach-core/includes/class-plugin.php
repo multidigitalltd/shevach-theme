@@ -16,6 +16,9 @@ use Shevach\Core\I18n\Router;
 use Shevach\Core\I18n\Seo;
 use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
+use Shevach\Core\Store\Labels;
+use Shevach\Core\Store\Whatsapp;
+use Shevach\Core\Wishlist\Wishlist;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -53,6 +56,9 @@ final class Plugin {
 		Seo::register();
 		Contact_Form::register();
 		Search::register();
+		Wishlist::register();
+		Labels::register();
+		Whatsapp::register();
 
 		if ( is_admin() ) {
 			Settings::register();

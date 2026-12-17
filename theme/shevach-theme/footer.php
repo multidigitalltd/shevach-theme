@@ -93,9 +93,20 @@ $shevach_info    = static function ( string $key ): string {
 					<span class="cart-count" data-cart-count hidden></span>
 				</a>
 			<?php endif; ?>
+			<?php
+			/**
+			 * Floating buttons inside the footer landmark (Shevach Core's WhatsApp button).
+			 */
+			do_action( 'shevach_floating_buttons' );
+			?>
 		</footer>
 	</div>
 	<?php get_template_part( 'template-parts/header/offcanvas' ); ?>
+	<?php
+	if ( class_exists( 'WooCommerce' ) && ! is_cart() && ! is_checkout() ) {
+		get_template_part( 'template-parts/side-cart' );
+	}
+	?>
 </div>
 <?php wp_footer(); ?>
 </body>

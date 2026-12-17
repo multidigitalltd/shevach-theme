@@ -37,10 +37,9 @@ $shevach_priority = ! empty( $args['priority'] );
 		);
 		?>
 	</a>
-	<?php if ( ! $shevach_in_stock ) : ?>
-		<span class="product-card__badge"><?php esc_html_e( 'Sold out', 'shevach-theme' ); ?></span>
-	<?php endif; ?>
 	<?php
+	shevach_theme_product_labels( $shevach_product, 'card' );
+
 	/**
 	 * Card actions (wishlist button etc.), added by Shevach Core.
 	 *

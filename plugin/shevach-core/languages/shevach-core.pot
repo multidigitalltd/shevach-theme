@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.2.0\n"
+"Project-Id-Version: Shevach Core 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T19:00:20+00:00\n"
+"POT-Creation-Date: 2026-12-16T19:24:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -29,60 +29,84 @@ msgstr ""
 msgid "Multi Digital"
 msgstr ""
 
-#: includes/class-settings.php:43
+#: includes/class-settings.php:46
 #: includes/contact/class-form.php:155
 #: includes/contact/class-form.php:241
 #: includes/contact/class-form.php:242
 msgid "Phone"
 msgstr ""
 
-#: includes/class-settings.php:44
+#: includes/class-settings.php:47
 msgid "Public email"
 msgstr ""
 
-#: includes/class-settings.php:45
+#: includes/class-settings.php:48
 msgid "Address (English)"
 msgstr ""
 
-#: includes/class-settings.php:46
+#: includes/class-settings.php:49
 msgid "Address (Hebrew)"
 msgstr ""
 
-#: includes/class-settings.php:47
+#: includes/class-settings.php:50
 msgid "Map / Waze link"
 msgstr ""
 
-#: includes/class-settings.php:48
+#: includes/class-settings.php:51
 msgid "WhatsApp number (international, digits only)"
 msgstr ""
 
-#: includes/class-settings.php:49
+#: includes/class-settings.php:52
 msgid "Contact form recipient (empty = site admin email)"
 msgstr ""
 
-#: includes/class-settings.php:121
-#: includes/class-settings.php:138
+#: includes/class-settings.php:53
+msgid "WhatsApp opening message (English; {url} = the page address)"
+msgstr ""
+
+#: includes/class-settings.php:54
+msgid "WhatsApp opening message (Hebrew)"
+msgstr ""
+
+#: includes/class-settings.php:129
+#: includes/class-settings.php:146
 msgid "Shevach settings"
 msgstr ""
 
-#: includes/class-settings.php:122
+#: includes/class-settings.php:130
 msgid "Shevach"
 msgstr ""
 
-#: includes/class-settings.php:143
+#: includes/class-settings.php:151
 msgid "Hebrew site"
 msgstr ""
 
-#: includes/class-settings.php:147
+#: includes/class-settings.php:155
 msgid "Open the Hebrew site (/he/) to visitors"
 msgstr ""
 
-#: includes/class-settings.php:149
+#: includes/class-settings.php:157
 msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
 msgstr ""
 
-#: includes/class-settings.php:153
+#: includes/class-settings.php:161
 msgid "Business details"
+msgstr ""
+
+#: includes/class-settings.php:172
+msgid "Store features"
+msgstr ""
+
+#: includes/class-settings.php:175
+msgid "Wishlist page"
+msgstr ""
+
+#: includes/class-settings.php:183
+msgid "— None (wishlist off) —"
+msgstr ""
+
+#: includes/class-settings.php:188
+msgid "The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing)."
 msgstr ""
 
 #. translators: %s: site name
@@ -202,4 +226,90 @@ msgstr ""
 #: includes/i18n/class-admin.php:167
 #: includes/i18n/class-admin.php:192
 msgid "Hebrew description"
+msgstr ""
+
+#: includes/store/class-labels.php:45
+msgid "Green"
+msgstr ""
+
+#: includes/store/class-labels.php:46
+msgid "Orange"
+msgstr ""
+
+#: includes/store/class-labels.php:47
+msgid "Dark"
+msgstr ""
+
+#: includes/store/class-labels.php:61
+msgid "Product label (English)"
+msgstr ""
+
+#: includes/store/class-labels.php:62
+msgid "Short text shown on the product image, e.g. \"New\". Leave empty for none."
+msgstr ""
+
+#: includes/store/class-labels.php:70
+msgid "Product label (Hebrew)"
+msgstr ""
+
+#: includes/store/class-labels.php:71
+msgid "Shown on the Hebrew site. Falls back to the English label."
+msgstr ""
+
+#: includes/store/class-labels.php:82
+msgid "Label colour"
+msgstr ""
+
+#: includes/store/class-labels.php:141
+msgid "Sold out"
+msgstr ""
+
+#. translators: %d: discount percentage
+#: includes/store/class-labels.php:149
+#, php-format
+msgid "-%d%%"
+msgstr ""
+
+#. translators: %d: discount percentage
+#: includes/store/class-labels.php:149
+msgid "Sale"
+msgstr ""
+
+#. translators: {url} is replaced with the page address; keep it as is.
+#: includes/store/class-whatsapp.php:52
+msgid "Hi *Shevach*! I need more info about Shevach {url}"
+msgstr ""
+
+#: includes/store/class-whatsapp.php:90
+msgid "Chat on WhatsApp (opens in a new tab)"
+msgstr ""
+
+#: includes/wishlist/class-wishlist.php:157
+msgid "Your wishlist is empty. Tap the heart on a product to save it here."
+msgstr ""
+
+#: includes/wishlist/class-wishlist.php:159
+msgid "Return to shop"
+msgstr ""
+
+#. translators: %s: product name
+#: includes/wishlist/class-wishlist.php:228
+#, php-format
+msgid "Add %s to wishlist"
+msgstr ""
+
+#: includes/wishlist/class-wishlist.php:234
+msgid "Add to wishlist"
+msgstr ""
+
+#. translators: %s: product name
+#: includes/wishlist/class-wishlist.php:279
+#, php-format
+msgid "%s was added to your wishlist."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/wishlist/class-wishlist.php:280
+#, php-format
+msgid "%s was removed from your wishlist."
 msgstr ""

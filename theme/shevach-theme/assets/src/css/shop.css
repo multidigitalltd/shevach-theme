@@ -38,6 +38,9 @@
 /* Grid: 4 columns like the live site. */
 .products-grid { display: grid; gap: 20px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .products-grid .product-card__body { padding-block-end: 16px; }
+/* Wishlist page (Shevach Core): full width, no sidebar. */
+@media (min-width: 1200px) { .wishlist .products-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.wishlist-empty { padding-block: 20px 40px; }
 
 /* Pagination. */
 .woocommerce-pagination { margin-block-start: 30px; }
