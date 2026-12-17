@@ -38,6 +38,8 @@ $shevach_labels = array(
 <dialog id="side-cart" class="side-cart" aria-labelledby="side-cart-title"
 	data-src="<?php echo esc_url( $shevach_script['url'] . '?ver=' . rawurlencode( $shevach_script['ver'] ) ); ?>"
 	data-labels="<?php echo esc_attr( (string) wp_json_encode( $shevach_labels ) ); ?>"
+	<?php // REST root in the current language (/he/wp-json/ in Hebrew): Store API names and links follow it. ?>
+	data-rest="<?php echo esc_url( rest_url() ); ?>"
 	<?php
 	// The Store API returns totals without tax; add it when the store shows cart prices with tax.
 	if ( wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_cart' ) ) {

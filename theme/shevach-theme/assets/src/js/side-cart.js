@@ -25,6 +25,17 @@
   var opener = null;
   var busy = false;
   var timers = {};
+  // Cart changes run one after another, so a slower request can never undo a newer one.
+  var queue = Promise.resolve();
+  function enqueue(task) {
+    queue = queue.then(task, task);
+    return queue;
+  }
+  // A click on −/+ or remove replaces any typed quantity still waiting to be sent for that item.
+  function cancelPending(key) {
+    window.clearTimeout(timers[key]);
+    delete timers[key];
+  }
 
   function format(minor, currency) {
     var unit = Math.pow(10, currency.currency_minor_unit || 0);
@@ -275,13 +286,16 @@
     var step = event.target.closest('[data-step]');
     if (step) {
       var input = step.parentNode.querySelector('input');
+      var stepKey = step.closest('.side-cart__item').getAttribute('data-key');
       var value = (parseInt(input.value, 10) || 0) + parseInt(step.getAttribute('data-step'), 10) * (parseInt(input.step, 10) || 1);
-      update(step.closest('.side-cart__item').getAttribute('data-key'), Math.max(parseInt(input.min, 10) || 1, value));
+      cancelPending(stepKey);
+      enqueue(function () { return update(stepKey, Math.max(parseInt(input.min, 10) || 1, value)); });
       return;
     }
     var removeButton = event.target.closest('[data-remove]');
     if (removeButton) {
-      remove(removeButton);
+      cancelPending(removeButton.getAttribute('data-remove'));
+      enqueue(function () { return remove(removeButton); });
     }
   });
   dialog.addEventListener('change', function (event) {
@@ -292,9 +306,10 @@
     var key = input.closest('.side-cart__item').getAttribute('data-key');
     window.clearTimeout(timers[key]);
     timers[key] = window.setTimeout(function () {
+      delete timers[key];
       var value = parseInt(input.value, 10);
       if (value > 0) {
-        update(key, value);
+        enqueue(function () { return update(key, value); });
       }
     }, 300);
   });
