@@ -22,7 +22,7 @@ function shevach_theme_category_tree(): array {
 	$version = md5( home_url( '/' ) . SHEVACH_THEME_VERSION );
 	$cache   = get_transient( $key );
 	if ( is_array( $cache ) && ( $cache['v'] ?? '' ) === $version ) {
-		return $cache['tree'];
+		return shevach_theme_prime_tree_images( $cache['tree'] );
 	}
 
 	$terms = get_terms(
@@ -67,6 +67,30 @@ function shevach_theme_category_tree(): array {
 		),
 		DAY_IN_SECONDS
 	);
+	return shevach_theme_prime_tree_images( $tree );
+}
+
+/**
+ * Load all icons and thumbnails of the category tree at once (rail + off-canvas menu).
+ *
+ * @param array<int, array<string, mixed>> $tree Category tree.
+ * @return array<int, array<string, mixed>> The same tree.
+ */
+function shevach_theme_prime_tree_images( array $tree ): array {
+	static $done = array();
+	$key         = shevach_theme_lang();
+	if ( empty( $done[ $key ] ) ) {
+		$done[ $key ] = true;
+		$ids          = array();
+		foreach ( $tree as $item ) {
+			$ids[] = $item['icon'] ?? 0;
+			$ids[] = $item['thumb'] ?? 0;
+			foreach ( $item['children'] ?? array() as $child ) {
+				$ids[] = $child['thumb'] ?? 0;
+			}
+		}
+		shevach_theme_prime_images( $ids );
+	}
 	return $tree;
 }
 

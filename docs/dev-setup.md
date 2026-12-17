@@ -81,10 +81,28 @@ tools/i18n/build.sh   # .pot -> .po (dictionary in tools/i18n/fill-he.py) -> .mo
 ## Tests
 
 ```bash
-tools/test-i18n.sh http://localhost:8080      # language engine (37 checks)
+tools/test-i18n.sh http://localhost:8080      # language engine (42 checks)
 tools/test-contact.sh http://localhost:8080   # contact form: nonce, honeypot, rate limit, message + opt-in, no-JS fallback
 tools/test-features.sh http://localhost:8080  # wishlist caching and cookie, WhatsApp link, label saving rules
 tools/test-migration.sh http://localhost:8080 # WPML migration round trip: builds a WPML-style copy of the local DB, migrates, verifies, cleans up, restores the DB
 tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop pages, side cart, wishlist, content pages and 404, cart/checkout/account (places local orders, resets the customer-test password); EN/HE, desktop/mobile
                                               # (uses the preinstalled Playwright; npm install adds axe-core)
+tools/test-hardening.sh http://localhost:8080 # phase 8 fixes: ?lang redirects, tracking tags kept out of links, search cache headers in a Hebrew preview, unique Hebrew slugs, contact rate limits (IPv6 /64, global cap)
 ```
+
+## Compliance audit (phase 8)
+
+```bash
+tools/audit/static.sh       # code scan: forbidden functions, nonces/capabilities/permission_callback, SQL, debug code, jQuery, PHPCS, PHP 8.3 compatibility
+tools/audit/runtime.sh      # every page type EN/HE: PHP notices, DB queries (N+1), cookies and cache headers, SEO tags, images, scripts -> docs/phase8/runtime-report.md
+tools/audit/lighthouse.sh   # Lighthouse mobile + desktop for every page type EN/HE -> docs/phase8/lighthouse-report.md
+wp shevach preflight        # launch checklist on any site (server, plugins, store, content, settings, languages, SEO); --strict turns warnings into failures
+```
+
+`runtime.sh` copies a local-only probe into `mu-plugins` for the run and removes it after. Lighthouse:
+`LIGHTHOUSE=/path/to/lighthouse CHROME_PATH=/opt/pw-browsers/chromium tools/audit/lighthouse.sh`
+(`LH_ONLY='EN home'` limits the pages).
+
+Redis (to repeat the object-cache run): `apt-get install redis-server php-redis`, clone
+`rhubarbgroup/redis-cache` into `wp-content/plugins/redis-cache`, `wp plugin activate redis-cache && wp redis enable`.
+Turn it off after with `wp redis disable && wp plugin deactivate redis-cache`.

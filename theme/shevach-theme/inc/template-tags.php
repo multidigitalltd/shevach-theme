@@ -62,6 +62,42 @@ function shevach_theme_menu( string $location, array $args = array() ): void {
 }
 
 /**
+ * Load many attachments (post + meta) in two queries before a template prints them.
+ *
+ * Without a persistent object cache each image would otherwise cost 2-3 queries.
+ * Already cached IDs are skipped, so calling it twice is cheap.
+ *
+ * @param array<int, mixed> $ids Attachment IDs (empty values are ignored).
+ */
+function shevach_theme_prime_images( array $ids ): void {
+	$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+	if ( $ids ) {
+		_prime_post_caches( $ids, false, true );
+	}
+}
+
+/**
+ * Load many products (post, meta, terms) and their main images in a few queries.
+ *
+ * @param array<int, mixed> $ids Product IDs.
+ */
+function shevach_theme_prime_products( array $ids ): void {
+	$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+	if ( ! $ids ) {
+		return;
+	}
+	_prime_post_caches( $ids, true, true );
+	shevach_theme_prime_images(
+		array_map(
+			static function ( int $id ): int {
+				return (int) get_post_meta( $id, '_thumbnail_id', true );
+			},
+			$ids
+		)
+	);
+}
+
+/**
  * Image tag for an attachment, SVG included (core skips SVG in wp_get_attachment_image()).
  *
  * @param int                  $id    Attachment ID.
@@ -99,26 +135,29 @@ function shevach_theme_image( int $id, string $size = 'full', array $attr = arra
 
 /**
  * Site logo: the Customizer logo, else the bundled one.
+ *
+ * @param bool $eager True in the header (above the fold: high priority); false in the footer (lazy).
  */
-function shevach_theme_logo(): void {
-	$id   = (int) get_theme_mod( 'custom_logo' );
-	$name = get_bloginfo( 'name' );
-	$img  = $id ? shevach_theme_image(
+function shevach_theme_logo( bool $eager = true ): void {
+	$id      = (int) get_theme_mod( 'custom_logo' );
+	$name    = get_bloginfo( 'name' );
+	$loading = $eager ? array( 'fetchpriority' => 'high' ) : array( 'loading' => 'lazy' );
+	$img     = $id ? shevach_theme_image(
 		$id,
 		'full',
 		array(
-			'class'         => 'site-logo__img',
-			'alt'           => $name,
-			'width'         => 90,
-			'height'        => 61,
-			'fetchpriority' => 'high',
-		)
+			'class'  => 'site-logo__img',
+			'alt'    => $name,
+			'width'  => 90,
+			'height' => 61,
+		) + $loading
 	) : '';
 	if ( ! $img ) {
 		$img = sprintf(
-			'<img class="site-logo__img" src="%s" alt="%s" width="90" height="61" fetchpriority="high" />',
+			'<img class="site-logo__img" src="%s" alt="%s" width="90" height="61" %s />',
 			esc_url( SHEVACH_THEME_URI . '/assets/images/logo.svg' ),
-			esc_attr( $name )
+			esc_attr( $name ),
+			$eager ? 'fetchpriority="high"' : 'loading="lazy"'
 		);
 	}
 	printf(

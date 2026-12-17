@@ -7,8 +7,9 @@
  *   so a nonce printed in the HTML may be stale) and submits to the REST route.
  * - Without JS it posts to admin-post.php and is redirected back with a status.
  *
- * Spam protection: nonce, honeypot field and a per-IP rate limit. Nothing is stored in
- * the database except the short-lived rate-limit counter; the message is e-mailed.
+ * Spam protection: nonce, honeypot field, a per-IP rate limit (IPv6 per /64) and a
+ * site-wide hourly cap. Nothing is stored in the database except the short-lived
+ * rate-limit counters; the message is e-mailed.
  *
  * @package Shevach\Core
  */
@@ -28,6 +29,9 @@ final class Form {
 	public const REST_NS    = 'shevach/v1';
 	private const MAX_TRIES = 5;
 	private const WINDOW    = 10 * MINUTE_IN_SECONDS;
+
+	/** Messages accepted per hour from all senders together (filter: shevach_contact_global_limit). */
+	private const GLOBAL_LIMIT = 50;
 
 	/**
 	 * Hook the endpoints.
@@ -200,24 +204,51 @@ final class Form {
 	}
 
 	/**
-	 * Count this submission against the sender's IP; false when over the limit.
+	 * Count this submission against the sender's network and the whole site; false when over
+	 * either limit. IPv6 addresses count per /64 (one connection can rotate through a /64).
+	 * The site-wide cap stops a mail flood from many addresses.
 	 */
 	private static function within_rate_limit(): bool {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		/**
 		 * Client IP used for rate limiting. Behind a proxy, set REMOTE_ADDR at the web server
-		 * (e.g. nginx real_ip for Cloudflare) rather than trusting request headers here.
+		 * (e.g. nginx real_ip / LiteSpeed "Use Client IP in Header" for Cloudflare) rather than
+		 * trusting request headers here.
 		 *
 		 * @param string $ip Client IP.
 		 */
-		$ip    = (string) apply_filters( 'shevach_contact_client_ip', $ip );
-		$key   = 'shevach_cf_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 20 );
-		$count = (int) get_transient( $key );
-		if ( $count >= self::MAX_TRIES ) {
+		$ip = self::network( (string) apply_filters( 'shevach_contact_client_ip', $ip ) );
+
+		/**
+		 * Messages the whole site accepts per hour, from all senders together.
+		 *
+		 * @param int $limit Limit.
+		 */
+		$global_limit = (int) apply_filters( 'shevach_contact_global_limit', self::GLOBAL_LIMIT );
+		// One counter per clock hour, so a steady trickle of messages never adds up across hours.
+		$global_key = 'shevach_cf_all_' . gmdate( 'YmdH' );
+		$global     = (int) get_transient( $global_key );
+		$key        = 'shevach_cf_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) ), 0, 20 );
+		$count      = (int) get_transient( $key );
+		if ( $count >= self::MAX_TRIES || ( $global_limit > 0 && $global >= $global_limit ) ) {
 			return false;
 		}
 		set_transient( $key, $count + 1, self::WINDOW );
+		set_transient( $global_key, $global + 1, HOUR_IN_SECONDS );
 		return true;
+	}
+
+	/**
+	 * The rate-limited unit of an address: the IPv4 address itself, or the IPv6 /64.
+	 *
+	 * @param string $ip Address.
+	 */
+	private static function network( string $ip ): string {
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+			return $ip;
+		}
+		$packed = inet_pton( $ip );
+		return false === $packed ? $ip : bin2hex( substr( $packed, 0, 8 ) ) . '::/64';
 	}
 
 	/**

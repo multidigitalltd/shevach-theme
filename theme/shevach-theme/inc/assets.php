@@ -166,3 +166,18 @@ function shevach_theme_enqueue(): void {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'shevach_theme_enqueue' );
+
+/**
+ * Defer WooCommerce's Order Attribution scripts (loaded on every page, in the footer).
+ *
+ * They only read the referrer/UTM into cookies and fill hidden checkout fields, which works
+ * the same after the HTML is parsed. Uses the core script-loading strategy API.
+ */
+function shevach_theme_defer_wc_scripts(): void {
+	foreach ( array( 'sourcebuster-js', 'wc-order-attribution' ) as $handle ) {
+		if ( wp_script_is( $handle, 'registered' ) ) {
+			wp_script_add_data( $handle, 'strategy', 'defer' );
+		}
+	}
+}
+add_action( 'wp_enqueue_scripts', 'shevach_theme_defer_wc_scripts', 100 );

@@ -90,10 +90,31 @@ final class Router {
 	public static function gate(): void {
 		$requested = Language::requested();
 		if ( Language::is_default( $requested ) || Language::is_available( $requested ) ) {
+			self::redirect_lang_param( $requested );
 			return;
 		}
 		nocache_headers();
-		wp_safe_redirect( Links::current_url_in( Language::DEFAULT_LANG ), 302, 'Shevach' );
+		wp_safe_redirect( Links::current_url_in( Language::DEFAULT_LANG, true, true ), 302, 'Shevach' );
+		exit;
+	}
+
+	/**
+	 * Pages are addressed by path (/he/...): "?lang=" is only for AJAX and REST requests.
+	 * A page asked for with it moves to its real address, so the same Hebrew page never
+	 * lives at an English URL as well (duplicate content, mixed caches).
+	 *
+	 * @param string $lang Requested language (already checked to be servable).
+	 */
+	private static function redirect_lang_param( string $lang ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only language hint.
+		if ( ! isset( $_GET['lang'] ) || wp_doing_ajax() || isset( $_GET['wc-ajax'] ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+		if ( 'GET' !== $method && 'HEAD' !== $method ) {
+			return;
+		}
+		wp_safe_redirect( Links::current_url_in( $lang, true, true ), 301, 'Shevach' );
 		exit;
 	}
 
