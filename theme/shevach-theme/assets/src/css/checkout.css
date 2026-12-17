@@ -1,0 +1,249 @@
+/* Cart, checkout, account and order pages (WooCommerce's classic templates, restyled). */
+@import "_forms.css";
+@import "_quantity.css";
+
+.woocommerce-cart .entry-content > .woocommerce,
+.woocommerce-checkout .entry-content > .woocommerce,
+.woocommerce-account .entry-content > .woocommerce { margin-block-end: clamp(40px, 6vw, 80px); }
+.woocommerce-notices-wrapper:empty { display: none; }
+.woocommerce table.shop_table { inline-size: 100%; border-collapse: collapse; }
+.woocommerce table.shop_table th { font-weight: var(--fw-semibold); text-align: start; }
+.woocommerce .amount { white-space: nowrap; }
+.woocommerce del .amount { color: var(--c-text-muted); font-weight: var(--fw-regular); }
+.woocommerce ins { text-decoration: none; }
+
+/* The quantity field keeps its compact pill look inside WooCommerce forms. */
+.woocommerce form .quantity .qty {
+  inline-size: 44px; min-block-size: 0; padding: 0; border: 0; border-inline: 1px solid #ddd; border-radius: 0; background: none;
+}
+
+/* ================= Cart ================= */
+@media (min-width: 1025px) {
+  .woocommerce-cart .entry-content > .woocommerce {
+    display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 30px;
+  }
+  .woocommerce-cart .entry-content > .woocommerce > :not(.woocommerce-cart-form, .cart-collaterals) { grid-column: 1 / -1; }
+  .woocommerce-cart .cart-collaterals { position: sticky; inset-block-start: 20px; }
+}
+.woocommerce-cart-form { padding: clamp(12px, 2vw, 24px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+.woocommerce-cart-form__contents thead th { padding: 6px 10px 14px; border-block-end: 1px solid var(--c-border); font-size: 0.9375rem; }
+.woocommerce-cart-form__contents td { padding: 14px 10px; border-block-end: 1px solid var(--c-border); vertical-align: middle; }
+.woocommerce-cart-form__contents tr:last-child td { border-block-end: 0; }
+.woocommerce-cart-form__contents :is(.product-remove, .product-thumbnail, .product-price, .product-quantity, .product-subtotal) { inline-size: 1%; white-space: nowrap; }
+/* The name column takes the spare width (the 1% columns otherwise share it). Table layout only, from 768px. */
+@media (min-width: 768px) { .woocommerce-cart-form__contents .product-name { inline-size: 100%; } }
+.woocommerce-cart-form__contents .product-remove { padding-inline: 0; }
+.woocommerce-cart-form__contents a.remove {
+  display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%;
+  color: #555; font-size: 1.375rem; line-height: 1; text-decoration: none;
+}
+.woocommerce-cart-form__contents a.remove:hover { background: #fdecea; color: #b3261e; }
+.woocommerce-cart-form__contents .product-thumbnail img { inline-size: 76px; max-inline-size: none; block-size: 76px; border-radius: var(--radius); object-fit: contain; background: #fff; }
+.woocommerce-cart-form__contents .product-name a { color: #000; font-weight: var(--fw-medium); text-decoration: none; }
+.woocommerce-cart-form__contents .product-name a:hover { text-decoration: underline; }
+.woocommerce-cart-form__contents .product-name .variation { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 4px 0 0; font-size: 0.875rem; color: var(--c-text-muted); }
+.woocommerce-cart-form__contents .product-name .variation dd, .woocommerce-cart-form__contents .product-name .variation p { margin: 0; }
+.woocommerce-cart-form__contents td.product-subtotal { color: var(--c-primary-strong); font-weight: var(--fw-semibold); }
+.woocommerce-cart-form__contents .quantity { block-size: 40px; }
+.woocommerce-cart-form__contents td.actions { padding-block-start: 20px; }
+/* td.actions stays a table cell: display:flex on it would drop its colspan and widen the first column. */
+.woocommerce-cart-form .coupon { display: inline-flex; gap: 10px; vertical-align: middle; inline-size: min(460px, 100%); margin-inline-end: 12px; }
+.woocommerce-cart-form .coupon .input-text { flex: 1 1 auto; inline-size: auto; min-inline-size: 0; }
+.woocommerce-cart-form .coupon .button { flex: none; }
+/* JavaScript updates the cart automatically; the button stays for no-JS. */
+.js-auto-update button[name="update_cart"] { position: absolute; inline-size: 1px; block-size: 1px; min-block-size: 0; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cart-collaterals .cart_totals { padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+.cart_totals table.shop_table th, .cart_totals table.shop_table td,
+.woocommerce-checkout-review-order-table th, .woocommerce-checkout-review-order-table td {
+  padding: 12px 0; border-block-end: 1px solid var(--c-border); vertical-align: top;
+}
+.cart_totals table.shop_table td, .woocommerce-checkout-review-order-table td { text-align: end; }
+.cart_totals table.shop_table th, .woocommerce-checkout-review-order-table tfoot th { padding-inline-end: 14px; white-space: nowrap; }
+.woocommerce-checkout-review-order-table td.product-name { text-align: start; }
+.cart_totals .order-total th, .cart_totals .order-total td,
+.woocommerce-checkout-review-order-table .order-total th, .woocommerce-checkout-review-order-table .order-total td {
+  border-block-end: 0; font-size: 1.125rem; font-weight: var(--fw-bold);
+}
+.order-total .amount { color: var(--c-primary-strong); }
+.woocommerce-shipping-methods { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; text-align: start; }
+.woocommerce-shipping-methods li { display: flex; align-items: center; gap: 8px; }
+.woocommerce-shipping-destination, .woocommerce-shipping-calculator { margin: 8px 0 0; font-size: 0.875rem; text-align: start; }
+.shipping-calculator-button { color: inherit; }
+.shipping-calculator-form { margin-block-start: 12px; }
+.wc-proceed-to-checkout { margin-block-start: 18px; }
+.wc-proceed-to-checkout .checkout-button { inline-size: 100%; min-block-size: 52px; font-size: 1.125rem; }
+.cross-sells { margin-block-start: 30px; }
+
+/* Cart on phones and tablets: each line becomes a card row (WooCommerce's small-screen CSS is not loaded). */
+@media (max-width: 767px) {
+  .woocommerce-cart-form { padding: 6px 14px 14px; }
+  .woocommerce-cart-form__contents thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .woocommerce-cart-form__contents, .woocommerce-cart-form__contents tbody { display: block; }
+  .woocommerce-cart-form__contents tr.cart_item {
+    position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 12px; row-gap: 6px;
+    padding: 14px 0; border-block-end: 1px solid var(--c-border);
+  }
+  .woocommerce-cart-form__contents tr.cart_item td { display: block; padding: 0; border: 0; }
+  .woocommerce-cart-form__contents .product-thumbnail { grid-row: 1 / span 4; inline-size: auto; }
+  .woocommerce-cart-form__contents .product-thumbnail img { inline-size: 76px; block-size: 76px; }
+  .woocommerce-cart-form__contents .product-name { padding-inline-end: 36px !important; }
+  .woocommerce-cart-form__contents .product-remove { position: absolute; inset-block-start: 10px; inset-inline-end: 0; inline-size: auto; }
+  .woocommerce-cart-form__contents .product-price::before,
+  .woocommerce-cart-form__contents .product-subtotal::before { content: attr(data-title) ": "; color: var(--c-text-muted); font-weight: var(--fw-regular); }
+  .woocommerce-cart-form__contents .product-price { font-size: 0.875rem; }
+  .woocommerce-cart-form__contents tr:last-child { display: block; }
+  .woocommerce-cart-form__contents td.actions { display: block; padding: 16px 0 0; }
+  .woocommerce-cart-form .coupon { flex-wrap: wrap; inline-size: 100%; margin-inline-end: 0; }
+  .woocommerce-cart-form .coupon .button { flex: 1 1 auto; }
+  .cart-collaterals { margin-block-start: 20px; }
+}
+
+/* Empty cart (live: grey cart icon, big heading, text, "Return To Shop"). */
+.cart-empty-state { max-inline-size: 560px; margin: clamp(10px, 3vw, 30px) auto 0; text-align: center; }
+.cart-empty-state__icon { inline-size: 130px; block-size: 130px; margin: 0 auto 10px; color: #e1e1e1; }
+.cart-empty-state__title { margin: 0 0 16px; font-size: var(--fs-xl); font-weight: var(--fw-bold); }
+.cart-empty-state__text { margin: 0 0 24px; color: #333; line-height: 1.6; }
+
+/* ================= Checkout ================= */
+.woocommerce-form-coupon-toggle .woocommerce-info { margin-block-end: 16px; }
+.woocommerce-form-coupon-toggle .showcoupon { color: inherit; font-weight: var(--fw-semibold); }
+/* Narrow screens: the link gets its own line, so the box height does not change when the web font loads (CLS). */
+@media (max-width: 599px) {
+  .woocommerce-form-coupon-toggle .woocommerce-info { flex-wrap: wrap; row-gap: 4px; }
+  .woocommerce-form-coupon-toggle .showcoupon { flex-basis: 100%; }
+}
+form.checkout_coupon {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 24px; padding: 18px;
+  border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow);
+}
+form.checkout_coupon p { margin: 0; }
+form.checkout_coupon .form-row-first { flex: 1 1 240px; }
+form.checkout_coupon .clear { display: none; }
+
+@media (min-width: 1025px) {
+  form.woocommerce-checkout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto auto 1fr; column-gap: 30px; align-items: start;
+  }
+  /* Row 1 holds checkout errors (empty → zero height), so they show above the form. */
+  form.woocommerce-checkout > .woocommerce-NoticeGroup { grid-column: 1 / -1; grid-row: 1; margin-block-end: 24px; }
+  form.woocommerce-checkout #customer_details { grid-column: 1; grid-row: 2 / span 2; }
+  /* Heading and review read as one card: the shadow is clipped where they meet. */
+  form.woocommerce-checkout #order_review_heading {
+    grid-column: 2; grid-row: 2; margin: 0; padding: 24px 28px 12px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: #fff; box-shadow: var(--shadow); clip-path: inset(-20px -20px 0 -20px);
+  }
+  form.woocommerce-checkout #order_review { grid-column: 2; grid-row: 3; border-start-start-radius: 0; border-start-end-radius: 0; clip-path: inset(0 -20px -20px -20px); }
+}
+#customer_details { display: grid; gap: 24px; }
+#customer_details .col-1, #customer_details .col-2 { padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+#customer_details .col-2:not(:has(.form-row, .woocommerce-shipping-fields *)) { display: none; }
+#customer_details h2 { margin: 0 0 18px; font-size: var(--fs-lg); }
+#ship-to-different-address { margin: 0 0 16px; font-size: 1.0625rem; }
+#ship-to-different-address label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+#order_review { padding: 0 clamp(18px, 3vw, 28px) clamp(18px, 3vw, 28px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+@media (max-width: 1024px) {
+  #order_review_heading { margin: 28px 0 12px; }
+  #order_review { padding-block-start: 8px; }
+}
+.woocommerce-checkout-review-order-table thead th { padding-block: 0 10px; font-size: 0.875rem; color: var(--c-text-muted); font-weight: var(--fw-regular); }
+.woocommerce-checkout-review-order-table thead .product-total { text-align: end; }
+.woocommerce-checkout-review-order-table .product-quantity { font-weight: var(--fw-semibold); white-space: nowrap; }
+.woocommerce-checkout-review-order-table .variation { margin: 2px 0 0; font-size: 0.875rem; color: var(--c-text-muted); }
+.woocommerce-checkout-review-order-table .variation dt, .woocommerce-checkout-review-order-table .variation dd { display: inline; margin: 0; }
+.woocommerce-checkout-review-order-table .variation p { display: inline; margin: 0; }
+.woocommerce-checkout-review-order-table .woocommerce-shipping-totals td { text-align: start; }
+
+/* Payment methods. */
+#payment { margin-block-start: 18px; }
+#payment .wc_payment_methods { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+#payment .wc_payment_method { padding: 14px 16px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+#payment .wc_payment_method:has(> input:checked) { border-color: var(--c-primary-strong); box-shadow: inset 0 0 0 1px var(--c-primary-strong); }
+#payment .wc_payment_method > label { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: 6px; font-weight: var(--fw-semibold); cursor: pointer; }
+#payment .wc_payment_method > label img { max-block-size: 24px; inline-size: auto; }
+#payment .payment_box { margin: 10px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--c-bg); font-size: 0.9375rem; }
+#payment .payment_box p { margin: 0; }
+#payment .payment_box fieldset { margin: 0; padding: 0; border: 0; }
+#payment .place-order { display: grid; gap: 14px; margin: 0; padding: 0; }
+#payment .woocommerce-privacy-policy-text p, .woocommerce-terms-and-conditions-wrapper p { margin: 0; font-size: 0.875rem; color: #333; }
+.woocommerce-terms-and-conditions { max-block-size: 220px; overflow: auto; padding: 12px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+#place_order { inline-size: 100%; min-block-size: 54px; font-size: 1.1875rem; }
+#payment noscript { display: block; margin-block-end: 10px; font-size: 0.875rem; }
+
+/* ================= Account ================= */
+/* Logged out: centred login like the live site (registration is off). */
+.woocommerce-account:not(.logged-in) .entry-content > .woocommerce { max-inline-size: 450px; margin-inline: auto; }
+.woocommerce-account:not(.logged-in) .entry-title { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.woocommerce-account .u-columns.col2-set { display: grid; gap: 40px; }
+@media (min-width: 900px) { .woocommerce-account .u-columns.col2-set:has(.u-column2) { grid-template-columns: 1fr 1fr; } }
+.woocommerce-account .u-columns h2, .woocommerce-ResetPassword + h2 { margin: 0 0 20px; font-size: var(--fs-lg); }
+.woocommerce-form-login .form-row:has(.woocommerce-form-login__submit) { display: grid; gap: 16px; }
+.woocommerce-form-login__submit, .woocommerce-ResetPassword .button, .woocommerce-form-register__submit { inline-size: 100%; }
+.woocommerce-form-login .lost_password, .woocommerce-LostPassword { margin: -4px 0 0; text-align: end; }
+.woocommerce-form-login .lost_password a, .woocommerce-LostPassword a { color: #000; font-size: 1.0625rem; }
+
+/* Logged in: navigation + content. */
+@media (min-width: 900px) {
+  .woocommerce-account.logged-in .entry-content > .woocommerce { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 30px; align-items: start; }
+  .woocommerce-account.logged-in .entry-content > .woocommerce > :not(.woocommerce-MyAccount-navigation, .woocommerce-MyAccount-content) { grid-column: 1 / -1; }
+}
+.woocommerce-MyAccount-navigation { padding: 10px; border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+.woocommerce-MyAccount-navigation ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.woocommerce-MyAccount-navigation a {
+  display: flex; align-items: center; min-block-size: 44px; padding: 8px 14px; border-radius: var(--radius);
+  color: #000; font-weight: var(--fw-medium); text-decoration: none;
+}
+.woocommerce-MyAccount-navigation a:hover { background: var(--c-bg); }
+.woocommerce-MyAccount-navigation .is-active a { background: var(--c-primary-soft); }
+@media (max-width: 899px) {
+  .woocommerce-MyAccount-navigation { margin-block-end: 20px; padding: 6px; overflow-x: auto; }
+  .woocommerce-MyAccount-navigation ul { display: flex; gap: 6px; inline-size: max-content; }
+  .woocommerce-MyAccount-navigation a { white-space: nowrap; }
+}
+.woocommerce-MyAccount-content { padding: clamp(18px, 3vw, 30px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+.woocommerce-MyAccount-content > :first-child { margin-block-start: 0; }
+.woocommerce-MyAccount-content a:not(.button) { color: var(--c-primary-strong); }
+.woocommerce-MyAccount-content fieldset { margin: 10px 0 16px; padding: 16px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.woocommerce-MyAccount-content legend { padding-inline: 6px; font-weight: var(--fw-semibold); }
+.woocommerce-Addresses { display: grid; gap: 20px; }
+@media (min-width: 700px) { .woocommerce-Addresses { grid-template-columns: 1fr 1fr; } }
+.woocommerce-Address { padding: 18px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.woocommerce-Address-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.woocommerce-Address-title h2 { margin: 0 0 10px; font-size: 1.125rem; }
+.woocommerce-Address address { font-style: normal; line-height: 1.6; }
+
+/* Orders / downloads tables (responsive like WooCommerce's small-screen CSS). */
+.woocommerce-orders-table th, .woocommerce-orders-table td,
+.woocommerce-table--order-details th, .woocommerce-table--order-details td,
+.woocommerce-table--order-downloads th, .woocommerce-table--order-downloads td { padding: 12px 10px; border-block-end: 1px solid var(--c-border); }
+.woocommerce-orders-table .button { min-block-size: 36px; padding: 6px 16px; font-size: 0.875rem; }
+.woocommerce-orders-table__cell-order-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 767px) {
+  :is(.woocommerce-MyAccount-content, .woocommerce-order) table.shop_table_responsive thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.woocommerce-MyAccount-content, .woocommerce-order) table.shop_table_responsive tr { display: block; padding: 10px 0; border-block-end: 1px solid var(--c-border); }
+  :is(.woocommerce-MyAccount-content, .woocommerce-order) table.shop_table_responsive :is(td, th) { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: end; }
+  :is(.woocommerce-MyAccount-content, .woocommerce-order) table.shop_table_responsive td[data-title]::before { content: attr(data-title); font-weight: var(--fw-semibold); text-align: start; }
+}
+
+/* ================= Order received / view order ================= */
+.woocommerce-order { display: grid; gap: 24px; }
+.woocommerce-thankyou-order-received {
+  margin: 0; padding: 18px 22px; border-radius: var(--radius-lg); background: var(--c-primary-soft);
+  font-size: 1.125rem; font-weight: var(--fw-semibold);
+}
+.woocommerce-order-overview {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none;
+}
+.woocommerce-order-overview li { padding: 14px 16px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); font-size: 0.875rem; color: var(--c-text-muted); }
+.woocommerce-order-overview li strong { display: block; margin-block-start: 4px; color: #000; font-size: 1rem; }
+.woocommerce-order-details, .woocommerce-customer-details, .woocommerce-bacs-bank-details {
+  padding: clamp(18px, 3vw, 28px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow);
+}
+.woocommerce-order-details__title, .woocommerce-column__title, .wc-bacs-bank-details-heading { margin: 0 0 14px; font-size: var(--fs-lg); }
+.woocommerce-table--order-details tfoot th { text-align: start; }
+.woocommerce-table--order-details td:last-child, .woocommerce-table--order-details tfoot td { text-align: end; }
+.woocommerce-customer-details .col2-set { display: grid; gap: 20px; }
+@media (min-width: 700px) { .woocommerce-customer-details .col2-set { grid-template-columns: 1fr 1fr; } }
+.woocommerce-customer-details address { font-style: normal; line-height: 1.6; }
+.woocommerce-customer-details--phone, .woocommerce-customer-details--email { margin: 6px 0 0; }
+.wc-bacs-bank-details { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

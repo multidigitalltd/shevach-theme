@@ -4,6 +4,7 @@
  * related products carousel.
  */
 import { initCarousels } from './_carousel.js';
+import { initQuantityButtons } from './_quantity.js';
 
 (function () {
   'use strict';
@@ -11,23 +12,7 @@ import { initCarousels } from './_carousel.js';
 
   initCarousels();
 
-  /* ---- Quantity -/+ ---- */
-  document.addEventListener('click', function (event) {
-    var button = event.target.closest('.qty-btn');
-    if (!button) {
-      return;
-    }
-    var input = button.closest('.quantity').querySelector('.qty');
-    if (!input || input.disabled || input.readOnly) {
-      return;
-    }
-    var step = parseFloat(input.step) || 1;
-    var min = input.min === '' ? 1 : parseFloat(input.min);
-    var max = input.max === '' ? Infinity : parseFloat(input.max);
-    var value = (parseFloat(input.value) || 0) + step * parseFloat(button.getAttribute('data-qty'));
-    input.value = Math.min(max, Math.max(min, value));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  initQuantityButtons();
 
   /* ---- Gallery ---- */
   var gallery = document.querySelector('[data-gallery]');

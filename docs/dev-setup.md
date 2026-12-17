@@ -43,6 +43,14 @@ Store features (phase 4): the wishlist page (with its Hebrew title and slug) and
 wp eval-file tools/seed/seed-features.php
 ```
 
+Cart, checkout and account (phase 5): classic shortcode pages as on the live site (cart at `/cart-2/`), their
+Hebrew titles and slugs, Israel-only selling, a sample shipping zone, cash on delivery and bank transfer standing in
+for PayPlus, and the test coupon `test10`:
+
+```bash
+wp eval-file tools/seed/seed-checkout.php
+```
+
 `tools/seed/he-map.json` maps English slugs to today's Hebrew slugs (categories and pages). It is also the
 cross-check for the WPML migration in phase 7.
 
@@ -62,6 +70,6 @@ tools/i18n/build.sh   # .pot -> .po (dictionary in tools/i18n/fill-he.py) -> .mo
 tools/test-i18n.sh http://localhost:8080      # language engine (31 checks)
 tools/test-contact.sh http://localhost:8080   # contact form: nonce, honeypot, rate limit, no-JS fallback
 tools/test-features.sh http://localhost:8080  # wishlist caching and cookie, WhatsApp link, label saving rules
-tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop pages, side cart, wishlist; EN/HE, desktop/mobile
+tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop pages, side cart, wishlist, cart/checkout/account (places local orders, resets the customer-test password); EN/HE, desktop/mobile
                                               # (uses the preinstalled Playwright; npm install adds axe-core)
 ```

@@ -160,3 +160,30 @@ add_action( 'woocommerce_update_product', 'shevach_theme_bump_products_version' 
 add_action( 'woocommerce_new_product', 'shevach_theme_bump_products_version' );
 add_action( 'woocommerce_delete_product', 'shevach_theme_bump_products_version' );
 add_action( 'woocommerce_trash_product', 'shevach_theme_bump_products_version' );
+
+/*
+ * Checkout coupon link: WooCommerce gives it aria-label="Enter your coupon code", which does
+ * not contain the visible text "Click here to enter your code" (WCAG 2.5.3 Label in Name).
+ * The visible text is descriptive on its own, so the label is dropped.
+ */
+add_filter(
+	'woocommerce_checkout_coupon_message',
+	static function ( $message ) {
+		return (string) preg_replace( '/\saria-label="[^"]*"/', '', (string) $message, 1 );
+	}
+);
+
+/*
+ * Cart: checkout.js updates the cart by itself, so the "Update cart" button is hidden. The
+ * class is set in <head> (cart page only) so the button is gone before the first paint, not
+ * after the deferred script runs (layout shift). Without JS the class never appears.
+ */
+add_action(
+	'wp_head',
+	static function () {
+		if ( is_cart() ) {
+			wp_print_inline_script_tag( "document.documentElement.classList.add('js-auto-update');" );
+		}
+	},
+	2
+);

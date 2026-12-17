@@ -38,6 +38,14 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound">
 		<exclude-pattern>*/theme/shevach-theme/woocommerce/*</exclude-pattern>
 	</rule>
+	<!-- Verbatim copies of WooCommerce checkout templates (only heading levels changed): they keep
+	     WooCommerce's text domain, so its he_IL language pack translates them, and its template variables. -->
+	<rule ref="WordPress.WP.I18n.TextDomainMismatch">
+		<exclude-pattern>*/theme/shevach-theme/woocommerce/checkout/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
+		<exclude-pattern>*/theme/shevach-theme/woocommerce/checkout/*</exclude-pattern>
+	</rule>
 	<!-- Class files use the class-*.php convention; namespaced, PSR-4-like autoloading. -->
 	<rule ref="WordPress.Files.FileName">
 		<properties>
