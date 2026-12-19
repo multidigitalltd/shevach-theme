@@ -118,6 +118,8 @@ HE = {
     "Free": "חינם",
     "On orders of %s or more": "בהזמנה מ-%s ומעלה",
     "With a free delivery coupon": "עם קופון למשלוח חינם",
+    "On orders of %s or more, with a free delivery coupon": "בהזמנה מ-%s ומעלה, עם קופון למשלוח חינם",
+    "On orders of %s or more, or with a free delivery coupon": "בהזמנה מ-%s ומעלה, או עם קופון למשלוח חינם",
     "Calculated at checkout": "מחושב בקופה",
     "The final cost is shown at checkout, before you pay.": "העלות הסופית מוצגת בקופה, לפני התשלום.",
     "How it works": "איך זה עובד",

@@ -38,6 +38,10 @@ ZONE=$($WP eval '
   $set( $z->add_shipping_method( "flat_rate" ), "flat_rate", array( "title" => "Test per item", "cost" => "10 * [qty]" ) );
   $set( $z->add_shipping_method( "free_shipping" ), "free_shipping", array( "title" => "Test free", "requires" => "min_amount", "min_amount" => "200" ) );
   $set( $z->add_shipping_method( "local_pickup" ), "local_pickup", array( "title" => "Test pickup", "cost" => "" ) );
+  $set( $z->add_shipping_method( "free_shipping" ), "free_shipping", array( "title" => "Test free both", "requires" => "both", "min_amount" => "200" ) );
+  $set( $z->add_shipping_method( "free_shipping" ), "free_shipping", array( "title" => "Test free either", "requires" => "either", "min_amount" => "200" ) );
+  $set( $z->add_shipping_method( "free_shipping" ), "free_shipping", array( "title" => "Test free coupon", "requires" => "coupon", "min_amount" => "" ) );
+  $set( $z->add_shipping_method( "flat_rate" ), "flat_rate", array( "title" => "Test class cost", "cost" => "", "no_class_cost" => "25" ) );
   $off = $z->add_shipping_method( "flat_rate" );
   $set( $off, "flat_rate", array( "title" => "Test disabled", "cost" => "5" ) );
   global $wpdb;
@@ -77,6 +81,11 @@ check "options: formula -> at checkout"    "$(price 'Test per item')" "Calculate
 check "options: free shipping"             "$(price 'Test free')" "Free"
 check "options: free shipping threshold"   "$(row 'Test free' | grep -o 'delivery-option__note">[^<]*' | cut -d'>' -f2)" "On orders of $WC_200 or more"
 check "options: no cost -> free"           "$(price 'Test pickup')" "Free"
+note() { row "$1" | grep -o 'delivery-option__note">[^<]*' | cut -d'>' -f2; }
+check "options: free with amount AND coupon" "$(note 'Test free both')" "On orders of $WC_200 or more, with a free delivery coupon"
+check "options: free with amount OR coupon"  "$(note 'Test free either')" "On orders of $WC_200 or more, or with a free delivery coupon"
+check "options: free with a coupon only"     "$(note 'Test free coupon')" "With a free delivery coupon"
+check "options: shipping-class cost -> at checkout" "$(price 'Test class cost')" "Calculated at checkout"
 check "options: disabled method left out"  "$(echo "$options" | grep -c 'Test disabled')" "0"
 check "options: existing zone still listed" "$(echo "$options" | grep -c 'delivery-option__title')" "$($WP eval '$n = 0; foreach ( WC_Shipping_Zones::get_zones() as $z ) { $n += count( ( new WC_Shipping_Zone( $z["zone_id"] ) )->get_shipping_methods( true ) ); } $n += count( ( new WC_Shipping_Zone( 0 ) )->get_shipping_methods( true ) ); echo $n;')"
 check "steps: four steps"                  "$(echo "$body" | count 'class="delivery-step"')" "4"
@@ -93,7 +102,7 @@ check "he: Hebrew headings"                 "$(echo "$he" | grep -c -e 'לאן �
 check "he: English names marked en/ltr"     "$(echo "$he" | count '<span lang="en" dir="ltr">')" "$AREAS"
 check "he: method's Hebrew title"           "$(echo "$he_options" | grep -c '<span class="delivery-option__title">שליח בדיקה</span>')" "1"
 check "he: no Hebrew title -> own title"    "$(echo "$he_options" | grep -c '<span class="delivery-option__title">Test per item</span>')" "1"
-check "he: Hebrew price words"              "$(echo "$he_options" | grep -c -e 'מחושב בקופה' -e "בהזמנה מ-$WC_200 ומעלה")" "2"
+check "he: Hebrew price words"              "$(echo "$he_options" | grep -c 'delivery-option__price">מחושב בקופה<')/$(echo "$he_options" | grep -c "delivery-option__note\">בהזמנה מ-$WC_200 ומעלה<")/$(echo "$he_options" | grep -c "delivery-option__note\">בהזמנה מ-$WC_200 ומעלה, או עם קופון למשלוח חינם<")" "2/1/1"
 check "he: Hebrew search messages"          "$(echo "$he" | grep -c 'data-msg-many="%d אזורים מתאימים."')" "1"
 
 # Rate labels in the cart and checkout.

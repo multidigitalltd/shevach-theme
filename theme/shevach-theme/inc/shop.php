@@ -274,19 +274,34 @@ function shevach_theme_delivery_zones(): array {
 function shevach_theme_delivery_method( WC_Shipping_Method $method ): array {
 	$note = '';
 	if ( 'free_shipping' === $method->id ) {
+		// Same conditions as WooCommerce: "both" = amount AND coupon, "either" = amount OR coupon.
 		$price    = esc_html__( 'Free', 'shevach-theme' );
 		$min      = (float) wc_format_decimal( (string) $method->get_option( 'min_amount' ) );
+		$amount   = $min > 0 ? wp_strip_all_tags( wc_price( $min ) ) : '';
 		$requires = (string) $method->get_option( 'requires' );
-		if ( $min > 0 && in_array( $requires, array( 'min_amount', 'either', 'both' ), true ) ) {
-			/* translators: %s: order amount, e.g. ₪200 */
-			$note = sprintf( __( 'On orders of %s or more', 'shevach-theme' ), wp_strip_all_tags( wc_price( $min ) ) );
-		} elseif ( 'coupon' === $requires ) {
+		if ( 'coupon' === $requires || ( 'both' === $requires && '' === $amount ) ) {
 			$note = __( 'With a free delivery coupon', 'shevach-theme' );
+		} elseif ( '' !== $amount && 'min_amount' === $requires ) {
+			/* translators: %s: order amount, e.g. ₪200 */
+			$note = sprintf( __( 'On orders of %s or more', 'shevach-theme' ), $amount );
+		} elseif ( '' !== $amount && 'both' === $requires ) {
+			/* translators: %s: order amount, e.g. ₪200 */
+			$note = sprintf( __( 'On orders of %s or more, with a free delivery coupon', 'shevach-theme' ), $amount );
+		} elseif ( '' !== $amount && 'either' === $requires ) {
+			/* translators: %s: order amount, e.g. ₪200 */
+			$note = sprintf( __( 'On orders of %s or more, or with a free delivery coupon', 'shevach-theme' ), $amount );
 		}
 	} else {
 		// A plain number only: wc_format_decimal() would turn "10 * [qty]" into 10.
 		$cost  = str_replace( ',', '.', trim( (string) $method->get_option( 'cost' ) ) );
 		$value = '' === $cost ? 0.0 : ( is_numeric( $cost ) ? (float) $cost : null );
+		// Shipping-class costs (flat rate) depend on the basket: no single price to show.
+		foreach ( (array) $method->instance_settings as $key => $setting ) {
+			if ( preg_match( '/^(class_cost_.+|no_class_cost)$/', (string) $key ) && '' !== trim( (string) $setting ) ) {
+				$value = null;
+				break;
+			}
+		}
 		if ( null === $value ) {
 			$price = esc_html__( 'Calculated at checkout', 'shevach-theme' );
 		} elseif ( $value <= 0 ) {

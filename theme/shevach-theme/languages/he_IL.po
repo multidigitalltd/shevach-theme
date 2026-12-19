@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T18:17:51+00:00\n"
+"POT-Creation-Date: 2026-12-19T18:20:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -358,54 +358,66 @@ msgstr "קטגוריות"
 msgid "Other areas"
 msgstr "אזורים נוספים"
 
-#: inc/shop.php:277
-#: inc/shop.php:293
+#: inc/shop.php:278
+#: inc/shop.php:308
 msgid "Free"
 msgstr "חינם"
 
+#: inc/shop.php:283
+msgid "With a free delivery coupon"
+msgstr "עם קופון למשלוח חינם"
+
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:282
+#: inc/shop.php:286
 #, php-format
 msgid "On orders of %s or more"
 msgstr "בהזמנה מ-%s ומעלה"
 
-#: inc/shop.php:284
-msgid "With a free delivery coupon"
-msgstr "עם קופון למשלוח חינם"
+#. translators: %s: order amount, e.g. ₪200
+#: inc/shop.php:289
+#, php-format
+msgid "On orders of %s or more, with a free delivery coupon"
+msgstr "בהזמנה מ-%s ומעלה, עם קופון למשלוח חינם"
 
-#: inc/shop.php:291
+#. translators: %s: order amount, e.g. ₪200
+#: inc/shop.php:292
+#, php-format
+msgid "On orders of %s or more, or with a free delivery coupon"
+msgstr "בהזמנה מ-%s ומעלה, או עם קופון למשלוח חינם"
+
+#: inc/shop.php:306
 msgid "Calculated at checkout"
 msgstr "מחושב בקופה"
 
-#: inc/shop.php:371
+#: inc/shop.php:386
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:424
+#: inc/shop.php:439
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:424
+#: inc/shop.php:439
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:436
+#: inc/shop.php:451
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:437
+#: inc/shop.php:452
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:438
+#: inc/shop.php:453
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:439
+#: inc/shop.php:454
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:460
+#: inc/shop.php:475
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
