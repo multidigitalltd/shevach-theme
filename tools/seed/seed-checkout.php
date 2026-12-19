@@ -71,6 +71,15 @@ if ( ! $zone_id ) {
 		update_option( $option, $values );
 	}
 }
+// Hebrew titles for the two methods (phase 11), also on a zone made by an earlier run.
+foreach ( ( new WC_Shipping_Zone( $zone_id ) )->get_shipping_methods() as $method ) {
+	$option = $method->get_instance_option_key();
+	$values = (array) get_option( $option, array() );
+	if ( empty( $values['shevach_title_he'] ) ) {
+		$values['shevach_title_he'] = 'flat_rate' === $method->id ? 'משלוח' : 'איסוף עצמי מהחנות';
+		update_option( $option, $values );
+	}
+}
 
 // Offline test payments.
 foreach ( array( 'cod', 'bacs' ) as $gateway ) {

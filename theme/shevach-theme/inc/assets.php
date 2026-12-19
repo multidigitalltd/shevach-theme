@@ -36,6 +36,9 @@ function shevach_theme_bundle(): string {
 			return 'shop';
 		}
 	}
+	if ( is_page_template( 'page-templates/delivery.php' ) ) {
+		return 'delivery';
+	}
 	return 'page';
 }
 

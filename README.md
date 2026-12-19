@@ -25,3 +25,4 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 8. Standard compliance audit (static, runtime, Lighthouse, security review), `wp shevach preflight`, launch runbook — `docs/phase8/`
 9. Customer emails in the order language (saved on the order, WPML orders included) — `docs/phase9/`
 10. Promotions page: products with a sale price and the "Sale" category, in the shop layout — `docs/phase10/`
+11. Delivery page: area search, options and prices from the shipping settings, Hebrew shipping method titles — `docs/phase11/`
