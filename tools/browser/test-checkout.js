@@ -96,6 +96,9 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.fill('#billing_postcode', '9461501'); await p.fill('#billing_phone', '0501234567');
       await p.fill('#billing_email', 'test@example.com');
       await idle(p);
+      // Shipping method titles in the page language (Hebrew: the method's "Title (Hebrew)").
+      const shipping = (await p.locator('#shipping_method label').allTextContents()).join(' | ');
+      ok(`${label} checkout: shipping titles in the page language (${shipping})`, lang === 'he' ? /משלוח/.test(shipping) && !/Delivery/.test(shipping) : /Delivery/.test(shipping) && !/[\u0590-\u05FF]/.test(shipping));
       await p.check('#payment_method_cod');
       await idle(p);
       await p.click('#place_order');
@@ -106,6 +109,8 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       if (process.env.SHEVACH_WP && orderId) {
         const saved = execSync(`${process.env.SHEVACH_WP} eval 'echo wc_get_order(${Number(orderId)})->get_meta("_shevach_lang");'`).toString().trim();
         ok(`${label} order: language saved on the order (${saved})`, saved === lang);
+        const method = execSync(`${process.env.SHEVACH_WP} eval 'echo wc_get_order(${Number(orderId)})->get_shipping_method();'`).toString().trim();
+        ok(`${label} order: shipping title as the customer saw it (${method})`, shipping.includes(method) && method !== '');
       }
       ok(`${label} order: overview shown`, (await p.locator('.woocommerce-order-overview').count()) === 1);
       ok(`${label} order: one h1`, (await p.locator('h1').count()) === 1);

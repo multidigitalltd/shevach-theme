@@ -1,5 +1,5 @@
 {
-  "_comment": "Clean content for pages that were built with Elementor on the live site. Applied by apply-pages.php (local and staging, never production). Text is the live site's, structure only cleaned. Pages not listed here (delivery, promotions, store-locations, refund_returns-2) hold Woodmart demo content and wait for the client's text.",
+  "_comment": "Clean content for pages that were built with Elementor on the live site. Applied by apply-pages.php (local and staging, never production). Text is the live site's, structure only cleaned. Promotions and delivery get their template and an empty body (the template builds the page). store-locations and refund_returns-2 hold Woodmart demo content and wait for the client's text.",
   "pages": [
     {
       "slug": "about-us",
@@ -37,6 +37,14 @@
       "title": "Promotions",
       "he_title": "מבצעים",
       "template": "page-templates/promotions.php",
+      "en": "",
+      "he": ""
+    },
+    {
+      "slug": "delivery",
+      "title": "Delivery",
+      "he_title": "משלוחים",
+      "template": "page-templates/delivery.php",
       "en": "",
       "he": ""
     }

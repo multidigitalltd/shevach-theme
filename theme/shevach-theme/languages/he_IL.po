@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.10.0\n"
+"Project-Id-Version: Shevach 0.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T17:01:31+00:00\n"
+"POT-Creation-Date: 2026-12-19T18:17:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -354,35 +354,58 @@ msgstr "דף הבית"
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: inc/shop.php:253
+#: inc/shop.php:260
+msgid "Other areas"
+msgstr "אזורים נוספים"
+
+#: inc/shop.php:277
+#: inc/shop.php:293
+msgid "Free"
+msgstr "חינם"
+
+#. translators: %s: order amount, e.g. ₪200
+#: inc/shop.php:282
+#, php-format
+msgid "On orders of %s or more"
+msgstr "בהזמנה מ-%s ומעלה"
+
+#: inc/shop.php:284
+msgid "With a free delivery coupon"
+msgstr "עם קופון למשלוח חינם"
+
+#: inc/shop.php:291
+msgid "Calculated at checkout"
+msgstr "מחושב בקופה"
+
+#: inc/shop.php:371
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:306
+#: inc/shop.php:424
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:306
+#: inc/shop.php:424
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:318
+#: inc/shop.php:436
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:319
+#: inc/shop.php:437
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:320
+#: inc/shop.php:438
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:321
+#: inc/shop.php:439
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:342
+#: inc/shop.php:460
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
@@ -442,18 +465,104 @@ msgid "Address"
 msgstr "כתובת"
 
 #. Template Name of the theme
+msgid "Delivery (areas and prices)"
+msgstr ""
+
+#: page-templates/delivery.php:18
+msgid "Fill your cart"
+msgstr "ממלאים את העגלה"
+
+#: page-templates/delivery.php:18
+msgid "Choose fresh produce and groceries from the shop."
+msgstr "בוחרים פירות, ירקות ומצרכים טריים מהחנות."
+
+#: page-templates/delivery.php:19
+msgid "Pick a delivery time"
+msgstr "בוחרים מועד משלוח"
+
+#: page-templates/delivery.php:19
+msgid "At checkout, enter your address and choose a time that suits you."
+msgstr "בקופה מזינים כתובת ובוחרים מועד שנוח לכם."
+
+#: page-templates/delivery.php:20
+msgid "We prepare your order"
+msgstr "אנחנו מכינים את ההזמנה"
+
+#: page-templates/delivery.php:20
+msgid "Your order is picked and packed fresh. You get a confirmation by email."
+msgstr "ההזמנה נלקטת ונארזת טרייה, ואישור נשלח אליכם במייל."
+
+#: page-templates/delivery.php:21
+msgid "Delivered to your door"
+msgstr "עד הדלת"
+
+#: page-templates/delivery.php:21
+msgid "Your order arrives at the time you chose."
+msgstr "ההזמנה מגיעה במועד שבחרתם."
+
+#: page-templates/delivery.php:34
+msgid "Where we deliver"
+msgstr "לאן אנחנו מגיעים"
+
+#. translators: %s: the matching delivery area.
+#: page-templates/delivery.php:37
+#, php-format
+msgid "Good news: we deliver to %s."
+msgstr "חדשות טובות: אנחנו מגיעים לאזור %s."
+
+#. translators: %d: number of matching delivery areas (two or more).
+#: page-templates/delivery.php:39
+#, php-format
+msgid "%d matching areas."
+msgstr "%d אזורים מתאימים."
+
+#: page-templates/delivery.php:42
+msgid "No matching area. Contact us and we will check whether we can deliver to you."
+msgstr "לא נמצא אזור מתאים. צרו איתנו קשר ונבדוק אם נוכל להגיע אליכם."
+
+#: page-templates/delivery.php:45
+msgid "Check your neighborhood"
+msgstr "בדקו את השכונה שלכם"
+
+#: page-templates/delivery.php:55
+msgid "Not on the list?"
+msgstr "לא מופיע ברשימה?"
+
+#. translators: %s: phone number link
+#: page-templates/delivery.php:60
+#, php-format
+msgid "Call us at %s and we will check."
+msgstr "התקשרו אלינו ל-%s ונבדוק."
+
+#: page-templates/delivery.php:65
+msgid "Contact us and we will check."
+msgstr "צרו איתנו קשר ונבדוק."
+
+#: page-templates/delivery.php:73
+msgid "Delivery options and prices"
+msgstr "אפשרויות משלוח ומחירים"
+
+#: page-templates/delivery.php:90
+msgid "The final cost is shown at checkout, before you pay."
+msgstr "העלות הסופית מוצגת בקופה, לפני התשלום."
+
+#: page-templates/delivery.php:95
+msgid "How it works"
+msgstr "איך זה עובד"
+
+#. Template Name of the theme
 msgid "Promotions (products on sale)"
 msgstr ""
 
-#: page-templates/promotions.php:84
+#: page-templates/promotions.php:90
 msgid "There are no promotions right now."
 msgstr "אין כרגע מבצעים."
 
-#: page-templates/promotions.php:85
+#: page-templates/promotions.php:91
 msgid "New deals are added all the time. In the meantime, our shop is full of fresh products."
 msgstr "מבצעים חדשים מתווספים כל הזמן. בינתיים, בחנות מחכים לכם מוצרים טריים רבים."
 
-#: page-templates/promotions.php:86
+#: page-templates/promotions.php:92
 #: template-parts/side-cart.php:69
 #: woocommerce/cart/cart-empty.php:24
 msgid "Return to shop"

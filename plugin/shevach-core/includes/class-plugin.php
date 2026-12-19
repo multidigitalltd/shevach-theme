@@ -17,6 +17,7 @@ use Shevach\Core\I18n\Language;
 use Shevach\Core\I18n\Links;
 use Shevach\Core\I18n\Router;
 use Shevach\Core\I18n\Seo;
+use Shevach\Core\I18n\Shipping;
 use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
 use Shevach\Core\Store\Labels;
@@ -58,6 +59,7 @@ final class Plugin {
 		Content::register();
 		Attributes::register();
 		Emails::register();
+		Shipping::register();
 		Seo::register();
 		Contact_Form::register();
 		Accessibility::register();

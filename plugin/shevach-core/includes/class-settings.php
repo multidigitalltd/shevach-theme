@@ -45,6 +45,7 @@ final class Settings {
 		'a11y_store_he'  => '',
 		'a11y_except_en' => '',
 		'a11y_except_he' => '',
+		'delivery_areas' => '',
 	);
 
 	/**
@@ -84,6 +85,17 @@ final class Settings {
 			'a11y_store_he'  => array( __( 'Store accessibility arrangements (Hebrew, one per line)', 'shevach-core' ), 'textarea' ),
 			'a11y_except_en' => array( __( 'Known limitations on the website (English, one per line)', 'shevach-core' ), 'textarea' ),
 			'a11y_except_he' => array( __( 'Known limitations on the website (Hebrew, one per line)', 'shevach-core' ), 'textarea' ),
+		);
+	}
+
+	/**
+	 * Delivery page fields: key => [ label, input type ].
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	private static function delivery_fields(): array {
+		return array(
+			'delivery_areas' => array( __( 'Delivery areas (one per line, both names, e.g. "רמת אשכול - Ramat Eshkol")', 'shevach-core' ), 'textarea' ),
 		);
 	}
 
@@ -149,7 +161,7 @@ final class Settings {
 	public static function sanitize( $input ): array {
 		$input = is_array( $input ) ? $input : array();
 		$phone = static fn( $v ) => preg_replace( '/[^0-9+\-\s()]/', '', (string) $v );
-		$lines = static fn( $v ) => implode( "\n", array_slice( array_filter( array_map( 'sanitize_text_field', (array) preg_split( '/\R/', (string) $v ) ), 'strlen' ), 0, 30 ) );
+		$lines = static fn( $v, int $max = 30 ) => implode( "\n", array_slice( array_filter( array_map( 'sanitize_text_field', (array) preg_split( '/\R/', (string) $v ) ), 'strlen' ), 0, $max ) );
 		$date  = (string) ( $input['a11y_updated'] ?? '' );
 		return array(
 			'he_public'      => ! empty( $input['he_public'] ),
@@ -174,6 +186,7 @@ final class Settings {
 			'a11y_store_he'  => $lines( $input['a11y_store_he'] ?? '' ),
 			'a11y_except_en' => $lines( $input['a11y_except_en'] ?? '' ),
 			'a11y_except_he' => $lines( $input['a11y_except_he'] ?? '' ),
+			'delivery_areas' => $lines( $input['delivery_areas'] ?? '', 200 ),
 		);
 	}
 
@@ -222,6 +235,11 @@ final class Settings {
 				<p><?php esc_html_e( 'Shown by the [shevach_accessibility_statement] shortcode, in the page language.', 'shevach-core' ); ?></p>
 				<table class="form-table" role="presentation">
 					<?php self::render_fields( self::a11y_fields() ); ?>
+				</table>
+				<h2><?php esc_html_e( 'Delivery page', 'shevach-core' ); ?></h2>
+				<p><?php esc_html_e( 'Shown on the page that uses the "Delivery" template, with a search box. Prices come from WooCommerce > Settings > Shipping.', 'shevach-core' ); ?></p>
+				<table class="form-table" role="presentation">
+					<?php self::render_fields( self::delivery_fields() ); ?>
 				</table>
 				<h2><?php esc_html_e( 'Store features', 'shevach-core' ); ?></h2>
 				<table class="form-table" role="presentation">

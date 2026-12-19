@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.10.0\n"
+"Project-Id-Version: Shevach 0.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T17:01:31+00:00\n"
+"POT-Creation-Date: 2026-12-19T18:17:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -352,35 +352,58 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: inc/shop.php:253
+#: inc/shop.php:260
+msgid "Other areas"
+msgstr ""
+
+#: inc/shop.php:277
+#: inc/shop.php:293
+msgid "Free"
+msgstr ""
+
+#. translators: %s: order amount, e.g. ₪200
+#: inc/shop.php:282
+#, php-format
+msgid "On orders of %s or more"
+msgstr ""
+
+#: inc/shop.php:284
+msgid "With a free delivery coupon"
+msgstr ""
+
+#: inc/shop.php:291
+msgid "Calculated at checkout"
+msgstr ""
+
+#: inc/shop.php:371
 msgid "Description"
 msgstr ""
 
-#: inc/shop.php:306
+#: inc/shop.php:424
 msgid "Clear options"
 msgstr ""
 
-#: inc/shop.php:306
+#: inc/shop.php:424
 msgid "Clear"
 msgstr ""
 
-#: inc/shop.php:318
+#: inc/shop.php:436
 msgid "Please choose an option before adding this product to your cart."
 msgstr ""
 
-#: inc/shop.php:319
+#: inc/shop.php:437
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr ""
 
-#: inc/shop.php:320
+#: inc/shop.php:438
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr ""
 
-#: inc/shop.php:321
+#: inc/shop.php:439
 msgid "Product options cleared."
 msgstr ""
 
-#: inc/shop.php:342
+#: inc/shop.php:460
 msgid "Sold out"
 msgstr ""
 
@@ -440,18 +463,104 @@ msgid "Address"
 msgstr ""
 
 #. Template Name of the theme
+msgid "Delivery (areas and prices)"
+msgstr ""
+
+#: page-templates/delivery.php:18
+msgid "Fill your cart"
+msgstr ""
+
+#: page-templates/delivery.php:18
+msgid "Choose fresh produce and groceries from the shop."
+msgstr ""
+
+#: page-templates/delivery.php:19
+msgid "Pick a delivery time"
+msgstr ""
+
+#: page-templates/delivery.php:19
+msgid "At checkout, enter your address and choose a time that suits you."
+msgstr ""
+
+#: page-templates/delivery.php:20
+msgid "We prepare your order"
+msgstr ""
+
+#: page-templates/delivery.php:20
+msgid "Your order is picked and packed fresh. You get a confirmation by email."
+msgstr ""
+
+#: page-templates/delivery.php:21
+msgid "Delivered to your door"
+msgstr ""
+
+#: page-templates/delivery.php:21
+msgid "Your order arrives at the time you chose."
+msgstr ""
+
+#: page-templates/delivery.php:34
+msgid "Where we deliver"
+msgstr ""
+
+#. translators: %s: the matching delivery area.
+#: page-templates/delivery.php:37
+#, php-format
+msgid "Good news: we deliver to %s."
+msgstr ""
+
+#. translators: %d: number of matching delivery areas (two or more).
+#: page-templates/delivery.php:39
+#, php-format
+msgid "%d matching areas."
+msgstr ""
+
+#: page-templates/delivery.php:42
+msgid "No matching area. Contact us and we will check whether we can deliver to you."
+msgstr ""
+
+#: page-templates/delivery.php:45
+msgid "Check your neighborhood"
+msgstr ""
+
+#: page-templates/delivery.php:55
+msgid "Not on the list?"
+msgstr ""
+
+#. translators: %s: phone number link
+#: page-templates/delivery.php:60
+#, php-format
+msgid "Call us at %s and we will check."
+msgstr ""
+
+#: page-templates/delivery.php:65
+msgid "Contact us and we will check."
+msgstr ""
+
+#: page-templates/delivery.php:73
+msgid "Delivery options and prices"
+msgstr ""
+
+#: page-templates/delivery.php:90
+msgid "The final cost is shown at checkout, before you pay."
+msgstr ""
+
+#: page-templates/delivery.php:95
+msgid "How it works"
+msgstr ""
+
+#. Template Name of the theme
 msgid "Promotions (products on sale)"
 msgstr ""
 
-#: page-templates/promotions.php:84
+#: page-templates/promotions.php:90
 msgid "There are no promotions right now."
 msgstr ""
 
-#: page-templates/promotions.php:85
+#: page-templates/promotions.php:91
 msgid "New deals are added all the time. In the meantime, our shop is full of fresh products."
 msgstr ""
 
-#: page-templates/promotions.php:86
+#: page-templates/promotions.php:92
 #: template-parts/side-cart.php:69
 #: woocommerce/cart/cart-empty.php:24
 msgid "Return to shop"

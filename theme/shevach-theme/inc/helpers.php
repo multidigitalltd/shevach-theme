@@ -61,3 +61,20 @@ function shevach_theme_content_lang( int $post_id ): string {
 	$rtl = in_array( $lang, array( 'he', 'ar' ), true );
 	return ' lang="' . esc_attr( $lang ) . '" dir="' . ( $rtl ? 'rtl' : 'ltr' ) . '"';
 }
+
+/**
+ * One delivery area line ("רמת אשכול - Ramat Eshkol"), escaped, with the part in the other
+ * language marked with lang and dir, so screen readers read each name in its own language.
+ *
+ * @param string $area Area line from the settings.
+ */
+function shevach_theme_delivery_area( string $area ): string {
+	$parts = array_map( 'trim', explode( ' - ', $area, 2 ) );
+	$page  = shevach_theme_lang();
+	$out   = array();
+	foreach ( $parts as $part ) {
+		$lang  = preg_match( '/\p{Hebrew}/u', $part ) ? 'he' : 'en';
+		$out[] = $lang === $page ? esc_html( $part ) : sprintf( '<span lang="%1$s" dir="%2$s">%3$s</span>', $lang, 'he' === $lang ? 'rtl' : 'ltr', esc_html( $part ) );
+	}
+	return implode( ' - ', $out );
+}
