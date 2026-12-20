@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Browser checks (Playwright + axe) for the homepage, shop pages, store features, content
-# pages and cart/checkout/account, EN and HE. Opens the Hebrew site for the run and closes it again.
+# pages, cart/checkout/account and the checkout terms checkbox, EN and HE. Opens the Hebrew site for the run and closes it again.
 # Local sites only: resets the password of the test customer "customer-test" and places orders.
 # Usage: tools/test-browser.sh [base]
 set -uo pipefail
@@ -26,4 +26,10 @@ else
 fi
 export SHEVACH_TEST_USER SHEVACH_TEST_PASS
 SHEVACH_WP="$WP" node tools/browser/test-checkout.js "$BASE" | grep -E "^FAIL|^   |passed" || status=1
+# Terms checkbox at checkout: a terms page for the run (the privacy policy stands in), then the setting comes back.
+terms_before=$($WP option get woocommerce_terms_page_id 2>/dev/null || true)
+$WP option update woocommerce_terms_page_id "$($WP post list --post_type=page --name=privacy-policy --field=ID)" >/dev/null
+wc_he=0; [ -f "$($WP eval 'echo WP_LANG_DIR;')/plugins/woocommerce-he_IL.mo" ] && wc_he=1
+SHEVACH_WC_HE=$wc_he node tools/browser/test-terms.js "$BASE" | grep -E "^FAIL|^   |passed" || status=1
+if [ -n "$terms_before" ]; then $WP option update woocommerce_terms_page_id "$terms_before" >/dev/null; else $WP option delete woocommerce_terms_page_id >/dev/null; fi
 exit $status

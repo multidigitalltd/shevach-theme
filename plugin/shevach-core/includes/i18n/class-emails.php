@@ -3,10 +3,11 @@
  * Customer emails in the language of the order.
  *
  * The language is saved on the order at checkout. Every email to the customer about that
- * order (received, processing, completed, refunded, notes, invoice) is then written in
- * it, whoever triggers it: the shopper's checkout, a payment callback, the admin changing
- * the status, or a resend from the order screen. Emails to the store stay in the site
- * language.
+ * order (received, processing, completed, refunded, notes, invoice, review request) is then
+ * written in it, whoever triggers it: the shopper's checkout, a payment callback, the admin
+ * changing the status, the scheduler, or a resend from the order screen. Emails to the store
+ * stay in the site language, also when a Hebrew checkout sends them (WooCommerce alone would
+ * use the page language).
  *
  * WooCommerce picks the email language before it loads the order, so the order is noted
  * when its notification starts (see watch()) and the language is applied per email.
@@ -146,7 +147,7 @@ final class Emails {
 	 * @param string $action Hook name.
 	 */
 	private static function is_order_action( string $action ): bool {
-		return (bool) preg_match( '/^woocommerce_(order_|new_customer_note)/', $action );
+		return (bool) preg_match( '/^woocommerce_(order_|new_customer_note|send_review_request)/', $action );
 	}
 
 	/**
@@ -159,8 +160,20 @@ final class Emails {
 	 * @return mixed
 	 */
 	public static function switch_email( $allow, $email ) {
+		if ( ! $allow || ! $email instanceof \WC_Email ) {
+			return $allow;
+		}
+		if ( ! $email->is_customer_email() ) {
+			// WooCommerce leaves store emails in the request's language: a Hebrew checkout would
+			// send the store a Hebrew "New order". Keep them in the site language.
+			if ( Language::DEFAULT_LANG !== Language::current() ) {
+				Language::switch_to( Language::DEFAULT_LANG );
+				self::$switched[ spl_object_id( $email ) ] = true;
+			}
+			return $allow;
+		}
 		$lang = self::$orders ? end( self::$orders ) : null;
-		if ( ! $allow || null === $lang || ! $email instanceof \WC_Email || ! $email->is_customer_email() ) {
+		if ( null === $lang ) {
 			return $allow;
 		}
 		Language::switch_to( $lang );

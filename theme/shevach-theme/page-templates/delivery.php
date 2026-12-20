@@ -46,6 +46,11 @@ while ( have_posts() ) :
 					<input type="search" id="delivery-search" autocomplete="off" spellcheck="false" aria-describedby="delivery-result" aria-controls="delivery-area-list" />
 					<p id="delivery-result" class="delivery-check__result" role="status"></p>
 				</div>
+				<?php
+				// Show the box while the page is drawn: revealed later by the deferred script, it
+				// pushed the list down (CLS). Without JavaScript it stays hidden, as before.
+				wp_print_inline_script_tag( "document.querySelector('[data-delivery-check]').hidden=false;" );
+				?>
 				<ul id="delivery-area-list" class="delivery-areas__list" role="list">
 					<?php foreach ( $shevach_areas as $shevach_area ) : ?>
 						<li><?php echo shevach_theme_delivery_area( $shevach_area ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?></li>

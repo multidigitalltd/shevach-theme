@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.11.0\n"
+"Project-Id-Version: Shevach 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T06:44:51+00:00\n"
+"POT-Creation-Date: 2026-12-20T21:49:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -354,70 +354,70 @@ msgstr "דף הבית"
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: inc/shop.php:260
+#: inc/shop.php:311
 msgid "Other areas"
 msgstr "אזורים נוספים"
 
-#: inc/shop.php:278
-#: inc/shop.php:308
+#: inc/shop.php:329
+#: inc/shop.php:362
 msgid "Free"
 msgstr "חינם"
 
-#: inc/shop.php:283
+#: inc/shop.php:334
 msgid "With a free delivery coupon"
 msgstr "עם קופון למשלוח חינם"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:286
+#: inc/shop.php:337
 #, php-format
 msgid "On orders of %s or more"
 msgstr "בהזמנה מ-%s ומעלה"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:289
+#: inc/shop.php:340
 #, php-format
 msgid "On orders of %s or more, with a free delivery coupon"
 msgstr "בהזמנה מ-%s ומעלה, עם קופון למשלוח חינם"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:292
+#: inc/shop.php:343
 #, php-format
 msgid "On orders of %s or more, or with a free delivery coupon"
 msgstr "בהזמנה מ-%s ומעלה, או עם קופון למשלוח חינם"
 
-#: inc/shop.php:306
+#: inc/shop.php:360
 msgid "Calculated at checkout"
 msgstr "מחושב בקופה"
 
-#: inc/shop.php:386
+#: inc/shop.php:468
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:439
+#: inc/shop.php:521
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:439
+#: inc/shop.php:521
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:451
+#: inc/shop.php:533
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:452
+#: inc/shop.php:534
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:453
+#: inc/shop.php:535
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:454
+#: inc/shop.php:536
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:475
+#: inc/shop.php:557
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 

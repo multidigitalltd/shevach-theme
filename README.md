@@ -27,3 +27,4 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 10. Promotions page: products with a sale price and the "Sale" category, in the shop layout — `docs/phase10/`
 11. Delivery page: area search, options and prices from the shipping settings, Hebrew shipping method titles — `docs/phase11/`
 12. Woodmart leftover pages (ch2, menu, all-products, home, 404-2, the empty blog) 301 to their replacements — `docs/phase12/`
+13. Release candidate 1.0.0: second security review (phases 9–12) and its fixes, checkout terms checkbox test, launch-day steps, full test run — `docs/release/`

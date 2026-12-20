@@ -16,7 +16,12 @@ if [ -e "$PACK" ]; then
 else
   packs="none temporary"
 fi
+# WooCommerce's review request email is behind a feature flag: on for the run, then as it was.
+REVIEW_OPT=woocommerce_feature_customer_review_request_enabled
+review_before=$($WP option get "$REVIEW_OPT" 2>/dev/null || true)
+$WP option update "$REVIEW_OPT" yes >/dev/null
 cleanup() {
+  if [ -n "$review_before" ]; then $WP option update "$REVIEW_OPT" "$review_before" >/dev/null; else $WP option delete "$REVIEW_OPT" >/dev/null; fi
   [ "$made_pack" = 1 ] && rm -f "$PACK"
   [ "$made_dir" = 1 ] && rmdir "$LANG_DIR" 2>/dev/null
   true
