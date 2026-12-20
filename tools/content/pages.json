@@ -1,5 +1,5 @@
 {
-  "_comment": "Clean content for pages that were built with Elementor on the live site. Applied by apply-pages.php (local and staging, never production). Text is the live site's, structure only cleaned. Promotions and delivery get their template and an empty body (the template builds the page). search-adress (the old area list) redirects to delivery. store-locations and refund_returns-2 hold Woodmart demo content and wait for the client's text.",
+  "_comment": "Clean content for pages that were built with Elementor on the live site. Applied by apply-pages.php (local and staging, never production). Text is the live site's, structure only cleaned. Promotions and delivery get their template and an empty body (the template builds the page). search-adress (the old area list) redirects to delivery, store-locations (four demo stores in London; the one real store is on the contact page) to contact-us. refund_returns-2 holds Woodmart demo content and wait for the client's text.",
   "pages": [
     {
       "slug": "about-us",
@@ -51,6 +51,10 @@
     {
       "slug": "search-adress",
       "redirect_to": "delivery"
+    },
+    {
+      "slug": "store-locations",
+      "redirect_to": "contact-us"
     }
   ]
 }

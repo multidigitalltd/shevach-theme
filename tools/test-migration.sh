@@ -38,7 +38,10 @@ $WP db export "$TMP/fixture.sql" --quiet
 step "migrate --dry-run"              $WP shevach wpml migrate --dry-run --orders
 $WP db export "$TMP/after-dry.sql" --quiet
 # The dry run must not write: compare the data (dump headers carry a timestamp).
-if diff <(grep -v '^-- ' "$TMP/fixture.sql") <(grep -v '^-- ' "$TMP/after-dry.sql") >/dev/null; then ok "dry run changed nothing"; else bad "dry run changed nothing"; fi
+if diff <(grep -v '^-- ' "$TMP/fixture.sql") <(grep -v '^-- ' "$TMP/after-dry.sql") >/dev/null; then ok "dry run changed nothing"; else
+  # Name the tables, so a background write (cron, transients) can be told from the migration.
+  bad "dry run changed nothing: $(diff <(grep -v '^-- ' "$TMP/fixture.sql") <(grep -v '^-- ' "$TMP/after-dry.sql") | grep -o '^[<>] INSERT INTO `[a-z0-9_]*`' | sort -u | tr '\n' ' ')"
+fi
 step "migrate"                        $WP shevach wpml migrate --orders
 cat "$TMP/out.txt" | sed 's/^/      /'
 step "migrate again changes nothing"  $WP shevach wpml migrate --orders
