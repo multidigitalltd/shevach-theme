@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T18:20:36+00:00\n"
+"POT-Creation-Date: 2026-12-20T06:44:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -367,6 +367,12 @@ msgstr "כתובת:"
 #, php-format
 msgid "This statement was last updated on %s."
 msgstr "ההצהרה עודכנה לאחרונה בתאריך %s."
+
+#. translators: %s: title of the page visitors are sent to.
+#: includes/content/class-redirects.php:75
+#, php-format
+msgid "Redirects to: %s"
+msgstr "מפנה אל: %s"
 
 #: includes/i18n/class-admin.php:37
 msgid "Hebrew (עברית)"

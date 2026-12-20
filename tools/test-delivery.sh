@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Delivery page (page-templates/delivery.php) against a LOCAL site: the area list and its search
 # box, the delivery options and prices read from WooCommerce shipping zones, Hebrew (page and
-# shipping method titles), the settings sanitizer, the LiteSpeed purge.
+# shipping method titles), the 301 from the old /search-adress/ page, the settings sanitizer,
+# the LiteSpeed purge.
 # Adds one temporary shipping zone (deleted at the end, also on interruption), opens the Hebrew
 # site for the run and closes it, and puts the area list back if it changed it.
 # Needs the delivery page (tools/content/apply-pages.php) and the area list (tools/seed/seed-content.php).
@@ -50,6 +51,8 @@ ZONE=$($WP eval '
   echo $z->get_id();
 ')
 restore() {
+  OLD_ID=$($WP eval '$p = get_page_by_path( "search-adress", OBJECT, "page" ); echo $p ? $p->ID : 0;')
+  [[ "$OLD_ID" -gt 0 ]] && $WP post meta update "$OLD_ID" _shevach_redirect_to "$PAGE" >/dev/null
   ZONE="$ZONE" $WP eval '$id = (int) getenv( "ZONE" ); if ( $id ) { ( new WC_Shipping_Zone( $id ) )->delete(); }' >/dev/null
   AREAS_WAS="$AREAS_WAS" $WP eval '$s = (array) get_option( "shevach_core_settings", array() ); $s["delivery_areas"] = (string) getenv( "AREAS_WAS" ); update_option( "shevach_core_settings", $s );' >/dev/null
   $WP option patch update shevach_core_settings he_public false --format=json >/dev/null
@@ -104,6 +107,21 @@ check "he: method's Hebrew title"           "$(echo "$he_options" | grep -c '<sp
 check "he: no Hebrew title -> own title"    "$(echo "$he_options" | grep -c '<span class="delivery-option__title">Test per item</span>')" "1"
 check "he: Hebrew price words"              "$(echo "$he_options" | grep -c 'delivery-option__price">מחושב בקופה<')/$(echo "$he_options" | grep -c "delivery-option__note\">בהזמנה מ-$WC_200 ומעלה<")/$(echo "$he_options" | grep -c "delivery-option__note\">בהזמנה מ-$WC_200 ומעלה, או עם קופון למשלוח חינם<")" "2/1/1"
 check "he: Hebrew search messages"          "$(echo "$he" | grep -c 'data-msg-many="%d אזורים מתאימים."')" "1"
+
+# The old area-list page (/search-adress/) redirects here, in both languages, with the query string.
+OLD=$($WP eval '$p = get_page_by_path( "search-adress", OBJECT, "page" ); echo $p ? $p->ID : 0;')
+if [[ "$OLD" -gt 0 ]]; then
+  OLD_EN=$($WP eval "echo get_permalink( $OLD );")
+  OLD_HE=$($WP eval "\\Shevach\\Core\\I18n\\Language::switch_to( 'he' ); echo get_permalink( $OLD );")
+  check "old page: 301 to the delivery page, query kept" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "${OLD_EN}?utm_source=t&x=1")" "301 ${URL}?utm_source=t&x=1"
+  check "old page: Hebrew 301 to the Hebrew page"        "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$OLD_HE" | tr 'A-F' 'a-f')" "301 $(echo "$HE_URL" | tr 'A-F' 'a-f')"
+  check "old page: noindex for Yoast, state in the page list" "$($WP eval "echo get_post_meta( $OLD, '_yoast_wpseo_meta-robots-noindex', true ), '|', implode( ',', \\Shevach\\Core\\Content\\Redirects::post_state( array(), get_post( $OLD ) ) );")" "1|Redirects to: Delivery"
+  $WP post meta update "$OLD" _shevach_redirect_to 999999 >/dev/null
+  check "old page: target gone -> no redirect" "$(curl -s -o /dev/null -w '%{http_code}' "$OLD_EN")" "200"
+  $WP post meta update "$OLD" _shevach_redirect_to "$PAGE" >/dev/null
+else
+  echo "NOTE  no search-adress page: redirect not checked"
+fi
 
 # Rate labels in the cart and checkout.
 got=$(ZONE="$ZONE" $WP eval '

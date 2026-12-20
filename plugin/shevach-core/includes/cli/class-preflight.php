@@ -12,6 +12,7 @@
 namespace Shevach\Core\Cli;
 
 use Shevach\Core\Content\Accessibility;
+use Shevach\Core\Content\Redirects;
 use Shevach\Core\I18n\Shipping;
 use Shevach\Core\Settings;
 use WP_CLI;
@@ -185,6 +186,19 @@ final class Preflight {
 			);
 			$this->add( $page ? 'PASS' : 'WARN', 'content', $check, $page ? '#' . $page[0] : 'none (tools/content/apply-pages.php)' );
 		}
+
+		$retired = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'meta_key'       => Redirects::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- one-off CLI check.
+				'fields'         => 'ids',
+				'posts_per_page' => 50,
+				'no_found_rows'  => true,
+			)
+		);
+		$broken  = array_filter( $retired, static fn( $id ) => ! Redirects::target( (int) $id ) );
+		$this->add( $broken ? 'WARN' : 'PASS', 'content', 'Retired pages redirect to a published page (301)', $broken ? 'no target: #' . implode( ', #', $broken ) : count( $retired ) . ' redirects' );
 
 		$areas = count( Settings::lines( 'delivery_areas' ) );
 		$this->add( $areas ? 'PASS' : 'WARN', 'content', 'Delivery areas listed (Settings > Shevach)', $areas ? $areas . ' areas' : 'none: the delivery page shows no area list' );

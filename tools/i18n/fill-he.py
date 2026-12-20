@@ -133,6 +133,7 @@ HE = {
     "Your order arrives at the time you chose.": "ההזמנה מגיעה במועד שבחרתם.",
     "Delivery page": "עמוד משלוחים",
     "Title (Hebrew)": "כותרת (עברית)",
+    "Redirects to: %s": "מפנה אל: %s",
     "Shown on the Hebrew site. Empty = the title above.": "מוצג באתר העברי. ריק = הכותרת שלמעלה.",
     'Delivery areas (one per line, both names, e.g. "רמת אשכול - Ramat Eshkol")': 'אזורי משלוח (אחד בכל שורה, בשני השמות, למשל "רמת אשכול - Ramat Eshkol")',
     'Shown on the page that uses the "Delivery" template, with a search box. Prices come from WooCommerce > Settings > Shipping.': 'מוצג בעמוד שמשתמש בתבנית "Delivery", עם תיבת חיפוש. המחירים נלקחים מ-WooCommerce > הגדרות > משלוח.',
