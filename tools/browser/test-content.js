@@ -110,6 +110,10 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
           ok(`${l}: single match named`, (await status()).includes('Bayit Vegan'));
           await p.fill('#delivery-search', 'Sha’arei');
           ok(`${l}: typographic apostrophe matches`, (await shown()) === 1);
+          await p.fill('#delivery-search', 'shaarei');
+          ok(`${l}: apostrophe can be left out`, (await shown()) === 1);
+          await p.fill('#delivery-search', 'בית\u05BEוגן');
+          ok(`${l}: Hebrew maqaf counts as a space`, (await shown()) === 1);
           await p.fill('#delivery-search', 'zzzz');
           ok(`${l}: no match: list empty, contact message`, (await shown()) === 0 && (await status()) === (await p.getAttribute('[data-delivery-check]', 'data-msg-none')));
           await p.fill('#delivery-search', '');

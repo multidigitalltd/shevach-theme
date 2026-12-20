@@ -51,6 +51,7 @@ ZONE=$($WP eval '
   echo $z->get_id();
 ')
 restore() {
+  [[ -n "${RATE:-}" ]] && tax_restore
   OLD_ID=$($WP eval '$p = get_page_by_path( "search-adress", OBJECT, "page" ); echo $p ? $p->ID : 0;')
   [[ "$OLD_ID" -gt 0 ]] && $WP post meta update "$OLD_ID" _shevach_redirect_to "$PAGE" >/dev/null
   ZONE="$ZONE" $WP eval '$id = (int) getenv( "ZONE" ); if ( $id ) { ( new WC_Shipping_Zone( $id ) )->delete(); }' >/dev/null
@@ -107,6 +108,31 @@ check "he: method's Hebrew title"           "$(echo "$he_options" | grep -c '<sp
 check "he: no Hebrew title -> own title"    "$(echo "$he_options" | grep -c '<span class="delivery-option__title">Test per item</span>')" "1"
 check "he: Hebrew price words"              "$(echo "$he_options" | grep -c 'delivery-option__price">מחושב בקופה<')/$(echo "$he_options" | grep -c "delivery-option__note\">בהזמנה מ-$WC_200 ומעלה<")/$(echo "$he_options" | grep -c "delivery-option__note\">בהזמנה מ-$WC_200 ומעלה, או עם קופון למשלוח חינם<")" "2/1/1"
 check "he: Hebrew search messages"          "$(echo "$he" | grep -c 'data-msg-many="%d אזורים מתאימים."')" "1"
+
+# Taxable shipping, prices shown including tax: the cost with tax and the "incl." note, as at
+# checkout. Taxes on for this block only (18%, all countries), then put back.
+TAX_WAS=$($WP eval 'echo wp_json_encode( array( get_option( "woocommerce_calc_taxes" ), get_option( "woocommerce_tax_display_cart" ), get_option( "woocommerce_prices_include_tax" ) ) );')
+RATE=$(ZONE="$ZONE" $WP eval '
+  update_option( "woocommerce_calc_taxes", "yes" ); update_option( "woocommerce_tax_display_cart", "incl" ); update_option( "woocommerce_prices_include_tax", "no" );
+  foreach ( ( new WC_Shipping_Zone( (int) getenv( "ZONE" ) ) )->get_shipping_methods() as $m ) {
+    if ( "Test courier" === $m->get_title() ) { update_option( $m->get_instance_option_key(), array_merge( (array) $m->instance_settings, array( "tax_status" => "taxable" ) ) ); }
+  }
+  echo WC_Tax::_insert_tax_rate( array( "tax_rate_country" => "", "tax_rate" => "18.0000", "tax_rate_name" => "Shevach test VAT", "tax_rate_shipping" => 1, "tax_rate_class" => "" ) );
+')
+tax_restore() {
+  RATE="$RATE" TAX_WAS="$TAX_WAS" $WP eval '
+    WC_Tax::_delete_tax_rate( (int) getenv( "RATE" ) );
+    $was = json_decode( (string) getenv( "TAX_WAS" ), true );
+    update_option( "woocommerce_calc_taxes", $was[0] ); update_option( "woocommerce_tax_display_cart", $was[1] ); update_option( "woocommerce_prices_include_tax", $was[2] );
+  ' >/dev/null
+}
+WANT_INCL=$($WP eval 'echo wp_strip_all_tags( wc_price( 14.75 ) ), " ", WC()->countries->inc_tax_or_vat();')
+taxed=$(curl -s "$URL" | sed -n '/class="delivery-options"/,/<\/section>/p')
+options="$taxed"
+check "tax: taxable cost shown with tax and the incl. note" "$(price 'Test courier' | sed 's/  */ /g')" "$WANT_INCL"
+check "tax: untaxed method unchanged"                      "$(price 'Test pickup')" "Free"
+tax_restore; RATE=""
+check "tax: settings put back" "$($WP eval 'echo get_option( "woocommerce_calc_taxes" );')" "$(echo "$TAX_WAS" | php -r 'echo json_decode( stream_get_contents( STDIN ), true )[0];')"
 
 # The old area-list page (/search-adress/) redirects here, in both languages, with the query string.
 OLD=$($WP eval '$p = get_page_by_path( "search-adress", OBJECT, "page" ); echo $p ? $p->ID : 0;')

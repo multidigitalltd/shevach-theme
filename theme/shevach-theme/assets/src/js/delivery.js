@@ -11,12 +11,14 @@
   const items = Array.from(list.children);
 
   // Case, Hebrew vowel marks, geresh/apostrophes, hyphens and extra spaces do not matter.
+  // Apostrophes go (Sha'arei = Shaarei); hyphens become spaces (בית-וגן = בית וגן).
   const normalize = (text) =>
     text
       .toLowerCase()
       .normalize('NFD')
+      .replace(/[-\u2010-\u2015\u05BE]/g, ' ')
       .replace(/[\u0591-\u05C7\u0300-\u036f]/g, '')
-      .replace(/['"`\u05F3\u05F4\u2019\u2018-]/g, ' ')
+      .replace(/['"`\u05F3\u05F4\u2019\u2018]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
   const keys = items.map((li) => normalize(li.textContent));

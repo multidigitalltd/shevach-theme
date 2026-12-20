@@ -307,7 +307,7 @@ function shevach_theme_delivery_method( WC_Shipping_Method $method ): array {
 		} elseif ( $value <= 0 ) {
 			$price = esc_html__( 'Free', 'shevach-theme' );
 		} else {
-			$price = wc_price( $value );
+			$price = shevach_theme_delivery_price( $method, $value );
 		}
 	}
 	return array(
@@ -315,6 +315,34 @@ function shevach_theme_delivery_method( WC_Shipping_Method $method ): array {
 		'price' => $price,
 		'note'  => $note,
 	);
+}
+
+/**
+ * A fixed shipping cost as the checkout shows it (wc_cart_totals_shipping_method_label()):
+ * with tax added when prices are shown including tax, and the same "incl. / ex. tax" note.
+ * The tax uses the store's base rates, since the page has no customer address.
+ *
+ * @param WC_Shipping_Method $method Method instance.
+ * @param float              $cost   Configured cost.
+ */
+function shevach_theme_delivery_price( WC_Shipping_Method $method, float $cost ): string {
+	$tax = 0.0;
+	if ( wc_tax_enabled() && 'taxable' === $method->get_option( 'tax_status', 'taxable' ) ) {
+		$class = (string) get_option( 'woocommerce_shipping_tax_class', 'inherit' );
+		$tax   = (float) array_sum( WC_Tax::calc_shipping_tax( $cost, WC_Tax::get_base_tax_rates( 'inherit' === $class ? '' : $class ) ) );
+	}
+	if ( 'incl' === get_option( 'woocommerce_tax_display_cart' ) ) {
+		$html = wc_price( $cost + $tax );
+		if ( $tax > 0 && ! wc_prices_include_tax() ) {
+			$html .= ' <small class="tax_label">' . esc_html( WC()->countries->inc_tax_or_vat() ) . '</small>';
+		}
+		return $html;
+	}
+	$html = wc_price( $cost );
+	if ( $tax > 0 && wc_prices_include_tax() ) {
+		$html .= ' <small class="tax_label">' . esc_html( WC()->countries->ex_tax_or_vat() ) . '</small>';
+	}
+	return $html;
 }
 
 /**
