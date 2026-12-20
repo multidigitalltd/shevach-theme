@@ -138,6 +138,15 @@ SALE="$SALE_WAS" $WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_sale_price(
 
 # The promotions category (default "sale", as on the live site) adds its products, sale price or not.
 $WP theme mod remove shevach_promotions_category >/dev/null
+# A regular-priced product only in a sub-category of the promotions category is on the page too.
+SUBCAT=$($WP eval '$p = get_term_by( "slug", "sale", "product_cat" ); if ( $p ) { $t = wp_insert_term( "Sale test child", "product_cat", array( "parent" => $p->term_id, "slug" => "sale-test-child" ) ); echo is_wp_error( $t ) ? "" : $t["term_id"]; }')
+if [[ -n "$SUBCAT" ]]; then
+  CATS_WAS=$($WP eval "echo implode( ',', wc_get_product( $PLAIN )->get_category_ids() );")
+  $WP eval "\$p = wc_get_product( $PLAIN ); \$p->set_category_ids( array( $SUBCAT ) ); \$p->save();" >/dev/null
+  check "product in a sub-category of the promotions category saved: purge" "$(purges "\$p = wc_get_product( $PLAIN ); \$p->save();")" "$PAGE"
+  CATS="$CATS_WAS" $WP eval "\$p = wc_get_product( $PLAIN ); \$p->set_category_ids( array_filter( array_map( 'intval', explode( ',', getenv( 'CATS' ) ) ) ) ); \$p->save();" >/dev/null
+  $WP term delete product_cat "$SUBCAT" >/dev/null
+fi
 CAT=$($WP eval '$t = get_term_by( "slug", "sale", "product_cat" ); if ( $t ) { echo implode( "\n", wc_get_products( array( "status" => "publish", "visibility" => "catalog", "category" => array( "sale" ), "limit" => -1, "return" => "ids" ) ) ); }')
 if [[ -n "$CAT" ]]; then
   BOTH=$(printf '%s\n%s\n' "$WANT" "$CAT" | sort -nu)

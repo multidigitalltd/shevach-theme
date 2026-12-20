@@ -245,9 +245,18 @@ function shevach_theme_purge_promotions_for_product( $product_id, $product = nul
 	if ( ! $product ) {
 		return;
 	}
-	$slug = sanitize_title( (string) get_theme_mod( 'shevach_promotions_category', 'sale' ) );
-	if ( $product->is_on_sale( 'edit' ) || ( '' !== $slug && has_term( $slug, 'product_cat', $product->get_id() ) ) ) {
+	if ( $product->is_on_sale( 'edit' ) ) {
 		shevach_theme_purge_promotions();
+		return;
+	}
+	// The page lists the promotions category with its sub-categories (the tax query default).
+	$slug = sanitize_title( (string) get_theme_mod( 'shevach_promotions_category', 'sale' ) );
+	$term = '' !== $slug ? get_term_by( 'slug', $slug, 'product_cat' ) : false;
+	if ( $term instanceof WP_Term ) {
+		$terms = array_merge( array( (int) $term->term_id ), array_map( 'intval', (array) get_term_children( (int) $term->term_id, 'product_cat' ) ) );
+		if ( has_term( $terms, 'product_cat', $product->get_id() ) ) {
+			shevach_theme_purge_promotions();
+		}
 	}
 }
 add_action( 'woocommerce_update_product', 'shevach_theme_purge_promotions_for_product', 10, 2 );
