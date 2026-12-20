@@ -17,6 +17,8 @@ trap '$WP option patch update shevach_core_settings he_public false --format=jso
 
 PAIRS=$(php -r '$c = json_decode( file_get_contents( "tools/content/pages.json" ), true ); foreach ( $c["pages"] as $p ) { if ( ! empty( $p["redirect_to"] ) ) { echo $p["slug"], " ", $p["redirect_to"], "\n"; } }')
 check "pages.json lists retired pages" "$([[ -n "$PAIRS" ]] && echo yes)" "yes"
+# The posts page is served as the blog index, not as a page: it must redirect too (as on the live site, "Blog").
+check "the retired Blog page is the posts page" "$($WP eval 'echo (int) get_option( "page_for_posts" ) === (int) get_page_by_path( "ideas-for-breakfest", OBJECT, "page" )?->ID ? "yes" : "no";')" "yes"
 while read -r old new; do
   [[ -z "$old" ]] && continue
   urls=$(OLD="$old" NEW="$new" $WP eval '

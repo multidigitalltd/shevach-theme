@@ -6,6 +6,8 @@
  *
  * Set by tools/content/apply-pages.php ("redirect_to" in pages.json); shown in the page list
  * as "Redirects to: …". Remove the redirect by deleting the _shevach_redirect_to custom field.
+ * Also works for the posts page (Settings > Reading), which WordPress serves as the blog
+ * index rather than as a page.
  *
  * @package Shevach\Core
  */
@@ -48,7 +50,9 @@ final class Redirects {
 	 * 301 a retired page to its replacement.
 	 */
 	public static function redirect(): void {
-		if ( ! is_page() || is_preview() ) {
+		// The posts page is the blog index: is_home() with the page as the queried object.
+		$posts_page = is_home() && ! is_front_page() && 'page' === get_option( 'show_on_front' );
+		if ( ( ! is_page() && ! $posts_page ) || is_preview() ) {
 			return;
 		}
 		$target = self::target( (int) get_queried_object_id() );

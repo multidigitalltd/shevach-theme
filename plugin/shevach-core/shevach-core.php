@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Shevach Core
  * Description:       Site functionality for Shevach Fruit Store: built-in English/Hebrew engine and store features. Theme-independent.
- * Version:           0.11.2
+ * Version:           0.12.0
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Multi Digital
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHEVACH_CORE_VERSION', '0.11.2' );
+define( 'SHEVACH_CORE_VERSION', '0.12.0' );
 define( 'SHEVACH_CORE_FILE', __FILE__ );
 define( 'SHEVACH_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHEVACH_CORE_URL', plugin_dir_url( __FILE__ ) );
