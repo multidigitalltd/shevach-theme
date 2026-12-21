@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.6.0\n"
+"Project-Id-Version: Shevach 0.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T09:52:33+00:00\n"
+"POT-Creation-Date: 2026-12-17T12:00:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -91,7 +91,7 @@ msgid "(opens in a new tab)"
 msgstr "(נפתח בכרטיסייה חדשה)"
 
 #: footer.php:92
-#: inc/template-tags.php:211
+#: inc/template-tags.php:214
 #: template-parts/side-cart.php:35
 msgid "Cart"
 msgstr "סל קניות"
@@ -345,40 +345,44 @@ msgstr "העמוד הבא"
 msgid "Breadcrumb"
 msgstr "פירורי לחם"
 
-#: inc/shop.php:79
+#: inc/shop.php:66
+msgid "Home"
+msgstr "דף הבית"
+
+#: inc/shop.php:81
 #: template-parts/header/offcanvas.php:17
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: inc/shop.php:155
+#: inc/shop.php:157
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:208
+#: inc/shop.php:210
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:208
+#: inc/shop.php:210
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:220
+#: inc/shop.php:222
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:221
+#: inc/shop.php:223
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:222
+#: inc/shop.php:224
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:223
+#: inc/shop.php:225
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:244
+#: inc/shop.php:246
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
@@ -387,30 +391,30 @@ msgid "Language"
 msgstr "שפה"
 
 #. translators: %d: number of products
-#: inc/template-tags.php:167
+#: inc/template-tags.php:170
 #, php-format
 msgid "%d products found. Use the arrow keys to browse."
 msgstr "נמצאו %d מוצרים. אפשר לעבור ביניהם עם מקשי החיצים."
 
 #. translators: %d: number of products
-#: inc/template-tags.php:168
+#: inc/template-tags.php:171
 msgid "No products found"
 msgstr "לא נמצאו מוצרים"
 
-#: inc/template-tags.php:169
+#: inc/template-tags.php:172
 msgid "Show all results"
 msgstr "לכל התוצאות"
 
-#: inc/template-tags.php:172
+#: inc/template-tags.php:175
 msgid "Search products"
 msgstr "חיפוש מוצרים"
 
-#: inc/template-tags.php:175
-#: inc/template-tags.php:177
+#: inc/template-tags.php:178
+#: inc/template-tags.php:180
 msgid "Search"
 msgstr "חיפוש"
 
-#: inc/template-tags.php:204
+#: inc/template-tags.php:207
 #: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr "רשימת משאלות"
@@ -626,7 +630,7 @@ msgstr "לפני המעבר לתשלום יש להוסיף מוצרים לסל. 
 msgid "Sort products"
 msgstr "מיון מוצרים"
 
-#: woocommerce/loop/orderby.php:25
+#: woocommerce/loop/orderby.php:32
 msgid "Sort"
 msgstr "מיון"
 

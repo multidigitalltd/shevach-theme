@@ -177,6 +177,37 @@ function shevach_theme_home_group( string $group ): array {
 }
 
 /**
+ * Load every image and category the homepage uses in a few queries, before it prints.
+ */
+function shevach_theme_prime_home(): void {
+	$images = array();
+	$terms  = array();
+	foreach ( shevach_theme_home_schema() as $group => $def ) {
+		$data = shevach_theme_home_group( $group );
+		$rows = array( array( $def['fields'] ?? array(), array( $data ) ) );
+		if ( isset( $def['items']['fields'] ) ) {
+			$rows[] = array( $def['items']['fields'], shevach_theme_home_items( $group ) );
+		}
+		foreach ( $rows as list( $fields, $values ) ) {
+			foreach ( $fields as $key => $field ) {
+				foreach ( $values as $value ) {
+					if ( 'image' === $field[0] ) {
+						$images[] = $value[ $key ] ?? 0;
+					} elseif ( 'term' === $field[0] ) {
+						$terms[] = (int) ( $value[ $key ] ?? 0 );
+					}
+				}
+			}
+		}
+	}
+	shevach_theme_prime_images( $images );
+	$terms = array_values( array_unique( array_filter( $terms ) ) );
+	if ( $terms ) {
+		_prime_term_caches( $terms, true );
+	}
+}
+
+/**
  * Non-empty items of a group.
  *
  * An item counts when any field other than colors/numbers is filled.

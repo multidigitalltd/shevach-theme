@@ -21,6 +21,13 @@ $shevach_id = 'orderby-' . wp_unique_id();
 		<?php echo shevach_theme_icon( 'chevron-down', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 	</span>
 	<input type="hidden" name="paged" value="1" />
-	<?php wc_query_string_form_fields( null, array( 'orderby', 'submit', 'paged', 'product-page' ) ); ?>
+	<?php
+	// Tracking tags stay out of the cached form (see shevach_request_tracking_params()).
+	$shevach_skip = array( 'orderby', 'submit', 'paged', 'product-page' );
+	if ( function_exists( 'shevach_request_tracking_params' ) ) {
+		$shevach_skip = array_merge( $shevach_skip, shevach_request_tracking_params() );
+	}
+	wc_query_string_form_fields( null, $shevach_skip );
+	?>
 	<button type="submit" class="woocommerce-ordering__submit no-js-only"><?php esc_html_e( 'Sort', 'shevach-theme' ); ?></button>
 </form>

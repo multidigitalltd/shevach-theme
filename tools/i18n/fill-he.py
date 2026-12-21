@@ -100,6 +100,7 @@ HE = {
     "Previous page": "העמוד הקודם",
     "Next page": "העמוד הבא",
     "Breadcrumb": "פירורי לחם",
+    "Home": "דף הבית",
     "Description": "תיאור",
     "Clear options": "ניקוי הבחירה",
     "Clear": "ניקוי",

@@ -42,12 +42,12 @@ final class Seo {
 			printf(
 				'<link rel="alternate" hreflang="%1$s" href="%2$s" />' . "\n",
 				esc_attr( $lang['hreflang'] ),
-				esc_url( Links::current_url_in( $code ) )
+				esc_url( Links::current_url_in( $code, false ) )
 			);
 		}
 		printf(
 			'<link rel="alternate" hreflang="x-default" href="%s" />' . "\n",
-			esc_url( Links::current_url_in( Language::DEFAULT_LANG ) )
+			esc_url( Links::current_url_in( Language::DEFAULT_LANG, false ) )
 		);
 	}
 

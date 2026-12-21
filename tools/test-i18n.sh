@@ -43,6 +43,11 @@ check "HE cat by Hebrew slug"       "$BASE/he/product-category/$(he 'פירות'
 check "HE subcat (Hebrew path)"     "$BASE/he/product-category/$(he 'פירות')/$(he 'פירות-טריים')/" 200
 check "HE product (shared slug)"    "$BASE/he/product/green-apple/"           200
 check "HE shop by Hebrew slug"      "$BASE/he/$(he 'חנות')/"                  200
+check "HE shop lists products"      "$BASE/he/$(he 'חנות')/"                  200 "" 'class="product-card__title"'
+check "HE shop page 2 lists products" "$BASE/he/$(he 'חנות')/page/2/"         200 "" 'class="product-card__title"'
+check "HE shop breadcrumb in Hebrew" "$BASE/he/$(he 'חנות')/"                  200 "" '>דף הבית</a>'
+check "HE shop EN slug -> HE"       "$BASE/he/shop/page/2/?orderby=price"     301 "/he/$(he 'חנות' | tr 'A-F' 'a-f')/page/2/?orderby=price"
+check "EN shop lists products"      "$BASE/shop/"                             200 "" 'class="product-card__title"'
 check "HE cat links to HE products" "$BASE/he/product-category/$(he 'פירות')/" 200 "" "$BASE/he/product/"
 check "HE product by Hebrew slug"   "$BASE/he/product/$(he "לחמניות-המבורגר-זאקט")/" 200 "" "לחמניות המבורגר"
 check "HE product EN slug -> HE"    "$BASE/he/product/jacquet-burger-buns/"   301 "/he/product/%d7%9c"

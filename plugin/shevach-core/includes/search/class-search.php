@@ -9,6 +9,7 @@
 namespace Shevach\Core\Search;
 
 use Shevach\Core\I18n\Content;
+use Shevach\Core\Settings;
 use Shevach\Core\I18n\Language;
 use WP_Query;
 use WP_REST_Request;
@@ -25,6 +26,9 @@ final class Search {
 	 * Max suggestions returned.
 	 */
 	private const LIMIT = 8;
+
+	/** Search words used (the rest are ignored). */
+	private const MAX_WORDS = 4;
 
 	/**
 	 * Hook in.
@@ -68,6 +72,8 @@ final class Search {
 		if ( ! $terms ) {
 			return $search;
 		}
+		// Each word costs four LIKE scans: product names are short, four words are plenty.
+		$terms = array_slice( array_values( $terms ), 0, self::MAX_WORDS );
 
 		global $wpdb;
 		$clauses = array();
@@ -255,7 +261,10 @@ final class Search {
 				),
 			)
 		);
-		$response->header( 'Cache-Control', 'public, max-age=300' );
+		// Shared caches may keep it, unless it is a preview of a language not yet public
+		// (a shop manager previewing Hebrew): that must never reach other visitors.
+		$public = Language::is_default( $lang ) || Settings::he_public();
+		$response->header( 'Cache-Control', $public ? 'public, max-age=300' : 'private, no-store' );
 		return $response;
 	}
 }

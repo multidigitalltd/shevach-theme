@@ -126,7 +126,7 @@ final class Admin {
 			Content::META_CONTENT   => wp_kses_post( (string) ( $raw['content'] ?? '' ) ),
 			Content::META_SEO_TITLE => sanitize_text_field( (string) ( $raw['seo_title'] ?? '' ) ),
 			Content::META_SEO_DESC  => sanitize_textarea_field( (string) ( $raw['seo_desc'] ?? '' ) ),
-			Slugs::POST_META        => Slugs::normalize( (string) ( $raw['slug'] ?? '' ) ),
+			Slugs::POST_META        => $post instanceof \WP_Post ? Slugs::unique_post_slug( Slugs::normalize( (string) ( $raw['slug'] ?? '' ) ), $post ) : Slugs::normalize( (string) ( $raw['slug'] ?? '' ) ),
 		);
 		foreach ( $fields as $key => $value ) {
 			if ( '' === trim( $value ) ) {
@@ -214,7 +214,7 @@ final class Admin {
 		$fields = array(
 			Content::TERM_NAME => sanitize_text_field( (string) ( $raw['name'] ?? '' ) ),
 			Content::TERM_DESC => wp_kses_post( (string) ( $raw['description'] ?? '' ) ),
-			Slugs::TERM_META   => Slugs::normalize( (string) ( $raw['slug'] ?? '' ) ),
+			Slugs::TERM_META   => self::unique_term_slug( $term_id, (string) ( $raw['slug'] ?? '' ) ),
 		);
 		foreach ( $fields as $key => $value ) {
 			if ( '' === trim( $value ) ) {
@@ -223,5 +223,17 @@ final class Admin {
 				update_term_meta( $term_id, $key, $value );
 			}
 		}
+	}
+
+	/**
+	 * The posted Hebrew slug of a term, normalized and made unique in its taxonomy.
+	 *
+	 * @param int    $term_id Term ID.
+	 * @param string $raw     Posted slug.
+	 */
+	private static function unique_term_slug( int $term_id, string $raw ): string {
+		$term = get_term( $term_id );
+		$slug = Slugs::normalize( $raw );
+		return $term instanceof \WP_Term ? Slugs::unique_term_slug( $slug, $term_id, $term->taxonomy ) : $slug;
 	}
 }

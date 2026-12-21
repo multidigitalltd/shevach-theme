@@ -71,6 +71,7 @@ final class Plugin {
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'shevach wpml', Migration\Wpml::class );
+			\WP_CLI::add_command( 'shevach preflight', Cli\Preflight::class );
 		}
 
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
