@@ -1,0 +1,339 @@
+{
+ "general_setup_position": "woocommerce_checkout_after_customer_details",
+ "general_setup_position_priority": "10",
+ "general_setup_display_for_virtual": "0",
+ "general_setup_max_order_calculation_method": "orders",
+ "general_setup_labels": "delivery",
+ "general_setup_shipping_methods": [
+  "any"
+ ],
+ "general_setup_shipping_method_labels": {
+  "flat_rate:113": "default",
+  "local_pickup:118": "default",
+  "flat_rate:114": "default",
+  "local_pickup:119": "default",
+  "flat_rate:115": "default",
+  "local_pickup:120": "default",
+  "flat_rate:116": "default",
+  "local_pickup:121": "default",
+  "flat_rate:117": "default",
+  "local_pickup:122": "default",
+  "local_pickup:123": "default",
+  "wdrpro\\app\\helpers\\freeshippingmethod": "default"
+ },
+ "general_setup_exclude_products_condition": "any",
+ "general_setup_exclude_categories": "0",
+ "general_setup_exclude_categories_condition": "any",
+ "general_customer_display_on_thankyou_page": "always",
+ "general_customer_display_on_myaccount_order_page": "dont",
+ "general_customer_editing_window": {
+  "number": "1",
+  "unit": "days"
+ },
+ "general_customer_charge_fee_difference": "1",
+ "general_customer_threshold": "1",
+ "general_email_reminders_enable_reminders": "0",
+ "general_email_reminders_duration": {
+  "number": "1",
+  "unit": "hours"
+ },
+ "general_email_reminders_max_emails": "3",
+ "general_email_reminders_email_text": "Hello {CUSTOMER_NAME}, thank you for your order.\r\n\r\nPlease select the delivery timeslot for your order #{ORDER_ID} by clicking on the URL below.\r\n\r\n{THANKYOU_URL}\r\n\r\nThanks,\r\n\r\n{SITE_NAME}",
+ "datesettings_datesettings_setup_mandatory": "1",
+ "datesettings_datesettings_setup_show_description": "0",
+ "datesettings_datesettings_setup_auto_select_first": "0",
+ "datesettings_datesettings_setup_uitheme": "light",
+ "datesettings_datesettings_max_orders": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "datesettings_datesettings_days": {
+  "1": "1",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5"
+ },
+ "datesettings_datesettings_specific_days": [
+  {
+   "row_id": "2n7fxx50q66",
+   "date": "05/10/2025",
+   "alt_date": "2025-10-05",
+   "fee": "",
+   "lockout": "",
+   "repeat_yearly": "0",
+   "bypass_max": "1"
+  },
+  {
+   "row_id": "9bz1p9de15k",
+   "date": "12/10/2025",
+   "alt_date": "2025-10-12",
+   "fee": "",
+   "lockout": "",
+   "repeat_yearly": "0",
+   "bypass_max": "1"
+  },
+  {
+   "row_id": "8bbi9oygop",
+   "date": "04/03/2026",
+   "alt_date": "2026-03-04",
+   "fee": "",
+   "lockout": "",
+   "repeat_yearly": "0",
+   "bypass_max": "1"
+  },
+  {
+   "row_id": "n8zhkd9oow",
+   "date": "28/09/2025",
+   "alt_date": "2025-09-28",
+   "fee": "",
+   "lockout": "",
+   "repeat_yearly": "0",
+   "bypass_max": "1"
+  }
+ ],
+ "datesettings_datesettings_minmaxmethod": "all",
+ "datesettings_datesettings_skip_current": "1",
+ "datesettings_datesettings_minimum": "0",
+ "datesettings_datesettings_maximum": "365",
+ "datesettings_datesettings_sameday_cutoff": "",
+ "datesettings_datesettings_nextday_cutoff": "",
+ "datesettings_datesettings_week_limit": "0",
+ "datesettings_datesettings_last_day_of_week": "saturday",
+ "datesettings_datesettings_dateformat": "dd/mm/yy",
+ "datesettings_fees_days": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "datesettings_fees_same_day": "",
+ "datesettings_fees_next_day": "",
+ "timesettings_timesettings_setup_enable": "1",
+ "timesettings_timesettings_setup_mandatory": "1",
+ "timesettings_timesettings_setup_show_description": "0",
+ "timesettings_timesettings_setup_auto_select_first": "1",
+ "timesettings_timesettings_setup_timeformat": "H:i A",
+ "timesettings_timesettings_asap_enable": "0",
+ "timesettings_timesettings_asap_lockout": "",
+ "timesettings_timesettings_asap_fee": "",
+ "timesettings_timesettings_asap_cutoff": "",
+ "timesettings_timesettings_calculate_tax": "0",
+ "timesettings_timesettings_cutoff": "0",
+ "timesettings_timesettings_timeslots": [
+  {
+   "row_id": "67683d6820764",
+   "duration": "240",
+   "frequency": "0",
+   "timefrom": "16:00",
+   "timeto": "20:00",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "2n7fxx50q66",
+    "9bz1p9de15k",
+    "n8zhkd9oow"
+   ]
+  },
+  {
+   "row_id": "67683d6820765",
+   "duration": "150",
+   "frequency": "0",
+   "timefrom": "13:30",
+   "timeto": "16:00",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "2n7fxx50q66",
+    "9bz1p9de15k",
+    "n8zhkd9oow"
+   ]
+  },
+  {
+   "row_id": "163jy5jt3nw",
+   "duration": "150",
+   "frequency": "0",
+   "timefrom": "11:00",
+   "timeto": "13:30",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "2n7fxx50q66",
+    "9bz1p9de15k",
+    "n8zhkd9oow"
+   ]
+  },
+  {
+   "row_id": "nntotn0gwq",
+   "duration": "90",
+   "frequency": "0",
+   "timefrom": "13:30",
+   "timeto": "15:00",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "5"
+   ]
+  },
+  {
+   "row_id": "shvy42ry68wp",
+   "duration": "150",
+   "frequency": "0",
+   "timefrom": "11:00",
+   "timeto": "13:30",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "5"
+   ]
+  },
+  {
+   "row_id": "shvuyvq0k2eu",
+   "duration": "660",
+   "frequency": "0",
+   "timefrom": "09:00",
+   "timeto": "20:00",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "2n7fxx50q66",
+    "9bz1p9de15k",
+    "n8zhkd9oow"
+   ]
+  },
+  {
+   "row_id": "shvpj1mr4ben",
+   "duration": "360",
+   "frequency": "0",
+   "timefrom": "09:00",
+   "timeto": "15:00",
+   "cutoff": "",
+   "cutoff_based_on": "from",
+   "lockout": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "fee": "",
+   "days": [
+    "5"
+   ]
+  }
+ ],
+ "holidays_holidays_holidays": [
+  {
+   "row_id": "0",
+   "date": "01/04/2026",
+   "alt_date": "01/04/2026",
+   "date_to": "09/04/2026",
+   "alt_date_to": "09/04/2026",
+   "shipping_methods": [
+    "any",
+    "wdrpro\\app\\helpers\\freeshippingmethod"
+   ],
+   "name": "פסח",
+   "repeat_yearly": "0"
+  },
+  {
+   "row_id": "1eoxvo05z6n",
+   "date": "08/10/2025",
+   "alt_date": "08/10/2025",
+   "date_to": "",
+   "alt_date_to": "",
+   "shipping_methods": [
+    "any"
+   ],
+   "name": "",
+   "repeat_yearly": "0"
+  },
+  {
+   "row_id": "2fj4pnockln",
+   "date": "11/12/2026",
+   "alt_date": "11/12/2026",
+   "date_to": "13/12/2026",
+   "alt_date_to": "13/12/2026",
+   "shipping_methods": [
+    "any"
+   ],
+   "name": "Closed for orders – Fri 11 Dec to Sun 13 Dec",
+   "repeat_yearly": "0"
+  },
+  {
+   "row_id": "2esfmmfnex0",
+   "date": "18/12/2026",
+   "alt_date": "18/12/2026",
+   "date_to": "20/12/2026",
+   "alt_date_to": "20/12/2026",
+   "shipping_methods": [
+    "any"
+   ],
+   "name": "Closed for orders – Fri 18 Dec to Sun 20 Dec",
+   "repeat_yearly": "0"
+  }
+ ],
+ "reservations_reservations_expires": "30",
+ "reservations_reservations_remaining_label_threshold": "1",
+ "reservations_reservations_hide_unavailable_dates": "1",
+ "reservations_reservations_redirect_url": "",
+ "reservations_reservations_highlight_color": "#95C11F",
+ "reservations_reservations_earliest_slot_color": "#FAC545",
+ "reservations_reservations_slots_remaining_color": "#D6D6D6",
+ "reservations_reservations_slots_unavailable_color": "#F94C16"
+}

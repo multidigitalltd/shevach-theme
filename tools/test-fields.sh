@@ -50,13 +50,17 @@ check "cart shipping calculator: no city"            "$(ev 'echo (int) apply_fil
 J="$TMP/jar"
 cart() { rm -f "$J"; curl -s -c "$J" -b "$J" -o /dev/null "$BASE/?add-to-cart=$PRODUCT&quantity=10"; }
 nonce() { curl -s -c "$J" -b "$J" "$CHECKOUT" | grep -o 'name="woocommerce-process-checkout-nonce" value="[^"]*"' | sed 's/.*value="//;s/"//'; }
+# Delivery date and time (Store\Slots): the first date on offer and its first slot.
+SLOT_DATE=$(ev 'echo \Shevach\Core\Store\Slots::dates()[0] ?? "";')
+SLOT_TIME=$(ev "echo \Shevach\Core\Store\Slots::slots_for( '$SLOT_DATE' )[0] ?? '';")
 order() {
   local n; n=$(nonce)
   curl -s -c "$J" -b "$J" "$BASE/?wc-ajax=checkout" \
     --data-urlencode "woocommerce-process-checkout-nonce=$n" \
     --data-urlencode "billing_first_name=Test" --data-urlencode "billing_last_name=Customer" \
     --data-urlencode "billing_phone=0501234567" --data-urlencode "billing_email=fields@example.com" \
-    --data-urlencode "billing_country=IL" --data-urlencode "payment_method=cod" "$@"
+    --data-urlencode "billing_country=IL" --data-urlencode "payment_method=cod" \
+    --data-urlencode "shevach_slot_date=$SLOT_DATE" --data-urlencode "shevach_slot_time=$SLOT_TIME" "$@"
 }
 result() { php -r '$r = json_decode( stream_get_contents( STDIN ), true ); echo ( $r["result"] ?? "?" ), "|", trim( preg_replace( "/\s+/", " ", html_entity_decode( strip_tags( $r["messages"] ?? "" ), ENT_QUOTES, "UTF-8" ) ) );'; }
 last_order() { ev 'echo wc_get_orders( array( "limit" => 1, "orderby" => "id", "order" => "DESC", "return" => "ids" ) )[0];'; }
@@ -93,7 +97,7 @@ r=$(order "${ADDR[@]}" --data-urlencode "billing_apt=3" --data-urlencode "billin
   --data-urlencode "shipping_apt=11" --data-urlencode "shipping_floor=4" --data-urlencode "shipping_entrance=B" --data-urlencode "shipping_elevator=yes" | result)
 check "order to another address (no 2nd phone): placed"            "${r%%|*}" "success"
 SID=$(last_order)
-check "another address: its own details shown"      "$(ev "echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $SID ) ) ) );" | cut -d'|' -f2-6)" "Building number=9|Apartment=11|Floor=4|Entrance=B|Elevator=Yes"
+check "another address: its own details shown"      "$(ev "echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], array_diff_key( apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $SID ) ), array( 'shevach_slot' => 1 ) ) ) );" | cut -d'|' -f2-6)" "Building number=9|Apartment=11|Floor=4|Entrance=B|Elevator=Yes"
 check "another address: order screen shipping box"  "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$m = new ReflectionMethod( 'WC_Meta_Box_Order_Data', 'get_shipping_fields' ); \$m->setAccessible( true ); \$f = \$m->invoke( null, wc_get_order( $SID ), 'view' ); echo implode( ',', array_intersect( array_keys( \$f ), array( 'street_number', 'apt', 'floor', 'entrance', 'elevator', 'city', 'postcode' ) ) );")" "street_number,apt,floor,entrance,elevator"
 
 # --- Where the values show ------------------------------------------------------------------------
@@ -108,14 +112,14 @@ check "order screen: saving keeps line breaks"       "$(ev "wp_set_current_user(
 SUB=$(ev '$u = get_user_by( "login", "fields-sub" ); echo $u ? $u->ID : wp_insert_user( array( "user_login" => "fields-sub", "user_pass" => wp_generate_password(), "role" => "subscriber" ) );')
 check "order screen: no rights, no change"           "$(ev "wp_set_current_user( $SUB ); \$_POST['_billing_card'] = 'X'; do_action( 'woocommerce_process_shop_order_meta', $ID, get_post( $ID ) ); echo str_replace( \"\n\", '/', wc_get_order( $ID )->get_meta( '_billing_card' ) );")" "Line one/Line two"
 ev "\$o = wc_get_order( $ID ); \$o->update_meta_data( '_billing_card', 'Mazal tov!' ); \$o->save();" >/dev/null
-EMAIL="echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $ID ) ) ) );"
+EMAIL="echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], array_diff_key( apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $ID ) ), array( 'shevach_slot' => 1 ) ) ) );"
 check "emails: the extra fields"                     "$(ev "$EMAIL")" "WhatsApp number=0521112222|Building number=5|Apartment=3|Floor=2|Entrance=A|Elevator=No|Recipient’s phone number=0527654321|Notes=Ring twice|Card / personal letter=Mazal tov!"
 check "emails in Hebrew: Hebrew labels and answer"  "$(ev "\Shevach\Core\I18n\Language::run_in( 'he', function () { $EMAIL } );" | cut -d'|' -f6)" "מעלית=לא"
 check "order page: delivery details"                 "$(ev "do_action( 'woocommerce_order_details_after_customer_details', wc_get_order( $ID ) );" | grep -o '<dt>Floor</dt><dd>2</dd>')" "<dt>Floor</dt><dd>2</dd>"
 
 # A past order placed with the plugin: its values under the plugin's own keys only.
 OLD=$(ev '$o = wc_create_order(); $o->set_billing_first_name( "Old" ); $o->set_billing_city( "0541234567" ); $o->update_meta_data( "billing_apt", "7" ); $o->update_meta_data( "billing_elevator", "Yes" ); $o->save(); echo $o->get_id();')
-check "past order: plugin's keys read"               "$(ev "echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $OLD ) ) ) );")" "Apartment=7|Elevator=Yes|Recipient’s phone number=0541234567"
+check "past order: plugin's keys read"               "$(ev "echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], array_diff_key( apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $OLD ) ), array( 'shevach_slot' => 1 ) ) ) );")" "Apartment=7|Elevator=Yes|Recipient’s phone number=0541234567"
 check "past order: order screen shows them"          "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_billing_fields', array( 'first_name' => array( 'label' => 'First name' ), 'email' => array( 'label' => 'Email' ) ), wc_get_order( $OLD ), 'view' ); echo \$f['apt']['value'];")" "7"
 BOX="include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_shipping_fields', array(), wc_get_order( $OLD ), 'edit' );"
 check "past order: shipping box opens with the billing apartment" "$(ev "$BOX echo \$f['apt']['value'], '|', \$f['elevator']['value'];")" "7|yes"
@@ -132,12 +136,13 @@ check "cleared shipping apartment stays empty"      "$(ev "echo '[' . \Shevach\C
 check "shipping box: a cleared apartment opens empty" "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_shipping_fields', array(), wc_get_order( $OLD ), 'edit' ); echo '[', \$f['apt']['value'], ']';")" "[]"
 check "shipping box: elevator as the select's key"  "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_shipping_fields', array(), wc_get_order( $OLD ), 'edit' ); echo \$f['elevator']['value'];")" "no"
 
+# (The delivery time, Store\Slots, has its own test: test-slots.sh.)
 # --- While the plugin is active, the theme stands aside --------------------------------------------
 mkdir -p "$(dirname "$MU")"
 printf '<?php\ndefine( "THWCFD_VERSION", "test" );\n' >"$MU"
 check "plugin active: WooCommerce's fields untouched" "$(ev 'echo implode( ",", array_keys( WC()->checkout()->get_checkout_fields( "billing" ) ) );' | tr ',' '\n' | grep -c 'billing_\(postcode\|address_2\)')" "2"
 check "plugin active: no extra fields"               "$(ev 'echo (int) isset( WC()->checkout()->get_checkout_fields( "billing" )["billing_apt"] );')" "0"
-check "plugin active: emails add nothing"            "$(ev "echo count( apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $ID ) ) );")" "0"
+check "plugin active: emails add nothing"            "$(ev "echo count( array_diff_key( apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $ID ) ), array( 'shevach_slot' => 1 ) ) );")" "0"
 rm -f "$MU"
 
 echo "fields: $pass passed, $fail failed"

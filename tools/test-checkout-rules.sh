@@ -43,6 +43,9 @@ setting min_order 150
 # --- A visitor's cart and checkout (WooCommerce's own checkout request) -----------------
 J="$TMP/jar"
 cart_with() { rm -f "$J"; curl -s -c "$J" -b "$J" -o /dev/null "$BASE/?add-to-cart=$PRODUCT&quantity=$1"; }
+# Delivery date and time (Store\Slots): the first date on offer and its first slot.
+SLOT_DATE=$(ev 'echo \Shevach\Core\Store\Slots::dates()[0] ?? "";')
+SLOT_TIME=$(ev "echo \Shevach\Core\Store\Slots::slots_for( '$SLOT_DATE' )[0] ?? '';")
 nonce() { curl -s -c "$J" -b "$J" "$1" | grep -o 'name="woocommerce-process-checkout-nonce" value="[^"]*"' | sed 's/.*value="//;s/"//'; }
 # order <checkout url> <extra fields...>: the result of the checkout request (success|failure) and its messages.
 order() {
@@ -52,7 +55,8 @@ order() {
     --data-urlencode "woocommerce-process-checkout-nonce=$n" \
     --data-urlencode "billing_first_name=Test" --data-urlencode "billing_last_name=Customer" \
     --data-urlencode "billing_phone=0501234567" --data-urlencode "billing_email=rules@example.com" \
-    --data-urlencode "billing_country=IL" --data-urlencode "payment_method=cod" "$@"
+    --data-urlencode "billing_country=IL" --data-urlencode "payment_method=cod" \
+    --data-urlencode "shevach_slot_date=$SLOT_DATE" --data-urlencode "shevach_slot_time=$SLOT_TIME" "$@"
 }
 result() { php -r '$r = json_decode( stream_get_contents( STDIN ), true ); echo ( $r["result"] ?? "?" ), "|", trim( preg_replace( "/\s+/", " ", wp_strip( $r["messages"] ?? "" ) ) ); function wp_strip( $s ) { return html_entity_decode( strip_tags( $s ), ENT_QUOTES, "UTF-8" ); }'; }
 last_order() { ev 'echo wc_get_orders( array( "limit" => 1, "orderby" => "id", "order" => "DESC", "return" => "ids" ) )[0];'; }

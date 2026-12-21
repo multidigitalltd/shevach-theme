@@ -99,6 +99,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.check('#billing_elevator_yes'); await p.fill('#billing_city', '0527654321');
       await p.selectOption('#billing_state', 'IL_CUSTOM23'); // Neighborhood: required for delivery.
       await p.fill('#billing_email', 'test@example.com');
+      await p.selectOption('#shevach_slot_date', { index: 1 }); // Delivery date (Store\Slots); the time takes the day's first slot.
       await idle(p);
       // Shipping method titles in the page language (Hebrew: the method's "Title (Hebrew)").
       const shipping = (await p.locator('#shipping_method label').allTextContents()).join(' | ');
