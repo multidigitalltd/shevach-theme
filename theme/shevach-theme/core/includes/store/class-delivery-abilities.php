@@ -374,7 +374,12 @@ final class Delivery_Abilities {
 			return new WP_Error( 'shevach_saturday', 'Saturday is never open for delivery.' );
 		}
 		$values = self::values();
-		$open   = self::lines( $values['slot_open_dates'] );
+		foreach ( self::closed( $values['slot_closed'] ) as $row ) {
+			if ( $row['from'] <= $date && $date <= $row['to'] ) {
+				return new WP_Error( 'shevach_closed', sprintf( 'That date is inside a closed range (%1$s to %2$s%3$s): reopen the range first, then add the date.', $row['from'], $row['to'], '' !== $row['name'] ? ', ' . $row['name'] : '' ) );
+			}
+		}
+		$open = self::lines( $values['slot_open_dates'] );
 		if ( in_array( $date, $open, true ) ) {
 			return self::read();
 		}
@@ -506,7 +511,17 @@ final class Delivery_Abilities {
 		}
 		update_option( Settings::OPTION, $saved );
 		if ( self::values() !== $clean ) {
+			// Put back the stored option as it was, past the settings screen's sanitizer (it would read the stored days as a list).
+			$filter   = 'sanitize_option_' . Settings::OPTION;
+			$callback = array( Settings::class, 'sanitize' );
+			$priority = has_filter( $filter, $callback );
+			if ( false !== $priority ) {
+				remove_filter( $filter, $callback, $priority );
+			}
 			update_option( Settings::OPTION, $before );
+			if ( false !== $priority ) {
+				add_filter( $filter, $callback, $priority );
+			}
 			return new WP_Error( 'shevach_not_saved', 'The change was not saved as asked, so the delivery times were left as they were.' );
 		}
 		return self::read();

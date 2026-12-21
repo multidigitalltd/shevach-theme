@@ -61,6 +61,8 @@ OUT=$(run "$ADMIN" shevach/add-delivery-date "{\"date\":\"$SUNDAY\"}")
 check "add a Sunday: listed and offered" "$(echo "$OUT" | q "'$SUNDAY' in d['open_dates'], any(n['date']=='$SUNDAY' for n in d['next_dates'])")" "True True"
 SATURDAY=$($WP eval "echo ( new DateTimeImmutable( '$SUNDAY' ) )->modify( '-1 day' )->format( 'Y-m-d' );")
 check "add a Saturday: refused" "$(run "$ADMIN" shevach/add-delivery-date "{\"date\":\"$SATURDAY\"}")" "error:shevach_saturday"
+check "add a date inside a closed range: refused" "$(run "$ADMIN" shevach/close-delivery-dates "{\"from\":\"$SUNDAY\"}" >/dev/null; run "$ADMIN" shevach/add-delivery-date "{\"date\":\"$SUNDAY\"}")" "error:shevach_closed"
+run "$ADMIN" shevach/reopen-delivery-dates "{\"from\":\"$SUNDAY\"}" >/dev/null
 check "remove the Sunday" "$(run "$ADMIN" shevach/remove-delivery-date "{\"date\":\"$SUNDAY\"}" | q "'$SUNDAY' in d['open_dates']")" "False"
 check "remove a date that is not extra: refused" "$(run "$ADMIN" shevach/remove-delivery-date "{\"date\":\"$SUNDAY\"}")" "error:shevach_not_open"
 
@@ -75,6 +77,9 @@ check "only the delivery keys changed" "$($WP eval '$s = get_option( "shevach_co
 
 # In wp-admin the settings screen's sanitizer is registered: the days survive it.
 check "wp-admin: a change keeps the days" "$(USER_ID=$ADMIN FROM=$FROM $WP eval 'wp_set_current_user( (int) getenv( "USER_ID" ) ); \Shevach\Core\Settings::register_setting(); $r = wp_get_ability( "shevach/close-delivery-dates" )->execute( array( "from" => getenv( "FROM" ) ) ); echo is_wp_error( $r ) ? $r->get_error_code() : implode( ",", $r["days"] ), " ", \Shevach\Core\Settings::get( "slot_days" );' 2>/dev/null)" "0,2,4 0,2,4"
+
+# wp-admin, a save that does not stick: the rollback keeps the days as they were.
+check "wp-admin: a failed save is rolled back whole" "$(USER_ID=$ADMIN $WP eval 'wp_set_current_user( (int) getenv( "USER_ID" ) ); \Shevach\Core\Settings::register_setting(); $before = \Shevach\Core\Settings::get( "slot_days" ); $once = function ( $v ) use ( &$once ) { remove_filter( "pre_update_option_shevach_core_settings", $once ); $v["slots_friday"] = "07:00-08:00"; return $v; }; add_filter( "pre_update_option_shevach_core_settings", $once ); $r = wp_get_ability( "shevach/set-delivery-hours" )->execute( array( "day" => "weekday", "slots" => array( "10:00-12:00" ) ) ); echo is_wp_error( $r ) ? $r->get_error_code() : "saved", " ", $before === \Shevach\Core\Settings::get( "slot_days" ) ? "same" : "changed:" . \Shevach\Core\Settings::get( "slot_days" );' 2>/dev/null)" "shevach_not_saved same"
 
 # Iconic still active: nothing is written.
 $WP eval '$p = (array) get_option( "active_plugins" ); $p[] = "woocommerce-delivery-slots/woocommerce-delivery-slots.php"; update_option( "active_plugins", $p );' >/dev/null 2>&1
