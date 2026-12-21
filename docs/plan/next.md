@@ -46,6 +46,38 @@ wp search-replace '//shevachfruitstore.shop' '//shevachfruitstore.co.il' --all-t
 - **שילוב:** השכונות ואיסוף עצמי לפני הכתובת, שכבר בתבנית (1.3.0), מסתמכים על שדות של התוסף.
 - **החלפה:** מכבים את התוסף רק אחרי בדיקה של הזמנה מלאה.
 
+### מה כבר ידוע מהתוסף (צילומי מסך, Classic Checkout › Billing Details)
+
+| name | סוג | כותרת בתוסף | חובה | הערה |
+|---|---|---|---|---|
+| billing_first_name | טקסט | שם פרטי | כן | |
+| billing_last_name | טקסט | שם משפחה | כן | |
+| billing_phone | טלפון | טלפון | כן | בדיקת טלפון |
+| billing_whatsapp | טלפון | WhatsApp Number | לא | placeholder 05X-XXXXXXX |
+| billing_email | אימייל | כתובת אימייל | כן | |
+| billing_password | סיסמה | סיסמה | | כבוי |
+| billing_delivery_method | כותרת (Heading) | Delivery Method | | כאן נכנסת בחירת משלוח/איסוף |
+| billing_state | State | Neighborhood | כן | השכונות |
+| billing_address_1 | טקסט | Street Name | כן | |
+| billing_street_number | טקסט | Building Number | כן | |
+| billing_address_2 | טקסט | Apt. | | כבוי |
+| billing_apt | טקסט | Apt. | כן | |
+| billing_floor | טקסט | Floor | כן | |
+| billing_country | Country | 123 | לא | ישראל בלבד |
+| billing_entrance | טקסט | Entrance | כן | |
+| billing_elevator | Radio | Elevator | כן | חסרות האפשרויות (כן/לא?) |
+| billing_city | טקסט | Number Of Recipient | כן | בפועל: הטלפון של מקבל המשלוח |
+| billing_notes | Textarea | הערות | לא | |
+| billing_card | Textarea | Card / Personal Letter | לא | |
+
+- **Locale Override Settings:** כל חמשת המתגים דולקים (כותרת, placeholder, class, סדר, חובה). כלומר התוסף קובע את הכותרות ואת שדות החובה, לא WooCommerce.
+- **אין שדה מיקוד** ברשימה. לכן ה-snippet מילא מיקוד מזויף.
+- **כותרות באנגלית בלבד** ("Street Name", "Floor"...). בתבנית יהיו כותרות בעברית ובאנגלית.
+- **עוד חסר:**
+  - הלשוניות Shipping Details ו-Additional Details;
+  - האפשרויות של השדה Elevator;
+  - איפה השדות מוצגים (מיילים, עמוד ההזמנה). אלה בחלון העריכה של כל שדה, או בקובץ ה-Export.
+
 ## 1.3.x: תוויות לפי מבצעים (במקום WooCommerce Advanced Product Labels)
 
 - התווית נקבעת אוטומטית לפי המבצע: "קנה 2 שלישי חינם" (11757) ו-"2 ב-50" (11763) באתר החי. בעברית ובאנגלית.

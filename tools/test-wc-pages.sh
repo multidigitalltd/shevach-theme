@@ -28,7 +28,8 @@ CART=$($WP eval 'echo get_permalink( wc_get_page_id("cart") );')
 ACCOUNT=$($WP eval 'echo get_permalink( wc_get_page_id("myaccount") );')
 PRODUCT=$($WP eval '$p = wc_get_products( array( "type" => "simple", "status" => "publish", "stock_status" => "instock", "limit" => 1, "return" => "ids" ) ); echo $p[0] ?? 0;')
 
-# A visitor with one product in the cart (local site only).
+# A visitor with one product in the cart (local site only), under the minimum order: none here.
+$WP eval '$s = (array) get_option( "shevach_core_settings" ); $s["min_order"] = 0; update_option( "shevach_core_settings", $s );'
 J="$TMP/jar.txt"
 curl -s -c "$J" -b "$J" -o /dev/null "$BASE/?add-to-cart=$PRODUCT"
 curl -s -c "$J" -b "$J" "$CART" -o "$TMP/cart.html"
