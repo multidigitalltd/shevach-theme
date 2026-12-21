@@ -33,3 +33,4 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 15. 1.2.0: Tools › Hebrew site — one button moves the Hebrew from WPML (rolls back if the URL check fails), opens /he/; admin screens fully in Hebrew — `docs/release/1.2.md`
 16. 1.2.1: cart, checkout and my account show WooCommerce's own forms over Elementor/Woodmart content; the transfer relinks WooCommerce page settings before retiring copies — `docs/release/1.2.md`
 17. 1.2.2: Hebrew cart and checkout get the same repair; the transfer's URL check knows the front page — `docs/release/1.2.md`
+18. 1.3.0: the live site's Code Snippets in the theme: Jerusalem neighborhoods at checkout, minimum order, store pickup before the address (no jQuery), store emails in Hebrew with Hebrew product names; each waits while its snippet is on; 1.3.1 tidies the checkout form; 1.3.2 replaces Checkout Field Editor (same field names, EN/HE) — `docs/release/1.3.md`

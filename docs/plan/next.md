@@ -19,18 +19,11 @@ wp search-replace '//shevachfruitstore.shop' '//shevachfruitstore.co.il' --all-t
 
 כל גרסה נבנית, נבדקת ונמסרת כ-zip אחד כשהיא מוכנה. כל אחת מחליפה תוסף אחד או יותר, ואת התוסף מכבים רק אחרי שבודקים את הגרסה באתר.
 
-## 1.3.0: ה-snippets מ-Code Snippets בתוך התבנית
+## בוצע ב-1.3.0: ה-snippets מ-Code Snippets בתוך התבנית
 
-הם עובדים עכשיו לצד התבנית. כשהם נכנסים לתבנית מכבים אותם ב-Code Snippets.
+השכונות (15), המיילים לחנות (126), איסוף עצמי לפני הכתובת (128) ומינימום ההזמנה (129) נמצאים עכשיו בתבנית. איך עוברים מה-snippets: `docs/release/1.3.md`.
 
-| snippet | בתבנית |
-|---|---|
-| שכונות ירושלים כ"מחוז" בקופה (15) | רשימת השכונות כהגדרה שאפשר לערוך, שדה "שכונה" חובה, בלי מיקוד מזויף 0000000 (המיקוד הופך ללא-חובה) |
-| שמות מוצרים בעברית במיילים לצוות (126) | דרך מנוע השפות של התבנית: מייל לצוות תמיד בעברית, בלי WPML |
-| איסוף עצמי לפני הכתובת (128) | JavaScript בלי jQuery, נגיש (radio עם fieldset), ובדיקה בשרת |
-| מינימום הזמנה 150 ₪ (129) | הגדרה בהגדרות › שבח, הודעה בסל ובקופה, בדיקה בשרת |
-
-## 1.3.0: שדות הקופה בתוך התבנית (במקום Checkout Field Editor for WooCommerce)
+## 1.3.x: שדות הקופה בתוך התבנית (במקום Checkout Field Editor for WooCommerce)
 
 **מה צריך מהתוסף:** צילום מסך של כל אחת משלוש הלשוניות שלו: חיוב (Billing), משלוח (Shipping) ושדות נוספים (Additional). לכל שדה צריך לראות:
 
@@ -50,16 +43,48 @@ wp search-replace '//shevachfruitstore.shop' '//shevachfruitstore.co.il' --all-t
 - **שפות:** כותרות בעברית ובאנגלית.
 - **בדיקה בשרת:** בדיקת חובה.
 - **הצגה:** השדות מוצגים בהזמנה במסך הניהול ובמיילים.
-- **שילוב עם ה-snippets:** השכונות ואיסוף עצמי לפני הכתובת (snippet 128 מסתמך על שדות של התוסף).
+- **שילוב:** השכונות ואיסוף עצמי לפני הכתובת, שכבר בתבנית (1.3.0), מסתמכים על שדות של התוסף.
 - **החלפה:** מכבים את התוסף רק אחרי בדיקה של הזמנה מלאה.
 
-## 1.3.0: תוויות לפי מבצעים (במקום WooCommerce Advanced Product Labels)
+### מה כבר ידוע מהתוסף (צילומי מסך, Classic Checkout › Billing Details)
+
+| name | סוג | כותרת בתוסף | חובה | הערה |
+|---|---|---|---|---|
+| billing_first_name | טקסט | שם פרטי | כן | |
+| billing_last_name | טקסט | שם משפחה | כן | |
+| billing_phone | טלפון | טלפון | כן | בדיקת טלפון |
+| billing_whatsapp | טלפון | WhatsApp Number | לא | placeholder 05X-XXXXXXX |
+| billing_email | אימייל | כתובת אימייל | כן | |
+| billing_password | סיסמה | סיסמה | | כבוי |
+| billing_delivery_method | כותרת (Heading) | Delivery Method | | כאן נכנסת בחירת משלוח/איסוף |
+| billing_state | State | Neighborhood | כן | השכונות |
+| billing_address_1 | טקסט | Street Name | כן | |
+| billing_street_number | טקסט | Building Number | כן | |
+| billing_address_2 | טקסט | Apt. | | כבוי |
+| billing_apt | טקסט | Apt. | כן | |
+| billing_floor | טקסט | Floor | כן | |
+| billing_country | Country | 123 | לא | ישראל בלבד |
+| billing_entrance | טקסט | Entrance | כן | |
+| billing_elevator | Radio | Elevator | כן | חסרות האפשרויות (כן/לא?) |
+| billing_city | טקסט | Number Of Recipient | כן | בפועל: הטלפון של מקבל המשלוח |
+| billing_notes | Textarea | הערות | לא | |
+| billing_card | Textarea | Card / Personal Letter | לא | |
+
+- **Locale Override Settings:** כל חמשת המתגים דולקים (כותרת, placeholder, class, סדר, חובה). כלומר התוסף קובע את הכותרות ואת שדות החובה, לא WooCommerce.
+- **אין שדה מיקוד** ברשימה. לכן ה-snippet מילא מיקוד מזויף.
+- **כותרות באנגלית בלבד** ("Street Name", "Floor"...). בתבנית יהיו כותרות בעברית ובאנגלית.
+- **עוד חסר:**
+  - הלשוניות Shipping Details ו-Additional Details;
+  - האפשרויות של השדה Elevator;
+  - איפה השדות מוצגים (מיילים, עמוד ההזמנה). אלה בחלון העריכה של כל שדה, או בקובץ ה-Export.
+
+## 1.3.x: תוויות לפי מבצעים (במקום WooCommerce Advanced Product Labels)
 
 - התווית נקבעת אוטומטית לפי המבצע: "קנה 2 שלישי חינם" (11757) ו-"2 ב-50" (11763) באתר החי. בעברית ובאנגלית.
 - עריכה במקום אחד: מבצע → טקסט תווית, צבע ומוצרים או קטגוריות.
 - מוצגת על כרטיס המוצר ובעמוד המוצר, בלי JavaScript.
 
-## 1.3.0: כפתור וואטסאפ (במקום Joinchat)
+## 1.3.x: כפתור וואטסאפ (במקום Joinchat)
 
 - כבר קיים בתבנית: מספר 972556894771 (אושר).
 - **חסר:** נוסח הודעת הפתיחה בעברית (ובאנגלית, לא חובה).

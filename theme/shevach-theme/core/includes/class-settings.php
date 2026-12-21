@@ -46,6 +46,9 @@ final class Settings {
 		'a11y_except_en' => '',
 		'a11y_except_he' => '',
 		'delivery_areas' => '',
+		'neighborhoods'  => Store\Checkout::NEIGHBORHOODS,
+		'min_order'      => 150,
+		'store_email'    => 'he',
 	);
 
 	/**
@@ -96,6 +99,18 @@ final class Settings {
 	private static function delivery_fields(): array {
 		return array(
 			'delivery_areas' => array( __( 'Delivery areas (one per line, both names, e.g. "רמת אשכול - Ramat Eshkol")', 'shevach-core' ), 'textarea' ),
+		);
+	}
+
+	/**
+	 * Checkout fields: key => [ label, input type ].
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	private static function checkout_fields(): array {
+		return array(
+			'neighborhoods' => array( __( 'Neighborhoods (one per line: code | English | Hebrew; the codes are the ones the shipping zones use)', 'shevach-core' ), 'textarea' ),
+			'min_order'     => array( __( 'Minimum order, before delivery (0 = no minimum)', 'shevach-core' ), 'number' ),
 		);
 	}
 
@@ -187,6 +202,11 @@ final class Settings {
 			'a11y_except_en' => $lines( $input['a11y_except_en'] ?? '' ),
 			'a11y_except_he' => $lines( $input['a11y_except_he'] ?? '' ),
 			'delivery_areas' => $lines( $input['delivery_areas'] ?? '', 200 ),
+			// Code that saves the option without these keys (it was read before they existed)
+			// keeps their current values: an empty list or a 0 minimum would switch a rule off.
+			'neighborhoods'  => $lines( $input['neighborhoods'] ?? self::get( 'neighborhoods' ), 300 ),
+			'min_order'      => max( 0, round( (float) str_replace( ',', '.', (string) ( $input['min_order'] ?? self::get( 'min_order' ) ) ), 2 ) ),
+			'store_email'    => in_array( $input['store_email'] ?? self::get( 'store_email' ), array( 'en', 'he' ), true ) ? ( $input['store_email'] ?? self::get( 'store_email' ) ) : 'he',
 		);
 	}
 
@@ -241,6 +261,21 @@ final class Settings {
 				<table class="form-table" role="presentation">
 					<?php self::render_fields( self::delivery_fields() ); ?>
 				</table>
+				<h2><?php esc_html_e( 'Checkout and orders', 'shevach-core' ); ?></h2>
+				<?php self::render_snippet_notes(); ?>
+				<table class="form-table" role="presentation">
+					<?php self::render_fields( self::checkout_fields() ); ?>
+					<tr>
+						<th scope="row"><label for="shevach-store-email"><?php esc_html_e( 'Language of the emails to the store', 'shevach-core' ); ?></label></th>
+						<td>
+							<select id="shevach-store-email" name="<?php echo esc_attr( self::OPTION . '[store_email]' ); ?>">
+								<option value="he" <?php selected( self::get( 'store_email' ), 'he' ); ?>><?php esc_html_e( 'Hebrew', 'shevach-core' ); ?></option>
+								<option value="en" <?php selected( self::get( 'store_email' ), 'en' ); ?>><?php esc_html_e( 'English', 'shevach-core' ); ?></option>
+							</select>
+							<p class="description"><?php esc_html_e( 'New order and other emails to the store, with the products’ Hebrew names, whatever language the customer ordered in.', 'shevach-core' ); ?></p>
+						</td>
+					</tr>
+				</table>
 				<h2><?php esc_html_e( 'Store features', 'shevach-core' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
@@ -268,6 +303,33 @@ final class Settings {
 	}
 
 	/**
+	 * Which Code Snippets still do a checkout rule: the theme's rule waits until it is off.
+	 */
+	private static function render_snippet_notes(): void {
+		$rules = array(
+			'neighborhoods' => __( 'Neighborhoods', 'shevach-core' ),
+			'pickup'        => __( 'Store pickup before the address', 'shevach-core' ),
+			'minimum'       => __( 'Minimum order', 'shevach-core' ),
+		);
+		foreach ( $rules as $rule => $label ) {
+			if ( Store\Checkout::snippet_active( $rule ) ) {
+				printf(
+					'<p class="notice notice-info inline"><strong>%s:</strong> %s</p>',
+					esc_html( $label ),
+					esc_html__( 'a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order.', 'shevach-core' )
+				);
+			}
+		}
+		if ( Store\Fields::plugin_active() ) {
+			printf(
+				'<p class="notice notice-info inline"><strong>%s:</strong> %s</p>',
+				esc_html__( 'Checkout fields', 'shevach-core' ),
+				esc_html__( 'the Checkout Field Editor plugin is still active, so the theme waits. Turn the plugin off, then check a full order (delivery and pickup).', 'shevach-core' )
+			);
+		}
+	}
+
+	/**
 	 * Table rows for a group of fields.
 	 *
 	 * @param array<string, array{0: string, 1: string}> $fields Fields.
@@ -284,7 +346,7 @@ final class Settings {
 					<?php if ( 'textarea' === $field[1] ) : ?>
 						<textarea class="large-text" rows="4" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>"<?php echo $rtl; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?>><?php echo esc_textarea( (string) self::get( $key ) ); ?></textarea>
 					<?php else : ?>
-						<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo $rtl; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?> />
+						<input class="regular-text" type="<?php echo esc_attr( $field[1] ); ?>"<?php echo 'number' === $field[1] ? ' min="0" step="0.01"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?> id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) self::get( $key ) ); ?>"<?php echo $rtl; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed string. ?> />
 					<?php endif; ?>
 				</td>
 			</tr>

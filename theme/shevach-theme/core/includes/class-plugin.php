@@ -21,6 +21,8 @@ use Shevach\Core\I18n\Seo;
 use Shevach\Core\I18n\Shipping;
 use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
+use Shevach\Core\Store\Checkout;
+use Shevach\Core\Store\Fields;
 use Shevach\Core\Store\Labels;
 use Shevach\Core\Store\Whatsapp;
 use Shevach\Core\Wishlist\Wishlist;
@@ -67,6 +69,8 @@ final class Plugin {
 		Redirects::register();
 		Search::register();
 		Wishlist::register();
+		Checkout::register();
+		Fields::register();
 		Labels::register();
 		Whatsapp::register();
 
