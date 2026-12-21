@@ -1,0 +1,135 @@
+/* Header: desktop rail + top bar + main bar; mobile: logo row + controls row. */
+
+/* Rail (desktop only) */
+.rail { display: none; }
+@media (min-width: 1025px) {
+  .rail {
+    position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; gap: 13px;
+    inline-size: var(--rail); padding-block: 10px;
+    background: var(--c-bg); border-inline-end: 1px solid var(--c-border);
+  }
+}
+.rail__toggle {
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px;
+  border: 0; border-radius: 50%; background: var(--c-primary); color: #fff;
+}
+.rail__toggle:hover { background: var(--c-primary-strong); }
+.rail__list { display: flex; flex-direction: column; gap: 17px; }
+.rail__link {
+  position: relative; display: grid; place-items: center; inline-size: 40px; block-size: 40px;
+  border-radius: 50%; transition: box-shadow 0.2s var(--ease);
+}
+.rail__link:hover { box-shadow: 0 0 0 2px var(--c-primary); }
+.rail__icon { inline-size: 40px; block-size: 40px; }
+/* Tooltip with the category name (the link itself carries the accessible name). */
+.rail__link::after {
+  content: attr(data-tip); position: absolute; inset-inline-start: calc(100% + 10px); inset-block-start: 50%;
+  translate: 0 -50%; padding: 4px 10px; border-radius: var(--radius-pill);
+  background: #000; color: #fff; font-size: var(--fs-sm); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.rail__link:hover::after, .rail__link:focus-visible::after { opacity: 1; }
+
+/* Top bar */
+.topbar { display: none; border-block-end: 1px solid var(--c-border); }
+@media (min-width: 1025px) { .topbar { display: block; } }
+.topbar__inner { display: flex; align-items: center; justify-content: space-between; min-block-size: 88px; }
+.topbar__menu { display: flex; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.topbar__menu a { color: #000; text-decoration: none; }
+.topbar__menu a:hover, .topbar__menu .current-menu-item > a { text-decoration: underline; }
+.topbar__phone, .oc-phone {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-block-size: 47px; padding-inline: 22px; border-radius: var(--radius-pill);
+  background: var(--c-primary-soft); color: #000; font-weight: var(--fw-medium); text-decoration: none;
+}
+.topbar__phone:hover { background: var(--c-primary); }
+
+/* Main bar */
+.mainbar { border-block-end: 1px solid var(--c-border); }
+.mainbar__inner {
+  display: grid; align-items: center; gap: var(--space-4) var(--space-4);
+  grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand brand brand" "menu search lang";
+  padding-block: 20px 26px;
+}
+.mainbar__brand { grid-area: brand; justify-self: center; }
+.site-logo { display: block; }
+.mainbar .site-logo__img { inline-size: 50px; block-size: auto; }
+.mainbar__menu-btn {
+  grid-area: menu; display: grid; place-items: center; inline-size: 44px; block-size: 44px;
+  border: 0; border-radius: 50%; background: var(--c-primary); color: #fff;
+}
+.mainbar__cats, .header-actions { display: none; }
+.mainbar__search { grid-area: search; }
+.mainbar .lang-switch { grid-area: lang; }
+
+@media (min-width: 1025px) {
+  .mainbar__inner {
+    display: flex; gap: var(--space-5); min-block-size: 102px; padding-block: 0;
+  }
+  .mainbar .site-logo__img { inline-size: 90px; }
+  .mainbar__menu-btn { display: none; }
+  .mainbar__cats { display: inline-flex; min-block-size: 48px; padding-inline: 22px 26px; }
+  .mainbar__search { flex: 0 1 492px; margin-inline-start: 30px; }
+  .header-actions { display: flex; gap: 15px; margin-inline-start: auto; }
+  .mainbar .lang-switch { margin-inline-start: 30px; }
+}
+
+/* Search pill (a real form) */
+.search-pill {
+  display: flex; align-items: center; min-block-size: 44px;
+  padding-inline: 14px 26px; border-radius: var(--radius-pill);
+  background: #fff; box-shadow: var(--shadow-green);
+}
+@media (min-width: 1025px) { .search-pill { min-block-size: 48px; } }
+.search-pill__submit { display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; background: none; color: #000; }
+.search-pill__input {
+  flex: 1; min-inline-size: 0; block-size: 40px; padding: 0; border: 0; background: none;
+  font-size: 1.125rem; text-align: end;
+}
+.search-pill__input::placeholder { color: #000; opacity: 1; }
+.search-pill__input:focus { outline: 0; text-align: start; }
+.search-pill:focus-within { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.search-pill__input::-webkit-search-cancel-button { cursor: pointer; }
+
+/* Language switcher */
+.lang-switch ul { display: flex; gap: 4px; padding: 6px; border-radius: 18px; background: #fff; }
+.lang-switch a {
+  display: inline-flex; align-items: center; gap: 8px; min-block-size: 32px; padding: 4px 14px;
+  border-radius: 12px; color: #000; font-weight: var(--fw-medium); text-decoration: none;
+}
+.lang-switch a[aria-current] { background: var(--c-lime-2); }
+.lang-switch a:not([aria-current]):hover { background: var(--c-primary-soft); }
+.lang-switch__flag { border-radius: 2px; }
+@media (max-width: 1024px) {
+  .lang-switch ul { padding: 4px; border-radius: 14px; }
+  .lang-switch a { gap: 5px; padding: 4px 8px; }
+}
+@media (max-width: 400px) {
+  .lang-switch__flag { display: none; }
+}
+
+/* Wishlist / cart */
+.header-actions__btn, .floating-cart {
+  position: relative; display: grid; place-items: center;
+  inline-size: 46px; block-size: 46px; border-radius: 50%;
+  background: var(--c-primary-soft); color: #000;
+}
+.header-actions__btn:hover { background: var(--c-primary); }
+.cart-count {
+  position: absolute; inset-block-start: -4px; inset-inline-end: -4px;
+  min-inline-size: 20px; block-size: 20px; padding-inline: 5px; border-radius: 10px;
+  background: #000; color: #fff; font-size: 0.75rem; line-height: 20px; text-align: center;
+}
+.cart-count[hidden] { display: none; }
+
+/* Floating cart (live: bottom-start round button) */
+.floating-cart {
+  position: fixed; inset-block-end: 20px; inset-inline-start: 20px; z-index: 30;
+  inline-size: 52px; block-size: 52px; background: #fff; color: var(--c-orange);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+}
+.floating-cart .cart-count { inset-block-start: -6px; inset-inline-end: auto; inset-inline-start: -6px; }
+@media (min-width: 1025px) {
+  .floating-cart { inset-inline-start: calc(var(--rail) + 20px); }
+}

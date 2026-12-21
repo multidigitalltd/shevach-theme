@@ -1,0 +1,22 @@
+/* Scroll-snap carousels: swipe, scroll and keyboard work without JS; JS adds buttons/progress. */
+[data-carousel-track] {
+  display: grid; grid-auto-flow: column; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0; padding: 0; list-style: none;
+}
+[data-carousel-track]::-webkit-scrollbar { display: none; }
+[data-carousel-item] { scroll-snap-align: start; }
+
+.carousel-progress { position: relative; block-size: 6px; margin-block-start: 20px; border-radius: 3px; background: #cfcfcf; overflow: hidden; }
+.carousel-progress span {
+  position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--progress-size, 40%);
+  border-radius: 3px; background: var(--c-lime); translate: var(--progress-offset, 0) 0;
+}
+.carousel-arrow {
+  position: absolute; inset-block-start: 50%; z-index: 2; translate: 0 -50%;
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px;
+  border: 0; border-radius: 50%; background: rgb(255 255 255 / 70%); color: #000;
+}
+.carousel-arrow:hover { background: #fff; }
+.carousel-arrow[disabled] { opacity: 0.35; cursor: default; }
+.carousel-arrow--prev { inset-inline-start: 16px; }
+.carousel-arrow--next { inset-inline-end: 16px; }

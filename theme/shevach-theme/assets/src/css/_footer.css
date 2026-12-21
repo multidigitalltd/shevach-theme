@@ -1,0 +1,62 @@
+/* Footer: contact details band, green contact-form band, credit. */
+.site-footer { margin-block-start: var(--space-7); }
+
+.footer-info { background: var(--c-green-band); }
+.footer-info__inner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-5); }
+.footer-info__text { padding-block: 50px; text-transform: capitalize; }
+.footer-info .site-logo__img { inline-size: 78px; block-size: auto; margin-block-end: var(--space-2); }
+.footer-info__title { margin: 0 0 var(--space-3); font-size: 1.375rem; font-weight: var(--fw-semibold); }
+.footer-info__list { display: grid; gap: var(--space-2); }
+.footer-info__link {
+  display: inline-flex; align-items: center; gap: var(--space-3);
+  color: #000; font-size: 1.125rem; font-weight: var(--fw-medium); text-decoration: none;
+}
+a.footer-info__link:hover { text-decoration: underline; }
+.footer-info__link[href^="mailto:"] { text-transform: none; }
+.footer-info__art { inline-size: 185px; block-size: auto; margin-inline-end: calc(-1 * var(--gutter)); }
+.footer-menu { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.footer-menu a { color: #000; }
+
+@media (max-width: 767px) {
+  .footer-info__inner { flex-direction: column; align-items: stretch; }
+  .footer-info__text { padding-block-end: var(--space-4); }
+  .footer-info__art { inline-size: calc(100% + 2 * var(--gutter)); max-inline-size: none; margin-inline: calc(-1 * var(--gutter)); block-size: 160px; object-fit: cover; object-position: center 40%; }
+}
+
+.footer-contact { background: var(--c-lime); padding-block: 40px; }
+.footer-contact__inner { display: flex; gap: var(--space-5) 50px; align-items: flex-start; }
+.footer-contact__title { margin: 10px 0 0; font-size: 1.625rem; font-weight: var(--fw-semibold); white-space: nowrap; }
+@media (max-width: 1024px) {
+  .footer-contact__inner { flex-direction: column; align-items: stretch; }
+  .footer-contact__title { text-align: center; margin: 0; }
+}
+
+.contact-form { flex: 1; text-transform: capitalize; }
+.contact-form__fields { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 1025px) { .contact-form__fields { grid-template-columns: repeat(4, 1fr); } }
+.contact-form__field { margin: 0; }
+.contact-form input[type="text"], .contact-form input[type="email"], .contact-form input[type="tel"] {
+  inline-size: 100%; min-block-size: 51px; padding-inline: 26px; border: 1px solid transparent;
+  border-radius: var(--radius-pill); background: #fff; font-size: 1.125rem;
+}
+[dir="rtl"] .contact-form input[dir="ltr"] { text-align: right; }
+.contact-form input::placeholder { color: #595959; opacity: 1; }
+.contact-form input:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+.contact-form__submit {
+  min-block-size: 52px; border: 0; border-radius: var(--radius-pill);
+  background: #000; color: #fff; font-size: 1.5rem; font-weight: var(--fw-medium);
+}
+.contact-form__submit:hover { background: #333; }
+.contact-form__submit:disabled { opacity: 0.6; cursor: progress; }
+.contact-form__submit:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #000; }
+.contact-form__consent { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; font-size: 1.125rem; }
+.contact-form__consent input { inline-size: 20px; block-size: 20px; margin: 0; accent-color: #000; flex-shrink: 0; }
+.contact-form__consent a { color: #000; font-weight: var(--fw-semibold); }
+.contact-form__status { margin: var(--space-2) 0 0; font-weight: var(--fw-semibold); }
+.contact-form__status:empty { display: none; }
+.contact-form__hp { position: absolute; inset-inline-start: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
+
+.footer-bottom { padding-block: var(--space-4) calc(var(--space-4) + 70px); background: #fff; text-align: center; font-size: var(--fs-sm); }
+@media (min-width: 1025px) { .footer-bottom { padding-block-end: var(--space-4); } }
+.footer-bottom a { color: #000; text-decoration: none; text-transform: capitalize; }
+.footer-bottom a:hover { text-decoration: underline; }

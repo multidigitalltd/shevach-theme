@@ -2,7 +2,7 @@
 # Routing tests for the EN/HE engine against a local site.
 # Usage: tools/test-i18n.sh [BASE_URL]   (needs: wp-cli on the local site for the on/off toggle)
 set -u
-BASE="${1:-http://127.0.0.1:8080}"
+BASE="${1:-http://localhost:8080}"
 WP="${WP:-wp --allow-root --path=/home/user/wp-local/public}"
 pass=0; fail=0
 

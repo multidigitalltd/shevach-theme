@@ -1,0 +1,12 @@
+.shv-group { background: #fff; border: 1px solid #dcdcde; margin: 0 0 8px; max-width: 980px; }
+.shv-group > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 14px; }
+.shv-group[open] > summary { border-bottom: 1px solid #dcdcde; }
+.shv-group > .shv-field, .shv-item { margin: 12px 16px; }
+.shv-item { border: 1px solid #e5e5e5; padding: 8px 12px; }
+.shv-item legend { font-weight: 600; padding: 0 4px; }
+.shv-field { display: grid; grid-template-columns: 200px 1fr; gap: 6px 12px; align-items: start; margin: 8px 0; }
+.shv-field__label { font-weight: 500; padding-top: 6px; }
+.shv-field__input { grid-column: 2; display: flex; gap: 8px; align-items: center; }
+.shv-field__lang { min-width: 52px; color: #646970; font-size: 12px; }
+.shv-media { display: flex; gap: 8px; align-items: center; }
+.shv-media__preview { width: 48px; height: 48px; object-fit: contain; background: #f0f0f1; }

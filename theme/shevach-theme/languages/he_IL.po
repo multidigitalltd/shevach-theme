@@ -1,0 +1,447 @@
+# Copyright (C) 2026 Multi Digital
+# This file is distributed under the Proprietary.
+msgid ""
+msgstr ""
+"Project-Id-Version: Shevach 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Language: he_IL\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-16T18:38:02+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: shevach-theme\n"
+
+#. Theme Name of the theme
+#: style.css
+msgid "Shevach"
+msgstr ""
+
+#. Theme URI of the theme
+#: style.css
+msgid "https://shevachfruitstore.co.il/"
+msgstr ""
+
+#. Description of the theme
+#: style.css
+msgid "Lightweight custom WooCommerce theme for Shevach Fruit Store. English (LTR) and Hebrew (RTL). Styles live in assets/dist."
+msgstr ""
+
+#. Author of the theme
+#: style.css
+msgid "Multi Digital"
+msgstr ""
+
+#: 404.php:13
+msgid "Page not found"
+msgstr "העמוד לא נמצא"
+
+#: 404.php:14
+msgid "The page you were looking for does not exist."
+msgstr "העמוד שחיפשתם לא קיים."
+
+#: 404.php:15
+msgid "Back to home"
+msgstr "חזרה לדף הבית"
+
+#: footer.php:21
+msgid "Let’s stay in touch"
+msgstr "דברו איתנו"
+
+#: footer.php:44
+msgid "(opens navigation in a new tab)"
+msgstr "(פותח ניווט בכרטיסייה חדשה)"
+
+#: footer.php:80
+msgid "Contact Us"
+msgstr "צרו קשר"
+
+#: footer.php:87
+msgid "UX/UI & development by Multi Digital"
+msgstr "עיצוב ופיתוח: מולטי דיגיטל"
+
+#: footer.php:87
+msgid "(opens in a new tab)"
+msgstr "(נפתח בכרטיסייה חדשה)"
+
+#: footer.php:92
+#: inc/template-tags.php:200
+msgid "Cart"
+msgstr "סל קניות"
+
+#: header.php:19
+msgid "Skip to content"
+msgstr "דילוג לתוכן"
+
+#: header.php:33
+msgid "Information"
+msgstr "מידע"
+
+#: header.php:45
+msgid "Open menu"
+msgstr "פתיחת התפריט"
+
+#: header.php:49
+msgid "All Categories"
+msgstr "כל הקטגוריות"
+
+#: inc/admin/home-page.php:14
+#: inc/admin/home-page.php:124
+msgid "Homepage content"
+msgstr ""
+
+#: inc/admin/home-page.php:15
+msgid "Homepage"
+msgstr ""
+
+#: inc/admin/home-page.php:85
+msgid "— None —"
+msgstr ""
+
+#: inc/admin/home-page.php:96
+msgid "Choose image"
+msgstr ""
+
+#: inc/admin/home-page.php:97
+#: inc/admin/term-fields.php:24
+msgid "Remove"
+msgstr ""
+
+#: inc/admin/home-page.php:126
+msgid "Empty items are hidden on the site. Hebrew texts fall back to English when empty."
+msgstr ""
+
+#: inc/admin/term-fields.php:23
+msgid "Choose icon"
+msgstr ""
+
+#: inc/admin/term-fields.php:26
+msgid "Top-level categories with an icon appear in the side rail."
+msgstr ""
+
+#: inc/admin/term-fields.php:32
+#: inc/admin/term-fields.php:42
+msgid "Rail icon"
+msgstr ""
+
+#: inc/home-options.php:27
+#: inc/home-options.php:115
+#: inc/home-options.php:139
+msgid "Title"
+msgstr ""
+
+#: inc/home-options.php:28
+#: inc/home-options.php:77
+#: inc/home-options.php:116
+#: inc/home-options.php:140
+msgid "Text"
+msgstr ""
+
+#: inc/home-options.php:29
+msgid "Button text"
+msgstr ""
+
+#: inc/home-options.php:30
+msgid "Link to category"
+msgstr ""
+
+#: inc/home-options.php:31
+msgid "Or link to URL"
+msgstr ""
+
+#: inc/home-options.php:32
+#: inc/home-options.php:39
+msgid "Image"
+msgstr ""
+
+#: inc/home-options.php:33
+msgid "Background color"
+msgstr ""
+
+#: inc/home-options.php:34
+msgid "Text color"
+msgstr ""
+
+#: inc/home-options.php:38
+msgid "Category (title and link)"
+msgstr ""
+
+#: inc/home-options.php:40
+msgid "Image background color"
+msgstr ""
+
+#. translators: %d: link number
+#: inc/home-options.php:44
+#, php-format
+msgid "Link %d"
+msgstr ""
+
+#: inc/home-options.php:49
+msgid "General"
+msgstr ""
+
+#: inc/home-options.php:51
+msgid "Section heading icon"
+msgstr ""
+
+#: inc/home-options.php:52
+msgid "Footer image"
+msgstr ""
+
+#: inc/home-options.php:56
+msgid "Main slider"
+msgstr ""
+
+#: inc/home-options.php:59
+msgid "Slide"
+msgstr ""
+
+#: inc/home-options.php:64
+msgid "Side banners"
+msgstr ""
+
+#: inc/home-options.php:67
+msgid "Banner"
+msgstr ""
+
+#: inc/home-options.php:72
+msgid "Scrolling strip"
+msgstr ""
+
+#: inc/home-options.php:75
+msgid "Item"
+msgstr ""
+
+#: inc/home-options.php:78
+#: inc/home-options.php:117
+msgid "Icon"
+msgstr ""
+
+#: inc/home-options.php:83
+msgid "Popular categories"
+msgstr ""
+
+#: inc/home-options.php:85
+#: inc/home-options.php:108
+#: inc/home-options.php:124
+msgid "Section title"
+msgstr ""
+
+#: inc/home-options.php:89
+#: inc/home-options.php:113
+msgid "Card"
+msgstr ""
+
+#: inc/home-options.php:94
+msgid "Product carousels"
+msgstr ""
+
+#: inc/home-options.php:97
+msgid "Carousel"
+msgstr ""
+
+#: inc/home-options.php:99
+msgid "Category"
+msgstr ""
+
+#: inc/home-options.php:100
+msgid "Title (empty = category name)"
+msgstr ""
+
+#: inc/home-options.php:101
+msgid "Number of products"
+msgstr ""
+
+#: inc/home-options.php:106
+msgid "Our difference"
+msgstr ""
+
+#: inc/home-options.php:109
+msgid "Background shape"
+msgstr ""
+
+#: inc/home-options.php:122
+#: template-parts/home/videos.php:24
+msgid "Videos"
+msgstr "סרטונים"
+
+#: inc/home-options.php:128
+msgid "Video"
+msgstr ""
+
+#: inc/home-options.php:130
+msgid "YouTube link"
+msgstr ""
+
+#: inc/home-options.php:131
+msgid "Video title (for screen readers)"
+msgstr ""
+
+#: inc/home-options.php:132
+msgid "Card color"
+msgstr ""
+
+#: inc/home-options.php:137
+msgid "Hechsher"
+msgstr ""
+
+#: inc/home-options.php:144
+#: inc/home-options.php:146
+msgid "Logo"
+msgstr ""
+
+#: inc/home-options.php:147
+msgid "Logo name (alt text)"
+msgstr ""
+
+#: inc/setup.php:47
+msgid "Top bar"
+msgstr ""
+
+#: inc/setup.php:48
+msgid "Categories menu"
+msgstr ""
+
+#: inc/setup.php:49
+msgid "Footer"
+msgstr ""
+
+#: inc/template-tags.php:25
+msgid "Language"
+msgstr "שפה"
+
+#: inc/template-tags.php:161
+msgid "Search products"
+msgstr "חיפוש מוצרים"
+
+#: inc/template-tags.php:164
+#: inc/template-tags.php:166
+msgid "Search"
+msgstr "חיפוש"
+
+#: inc/template-tags.php:193
+msgid "Wishlist"
+msgstr "רשימת משאלות"
+
+#. translators: %s: search query.
+#: index.php:21
+#, php-format
+msgid "Search results for: %s"
+msgstr "תוצאות חיפוש עבור: %s"
+
+#: index.php:35
+msgid "Nothing found."
+msgstr "לא נמצאו תוצאות."
+
+#: template-parts/header/offcanvas.php:14
+#: template-parts/header/offcanvas.php:18
+msgid "Menu"
+msgstr "תפריט"
+
+#: template-parts/header/offcanvas.php:17
+msgid "Categories"
+msgstr "קטגוריות"
+
+#: template-parts/header/offcanvas.php:22
+msgid "Close menu"
+msgstr "סגירת התפריט"
+
+#. translators: %s: category name
+#: template-parts/header/offcanvas.php:56
+#, php-format
+msgid "Show subcategories of %s"
+msgstr "הצגת תתי־קטגוריות של %s"
+
+#: template-parts/header/rail.php:12
+msgid "Shop by category"
+msgstr "קנייה לפי קטגוריה"
+
+#: template-parts/header/rail.php:15
+msgid "All categories"
+msgstr "כל הקטגוריות"
+
+#: template-parts/home/banners.php:69
+msgid "Featured"
+msgstr "מומלצים"
+
+#: template-parts/home/banners.php:75
+msgid "slide"
+msgstr "שקופית"
+
+#. translators: 1: slide number, 2: total
+#: template-parts/home/banners.php:76
+#, php-format
+msgid "%1$d of %2$d"
+msgstr "%1$d מתוך %2$d"
+
+#. translators: %d: slide number
+#: template-parts/home/banners.php:88
+#, php-format
+msgid "Show slide %d"
+msgstr "הצגת שקופית %d"
+
+#: template-parts/home/marquee.php:27
+msgid "Why shop with us"
+msgstr "למה לקנות אצלנו"
+
+#: template-parts/home/marquee.php:36
+msgid "Play scrolling"
+msgstr "הפעלת הגלילה"
+
+#: template-parts/home/marquee.php:38
+msgid "Pause scrolling"
+msgstr "עצירת הגלילה"
+
+#: template-parts/home/popular.php:18
+msgid "Popular Categories"
+msgstr "קטגוריות פופולריות"
+
+#: template-parts/home/products.php:31
+msgid "All Products"
+msgstr "כל המוצרים"
+
+#. translators: %s: category name
+#: template-parts/home/products.php:35
+#, php-format
+msgid "in %s"
+msgstr "ב%s"
+
+#: template-parts/home/videos.php:28
+msgid "Previous videos"
+msgstr "הסרטונים הקודמים"
+
+#. translators: %d: video number
+#: template-parts/home/videos.php:35
+#, php-format
+msgid "Video %d"
+msgstr "סרטון %d"
+
+#. translators: %s: video title
+#: template-parts/home/videos.php:44
+#, php-format
+msgid "Play video: %s"
+msgstr "הפעלת סרטון: %s"
+
+#: template-parts/home/videos.php:53
+msgid "Next videos"
+msgstr "הסרטונים הבאים"
+
+#: template-parts/product-card.php:33
+msgid "Sold out"
+msgstr "אזל מהמלאי"
+
+#: template-parts/product-card.php:52
+msgid "Add to cart"
+msgstr "הוספה לסל"
+
+#: template-parts/product-card.php:59
+msgid "Select options"
+msgstr "בחירת אפשרויות"
+
+#: template-parts/product-card.php:59
+msgid "Read more"
+msgstr "לפרטים"
