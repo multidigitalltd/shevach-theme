@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T16:39:38+00:00\n"
+"POT-Creation-Date: 2026-12-21T18:03:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -683,12 +683,12 @@ msgid "Card / personal letter"
 msgstr ""
 
 #: includes/store/class-fields.php:158
-#: includes/store/class-fields.php:367
-#: includes/store/class-fields.php:461
+#: includes/store/class-fields.php:376
+#: includes/store/class-fields.php:470
 msgid "Street"
 msgstr ""
 
-#: includes/store/class-fields.php:514
+#: includes/store/class-fields.php:523
 msgid "Delivery details"
 msgstr ""
 
