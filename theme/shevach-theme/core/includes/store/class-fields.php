@@ -509,7 +509,10 @@ final class Fields {
 				);
 			}
 			if ( $order instanceof WC_Order ) {
-				$field['value'] = self::admin_value( $order, 'shipping_' . $key );
+				// An order with the detail only on the billing side (as value() shows it) opens with
+				// that value: WooCommerce saves every shipping input, so an empty one would erase it.
+				$name           = self::has( $order, 'shipping_' . $key ) || ! self::has( $order, 'billing_' . $key ) ? 'shipping_' . $key : 'billing_' . $key;
+				$field['value'] = self::admin_value( $order, $name );
 			}
 			$fields[ $key ] = $field;
 		}
