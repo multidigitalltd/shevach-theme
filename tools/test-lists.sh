@@ -42,6 +42,8 @@ ORDER=$(ev "\$o = wc_create_order( array( 'customer_id' => $UID_ ) ); \$o->add_p
 OTHER=$(ev "\$o = wc_create_order(); \$o->add_product( wc_get_product( $SIMPLE ), 1 ); \$o->set_status( 'processing' ); \$o->save(); echo \$o->get_id();")
 
 # Storage.
+check "list URL with a trailing-slash permalink" "$(ev "echo wp_parse_url( $L::url( 'abcdefghij' ), PHP_URL_PATH );" | grep -o 'lists/abcdefghij/$')" "lists/abcdefghij/"
+check "list URL with a no-slash permalink" "$(ev "add_filter( 'pre_option_permalink_structure', fn() => '/%postname%' ); global \$wp_rewrite; \$wp_rewrite->init(); echo wp_parse_url( $L::url( 'abcdefghij' ), PHP_URL_PATH );" | grep -o 'lists/abcdefghij$')" "lists/abcdefghij"
 check "order items: 2 lines" "$(ev "echo count( $L::order_items( wc_get_order( $ORDER ) ) );")" "2"
 check "the variation keeps its option" "$(ev "echo json_encode( $L::order_items( wc_get_order( $ORDER ) )[1]['a'] );")" "{\"attribute_pa_sizes\":\"kg\"}"
 check "a bad item is dropped" "$(ev "var_export( $L::item( array( 'p' => 0, 'q' => 1 ) ) ); var_export( $L::item( array( 'p' => 5, 'q' => 0 ) ) );")" "NULLNULL"
