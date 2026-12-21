@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHEVACH_THEME_VERSION', '1.3.3' );
+define( 'SHEVACH_THEME_VERSION', '1.4.0' );
 define( 'SHEVACH_THEME_DIR', get_template_directory() );
 define( 'SHEVACH_THEME_URI', get_template_directory_uri() );
 
@@ -23,6 +23,7 @@ require SHEVACH_THEME_DIR . '/inc/assets.php';
 require SHEVACH_THEME_DIR . '/inc/template-tags.php';
 require SHEVACH_THEME_DIR . '/inc/home-options.php';
 require SHEVACH_THEME_DIR . '/inc/navigation.php';
+require SHEVACH_THEME_DIR . '/inc/a11y.php';
 require SHEVACH_THEME_DIR . '/inc/import.php';
 
 if ( is_admin() ) {

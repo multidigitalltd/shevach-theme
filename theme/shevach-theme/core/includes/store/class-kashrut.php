@@ -150,7 +150,7 @@ final class Kashrut {
 	/**
 	 * Whether JetEngine is active (its own box edits the same fields then).
 	 */
-	private static function jet_engine(): bool {
+	public static function jet_engine(): bool {
 		return function_exists( 'jet_engine' );
 	}
 

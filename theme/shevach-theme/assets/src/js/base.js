@@ -348,3 +348,88 @@ document.documentElement.classList.add('js');
     });
   });
 })();
+
+/* ---- Accessibility toolbar (template-parts/a11y-toolbar.php) ---- */
+(function () {
+  var button = document.querySelector('[data-a11y-open]');
+  var panel = document.getElementById('a11y-panel');
+  var form = panel && panel.querySelector('[data-a11y-form]');
+  if (!button || !form) {
+    return;
+  }
+  var KEY = 'shevach-a11y';
+  var root = document.documentElement;
+  var status = form.querySelector('[data-a11y-status]');
+  var prefs = {};
+  try {
+    prefs = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+  } catch (e) {
+    prefs = {};
+  }
+
+  // Classes on <html>, as the early script in the <head> sets them.
+  function apply() {
+    root.className = root.className.replace(/(^|\s)a11y-\S+/g, '').trim();
+    Object.keys(prefs).forEach(function (key) {
+      if (prefs[key]) {
+        root.classList.add('a11y-' + key + (key === 'size' ? '-' + prefs[key] : ''));
+      }
+    });
+    try {
+      localStorage.setItem(KEY, JSON.stringify(prefs));
+    } catch (e) {
+      // Private mode: the choices last for this page only.
+    }
+  }
+
+  function sync() {
+    Array.prototype.forEach.call(form.elements, function (field) {
+      if (field.type === 'radio') {
+        field.checked = String(prefs.size || 0) === field.value;
+      } else if (field.type === 'checkbox') {
+        field.checked = !!prefs[field.name];
+      }
+    });
+  }
+
+  function open(show) {
+    panel.hidden = !show;
+    button.setAttribute('aria-expanded', show ? 'true' : 'false');
+    if (show) {
+      sync();
+      (form.querySelector('input:checked') || form.querySelector('input')).focus();
+    }
+  }
+
+  button.addEventListener('click', function () {
+    open(panel.hidden);
+  });
+  panel.querySelector('[data-a11y-close]').addEventListener('click', function () {
+    open(false);
+    button.focus();
+  });
+  form.addEventListener('change', function (event) {
+    var field = event.target;
+    prefs[field.name] = field.type === 'radio' ? Number(field.value) : (field.checked ? 1 : 0);
+    status.textContent = '';
+    apply();
+  });
+  form.querySelector('[data-a11y-reset]').addEventListener('click', function () {
+    prefs = {};
+    sync();
+    apply();
+    status.textContent = status.getAttribute('data-text');
+  });
+  // Escape closes the panel and returns to its button; so does a click elsewhere on the page.
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !panel.hidden) {
+      open(false);
+      button.focus();
+    }
+  });
+  document.addEventListener('click', function (event) {
+    if (!panel.hidden && !panel.contains(event.target) && !button.contains(event.target)) {
+      open(false);
+    }
+  });
+})();

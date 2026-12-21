@@ -76,6 +76,7 @@ mkdir -p "$(dirname "$MU")"
 printf '<?php\nfunction jet_engine() { return null; }\n' >"$MU"
 check "JetEngine active: no checkboxes"            "$(fields | grep -c 'shevach_kashrut')" "0"
 check "JetEngine active: saving leaves its values"  "$(save '')" "true,true,true"
+check "JetEngine active: note in the settings"      "$(ev '$m = new ReflectionMethod( "\\Shevach\\Core\\Settings", "render_snippet_notes" ); ob_start(); $m->invoke( null ); echo ob_get_clean();' | grep -c 'JetEngine is still active')" "1"
 check "JetEngine active: logos still shown"        "$(alts "$(box "$(page "$EN")")" | tr '|' '\n' | wc -l)" "3"
 rm -f "$MU"
 

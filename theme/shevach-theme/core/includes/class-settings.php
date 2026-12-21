@@ -303,7 +303,7 @@ final class Settings {
 	}
 
 	/**
-	 * Which Code Snippets still do a checkout rule: the theme's rule waits until it is off.
+	 * What a plugin or a Code Snippets snippet still does: the theme's part waits until it is off.
 	 */
 	private static function render_snippet_notes(): void {
 		$rules = array(
@@ -325,6 +325,20 @@ final class Settings {
 				'<p class="notice notice-info inline"><strong>%s:</strong> %s</p>',
 				esc_html__( 'Checkout fields', 'shevach-core' ),
 				esc_html__( 'the Checkout Field Editor plugin is still active, so the theme waits. Turn the plugin off, then check a full order (delivery and pickup).', 'shevach-core' )
+			);
+		}
+		if ( Store\Kashrut::jet_engine() ) {
+			printf(
+				'<p class="notice notice-info inline"><strong>%s:</strong> %s</p>',
+				esc_html__( 'Kashrut', 'shevach-core' ),
+				esc_html__( 'JetEngine is still active, so its own box edits the certifications. The product pages already show the logos. Turn JetEngine off and three checkboxes appear in Product data › General.', 'shevach-core' )
+			);
+		}
+		if ( function_exists( 'shevach_theme_a11y_plugin_active' ) && shevach_theme_a11y_plugin_active() ) {
+			printf(
+				'<p class="notice notice-info inline"><strong>%s:</strong> %s</p>',
+				esc_html__( 'Accessibility toolbar', 'shevach-core' ),
+				esc_html__( 'the OneTap plugin is still active, so the theme does not show its own toolbar. Turn the plugin off and the theme toolbar appears at once.', 'shevach-core' )
 			);
 		}
 	}
