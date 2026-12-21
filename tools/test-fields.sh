@@ -100,8 +100,14 @@ check "another address: order screen shipping box"  "$(ev "include_once WC()->pl
 # WooCommerce's own list for the order screen (a protected method), with the filter applied.
 ADMIN="include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$m = new ReflectionMethod( 'WC_Meta_Box_Order_Data', 'get_billing_fields' ); \$m->setAccessible( true ); \$f = \$m->invoke( null, wc_get_order( $ID ), 'view' );"
 check "order screen: the extra fields, before email" "$(ev "$ADMIN echo implode( ',', array_keys( \$f ) );")" \
-  "first_name,last_name,address_1,city,country,state,whatsapp,street_number,apt,floor,entrance,elevator,notes,card,email,phone"
+  "first_name,last_name,address_1,city,country,state,whatsapp,street_number,apt,floor,entrance,elevator,email,phone"
 check "order screen: labels"                         "$(ev "$ADMIN echo \$f['city']['label'], '|', \$f['elevator']['type'];")" "Recipient’s phone number|select"
+# Notes and the card: their own block with real text areas, line breaks kept on save.
+check "order screen: notes and card as text areas"  "$(ev "do_action( 'woocommerce_admin_order_data_after_billing_address', wc_get_order( $ID ) );" | grep -o '<textarea id="_billing_\(notes\|card\)"' | wc -l)" "2"
+check "order screen: saving keeps line breaks"       "$(ev "wp_set_current_user( 1 ); \$_POST['_billing_card'] = \"Line one\nLine two\"; do_action( 'woocommerce_process_shop_order_meta', $ID, get_post( $ID ) ); echo str_replace( \"\n\", '/', wc_get_order( $ID )->get_meta( '_billing_card' ) );")" "Line one/Line two"
+SUB=$(ev '$u = get_user_by( "login", "fields-sub" ); echo $u ? $u->ID : wp_insert_user( array( "user_login" => "fields-sub", "user_pass" => wp_generate_password(), "role" => "subscriber" ) );')
+check "order screen: no rights, no change"           "$(ev "wp_set_current_user( $SUB ); \$_POST['_billing_card'] = 'X'; do_action( 'woocommerce_process_shop_order_meta', $ID, get_post( $ID ) ); echo str_replace( \"\n\", '/', wc_get_order( $ID )->get_meta( '_billing_card' ) );")" "Line one/Line two"
+ev "\$o = wc_get_order( $ID ); \$o->update_meta_data( '_billing_card', 'Mazal tov!' ); \$o->save();" >/dev/null
 EMAIL="echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $ID ) ) ) );"
 check "emails: the extra fields"                     "$(ev "$EMAIL")" "WhatsApp number=0521112222|Building number=5|Apartment=3|Floor=2|Entrance=A|Elevator=No|Recipient’s phone number=0527654321|Notes=Ring twice|Card / personal letter=Mazal tov!"
 check "emails in Hebrew: Hebrew labels and answer"  "$(ev "\Shevach\Core\I18n\Language::run_in( 'he', function () { $EMAIL } );" | cut -d'|' -f6)" "מעלית=לא"

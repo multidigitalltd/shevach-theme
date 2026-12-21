@@ -61,6 +61,8 @@ final class Fields {
 		add_filter( 'woocommerce_shipping_calculator_enable_city', '__return_false' );
 		add_filter( 'woocommerce_admin_billing_fields', array( self::class, 'admin_fields' ), 20, 2 );
 		add_filter( 'woocommerce_admin_shipping_fields', array( self::class, 'admin_shipping_fields' ), 20 );
+		add_action( 'woocommerce_admin_order_data_after_billing_address', array( self::class, 'admin_texts' ) );
+		add_action( 'woocommerce_process_shop_order_meta', array( self::class, 'admin_save_texts' ), 50 );
 		add_filter( 'woocommerce_email_order_meta_fields', array( self::class, 'email_fields' ), 20, 3 );
 		add_action( 'woocommerce_order_details_after_customer_details', array( self::class, 'order_details' ) );
 	}
@@ -369,7 +371,9 @@ final class Fields {
 		}
 		$extra = array();
 		foreach ( $labels as $key => $label ) {
-			if ( 'city' === $key ) {
+			// The recipient's phone is the city field; notes and the card have their own block
+			// (admin_texts): the order box can only show them as one-line inputs.
+			if ( in_array( $key, array( 'city', 'notes', 'card' ), true ) ) {
 				continue;
 			}
 			$field = array(
@@ -381,8 +385,6 @@ final class Fields {
 					'type'    => 'select',
 					'options' => array( '' => '—' ) + self::elevator(),
 				);
-			} elseif ( in_array( $key, array( 'notes', 'card' ), true ) ) {
-				$field['type'] = 'textarea';
 			}
 			if ( $order instanceof WC_Order && '' === (string) $order->get_meta( '_billing_' . $key ) ) {
 				// Orders placed with the plugin may hold the value under its own key only.
@@ -394,6 +396,57 @@ final class Fields {
 		$at = array_search( 'email', array_keys( $fields ), true );
 		$at = false === $at ? count( $fields ) : (int) $at;
 		return array_slice( $fields, 0, $at, true ) + $extra + array_slice( $fields, $at, null, true );
+	}
+
+	/**
+	 * The order screen: notes and the card after the billing address, as text in the view and
+	 * as text areas in the edit view (WooCommerce's "Edit" pencil shows .edit_address there).
+	 *
+	 * @param mixed $order Order.
+	 */
+	public static function admin_texts( $order ): void {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+		$labels = self::extras();
+		$view   = '';
+		$edit   = '';
+		foreach ( array( 'notes', 'card' ) as $key ) {
+			$value = self::value( $order, $key );
+			$id    = '_billing_' . $key;
+			if ( '' !== trim( $value ) ) {
+				$view .= '<p><strong>' . esc_html( $labels[ $key ] ) . ':</strong><br>' . nl2br( esc_html( $value ) ) . '</p>';
+			}
+			$edit .= '<p class="form-field form-field-wide"><label for="' . esc_attr( $id ) . '">' . esc_html( $labels[ $key ] ) . '</label>'
+				. '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '" rows="3">' . esc_textarea( $value ) . '</textarea></p>';
+		}
+		echo '<div class="address shevach-order-texts">' . $view . '</div><div class="edit_address shevach-order-texts">' . $edit . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
+
+	/**
+	 * Save notes and the card from the order screen, keeping their line breaks. WooCommerce
+	 * checks its order nonce and the user's rights before this action runs.
+	 *
+	 * @param int $order_id Order ID.
+	 */
+	public static function admin_save_texts( $order_id ): void {
+		$order = wc_get_order( $order_id );
+		if ( ! $order || ! current_user_can( 'edit_shop_order', $order->get_id() ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's order capability.
+			return;
+		}
+		$changed = false;
+		foreach ( array( 'notes', 'card' ) as $key ) {
+			$field = '_billing_' . $key;
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by WooCommerce before woocommerce_process_shop_order_meta.
+			if ( isset( $_POST[ $field ] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
+				$order->update_meta_data( $field, sanitize_textarea_field( wp_unslash( $_POST[ $field ] ) ) );
+				$changed = true;
+			}
+		}
+		if ( $changed ) {
+			$order->save();
+		}
 	}
 
 	/**
