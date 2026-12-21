@@ -35,6 +35,12 @@ final class Screen {
 	/** WPML plugins turned off by step 1, turned back on if step 2 stops early. */
 	private const TURNED_OFF = 'shevach_wpml_turned_off';
 
+	/**
+	 * Set once a run moved references or retired copies: from then on no run (this or a
+	 * later retry) turns WPML back on, since WPML would show the site half moved.
+	 */
+	private const COMMITTED = 'shevach_wpml_committed';
+
 	/** One transfer at a time (a second click, or a reload while it runs). */
 	private const LOCK = 'shevach_wpml_transfer';
 
@@ -292,7 +298,7 @@ final class Screen {
 		ignore_user_abort( true );
 		Output::capture();
 		$wpml        = new Wpml();
-		self::$stage = false;
+		self::$stage = (bool) get_option( self::COMMITTED );
 		try {
 			// The cleanup's backup is written later: make sure it can be, while nothing changed yet.
 			if ( ! wp_is_writable( WP_CONTENT_DIR ) ) {
@@ -308,6 +314,7 @@ final class Screen {
 			// From here WPML cannot take the site back: reviews, menu items, category links
 			// and order lines move to the English items, then the copies are retired.
 			self::$stage = true;
+			update_option( self::COMMITTED, 1, false );
 			$wpml->migrate( array(), array( 'orders' => true ) );
 			$wpml->verify( array(), array() );
 			$wpml->cleanup(

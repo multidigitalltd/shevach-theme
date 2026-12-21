@@ -121,6 +121,17 @@ check "reviews, menus, category links, orders untouched" "[ \"\$(refs)\" = '$bef
 check "copies untouched"                "[ \"\$(copies)\" = '$before' ]"
 $WP option delete shevach_test_fail_urls --quiet
 
+echo "== A retry after an earlier run went past the point of no return"
+$WP option update shevach_wpml_committed 1 --quiet
+$WP option update shevach_test_force_fail 1 --quiet
+loc=$(start 1)
+curl -s -o /dev/null -b "$COOKIE" "$loc"
+r=$(result)
+check "result: not ok, past the point of no return" "echo '$r' | grep -q '\"retired\":true'"
+check "WPML stays off (not turned on over moved references)" "[ \"\$(active)\" = no ]"
+$WP option delete shevach_test_force_fail shevach_wpml_committed shevach_wpml_turned_off --quiet
+$WP plugin activate wpml-test-stand-in --quiet
+
 echo "== One run at a time"
 $WP option update shevach_wpml_transfer.lock "$(date +%s)" --quiet
 page >"$TMP/page.html"
