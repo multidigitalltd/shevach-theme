@@ -1,0 +1,57 @@
+<?php
+/**
+ * Public API for themes and templates.
+ *
+ * Themes should guard calls with function_exists() so they keep working without the plugin.
+ *
+ * @package Shevach\Core
+ */
+
+use Shevach\Core\I18n\Language;
+use Shevach\Core\I18n\Links;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Current language code ('en' or 'he').
+ */
+function shevach_lang(): string {
+	return Language::current();
+}
+
+/**
+ * Whether the current request is in Hebrew.
+ */
+function shevach_is_he(): bool {
+	return Language::is_he();
+}
+
+/**
+ * Pick the string for the current language.
+ *
+ * For short theme-option texts that are stored per language (e.g. banners).
+ *
+ * @param string $en English text.
+ * @param string $he Hebrew text (falls back to English when empty).
+ */
+function shevach_pick( string $en, string $he ): string {
+	return ( Language::is_he() && '' !== trim( $he ) ) ? $he : $en;
+}
+
+/**
+ * URL of the current page in another language.
+ *
+ * @param string $lang Language code.
+ */
+function shevach_lang_url( string $lang ): string {
+	return Links::current_url_in( $lang );
+}
+
+/**
+ * Items for a language switcher.
+ *
+ * @return array<int, array{code: string, label: string, name: string, url: string, current: bool, hreflang: string}>
+ */
+function shevach_language_switcher_items(): array {
+	return Links::switcher_items();
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<ruleset name="Shevach">
+	<description>Multi Digital standard: WordPress Coding Standards + PHP 8.2+ compatibility.</description>
+	<file>theme/shevach-theme</file>
+	<file>plugin/shevach-core</file>
+	<exclude-pattern>*/assets/dist/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<arg name="colors"/>
+
+	<config name="testVersion" value="8.2-"/>
+	<config name="minimum_wp_version" value="6.6"/>
+
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="shevach-theme"/>
+				<element value="shevach-core"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="shevach"/>
+				<element value="Shevach"/>
+			</property>
+		</properties>
+	</rule>
+	<!-- Class files use the class-*.php convention; namespaced, PSR-4-like autoloading. -->
+	<rule ref="WordPress.Files.FileName">
+		<properties>
+			<property name="is_theme" value="false"/>
+		</properties>
+	</rule>
+</ruleset>

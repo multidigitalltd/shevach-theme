@@ -1,0 +1,59 @@
+/* Reset + typography. Logical properties everywhere, so RTL needs no extra stylesheet. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--f-text);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+img, svg, video { display: block; max-inline-size: 100%; block-size: auto; }
+svg.icon { display: inline-block; fill: currentColor; flex-shrink: 0; }
+
+h1, h2, h3, h4, h5, h6 { margin: 0 0 var(--space-3); font-weight: var(--fw-bold); line-height: 1.2; }
+h1 { font-size: var(--fs-2xl); }
+h2 { font-size: var(--fs-xl); }
+h3 { font-size: var(--fs-lg); }
+p { margin: 0 0 var(--space-4); }
+
+a { color: var(--c-link); text-underline-offset: 0.15em; }
+a:hover { color: var(--c-text); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
+
+/* Accessibility primitives */
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+.screen-reader-text {
+  position: absolute !important;
+  inline-size: 1px; block-size: 1px;
+  overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; margin: -1px; padding: 0; border: 0;
+}
+
+.skip-link {
+  position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2);
+  z-index: 1000; padding: var(--space-3) var(--space-4);
+  background: var(--c-text); color: #fff; border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
