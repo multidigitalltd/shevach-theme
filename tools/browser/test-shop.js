@@ -56,20 +56,36 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       // ---- Variable product ----
       await p.goto(urls[lang].variable, { waitUntil: 'load' });
       await audit(p, `${label} variable`);
-      const select = '.variations select';
+      const choice = '.variation-buttons__option:not(:disabled):not(.is-soldout)';
+      ok(`${label} variable: options as buttons, the select out of sight`, (await p.locator('.variation-buttons__option').count()) > 0 && (await p.locator('select[data-has-buttons]').count()) > 0 && (await p.evaluate(() => { const r = document.querySelector('select[data-has-buttons]').getBoundingClientRect(); return r.width <= 1 && r.height <= 1; })) && (await p.locator('.variation-buttons[role="group"][aria-label]').count()) > 0);
+      if (process.env.SHEVACH_SOLD_OUT && process.env.SHEVACH_SOLD_OUT !== '0') {
+        const sold = await p.evaluate(() => {
+          const b = document.querySelector('.variation-buttons__option.is-soldout');
+          if (!b) return null;
+          const name = b.querySelector('.variation-buttons__name');
+          const note = b.querySelector('.variation-buttons__note');
+          return { note: note ? note.textContent.trim() : '', strike: getComputedStyle(name).textDecorationLine, border: getComputedStyle(b).borderStyle, visible: !!(note && note.offsetHeight) };
+        });
+        ok(`${label} variable: sold-out option marked in words, struck and dashed (${sold && sold.note})`, !!sold && sold.visible && sold.note.length > 0 && sold.strike.includes('line-through') && sold.border === 'dashed');
+      }
       await p.click('.single_add_to_cart_button', { force: true });
       ok(`${label} variable: submit blocked without choice + message`, (await p.evaluate(() => document.querySelector('.reset_variations_alert').textContent.length > 0)) && p.url().indexOf('add-to-cart') === -1);
-      ok(`${label} variable: focus moved to the option`, await p.evaluate(() => document.activeElement.matches('.variations select')));
-      const value = await p.$eval(select, s => [...s.options].find(o => o.value && !o.disabled).value);
-      await p.selectOption(select, value);
+      ok(`${label} variable: focus moved to the first option button`, await p.evaluate(() => document.activeElement.matches('.variation-buttons__option')));
+      await p.keyboard.press('Enter');
+      ok(`${label} variable: Enter on a button chooses it`, (await p.inputValue('input.variation_id')) !== '' && (await p.evaluate(() => document.activeElement.getAttribute('aria-pressed'))) === 'true');
+      await p.keyboard.press('Enter');
+      ok(`${label} variable: pressed again, the choice is cleared`, (await p.inputValue('input.variation_id')) === '' && (await p.locator('.variation-buttons__option[aria-pressed="true"]').count()) === 0);
+      const value = await p.locator(choice).first().getAttribute('data-value');
+      await p.click(`${choice}[data-value="${value}"]`);
+      ok(`${label} variable: the select follows the button`, (await p.inputValue('select[data-has-buttons]')) === value);
       ok(`${label} variable: variation_id set`, (await p.inputValue('input.variation_id')) !== '');
       ok(`${label} variable: variation price shown`, await p.evaluate(() => !!document.querySelector('.single_variation .woocommerce-variation-price .amount')));
       ok(`${label} variable: button enabled`, await p.evaluate(() => !document.querySelector('.single_add_to_cart_button').classList.contains('disabled')));
       ok(`${label} variable: clear button visible`, await p.isVisible('.reset_variations'));
       await audit(p, `${label} variable (chosen)`);
       await p.click('.reset_variations');
-      ok(`${label} variable: clear resets`, (await p.inputValue('input.variation_id')) === '' && !(await p.isVisible('.reset_variations')));
-      await p.selectOption(select, value);
+      ok(`${label} variable: clear resets`, (await p.inputValue('input.variation_id')) === '' && !(await p.isVisible('.reset_variations')) && (await p.locator('.variation-buttons__option[aria-pressed="true"]').count()) === 0);
+      await p.click(`${choice}[data-value="${value}"]`);
       await p.click('.qty-btn[data-qty="1"]');
       ok(`${label} variable: qty + works`, (await p.inputValue('.quantity .qty')) === '2');
       await p.click('.qty-btn[data-qty="-1"]');
