@@ -103,6 +103,7 @@ ev 'echo "";' >/dev/null
 check "back: page template as in this theme"    "$(ev "echo get_post_meta($CONTACT,'_wp_page_template',true);")" "page-templates/contact.php"
 check "back: client's edit after import kept"   "$(ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
 check "back: away again restores the original"  "$($WP theme activate twentytwentyfive >/dev/null; ev "echo get_post_field('post_content',$ABOUT);"; $WP theme activate shevach-theme >/dev/null; ev 'echo "";' >/dev/null)" '<div class="elementor-fallback">ELEMENTOR FALLBACK about-us</div>'
+check "back: a renamed page keeps its edit"     "$(ev "wp_update_post(array('ID'=>$ABOUT,'post_name'=>'about-renamed'));"; $WP theme activate twentytwentyfive >/dev/null; $WP theme activate shevach-theme >/dev/null; ev 'echo "";' >/dev/null; ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
 check "back again: the edit still kept"         "$(ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
 check "back: home page 200"                      "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")" "200"
 

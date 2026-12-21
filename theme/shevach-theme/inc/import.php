@@ -359,6 +359,25 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 		return $path && str_starts_with( $path, (string) realpath( $dir ) ) ? trim( (string) file_get_contents( $path ) ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
 	};
 
+	// Pages coming back from a theme switch, found by their saved values (not by slug: the
+	// client may have renamed or moved them).
+	if ( ! $force ) {
+		$back = get_posts(
+			array(
+				'post_type'   => 'any',
+				'post_status' => 'any',
+				'meta_key'    => SHEVACH_THEME_IMPORT_OURS, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- after a theme switch only.
+				'fields'      => 'ids',
+				'numberposts' => -1,
+			)
+		);
+		foreach ( $back as $post_id ) {
+			if ( shevach_theme_import_reapply( (int) $post_id ) ) {
+				$log[] = 'Page kept as it was in this theme: ' . wp_make_link_relative( (string) get_permalink( (int) $post_id ) );
+			}
+		}
+	}
+
 	foreach ( (array) ( $config['pages'] ?? array() ) as $page ) {
 		$post = get_page_by_path( $page['slug'], OBJECT, 'page' );
 		if ( ! $post ) {
