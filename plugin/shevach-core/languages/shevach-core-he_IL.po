@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.3.0\n"
+"Project-Id-Version: Shevach Core 0.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T19:24:35+00:00\n"
+"POT-Creation-Date: 2026-12-17T07:14:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -305,13 +305,13 @@ msgid "Add to wishlist"
 msgstr "הוספה לרשימת המשאלות"
 
 #. translators: %s: product name
-#: includes/wishlist/class-wishlist.php:279
+#: includes/wishlist/class-wishlist.php:281
 #, php-format
 msgid "%s was added to your wishlist."
 msgstr "המוצר %s נוסף לרשימת המשאלות."
 
 #. translators: %s: product name
-#: includes/wishlist/class-wishlist.php:280
+#: includes/wishlist/class-wishlist.php:282
 #, php-format
 msgid "%s was removed from your wishlist."
 msgstr "המוצר %s הוסר מרשימת המשאלות."

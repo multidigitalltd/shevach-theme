@@ -140,6 +140,23 @@ final class Search {
 	}
 
 	/**
+	 * Whether a product may appear in search results.
+	 *
+	 * WC_Product::is_visible() picks catalogue or search visibility from the global
+	 * is_search(), which is false in a REST request, so "Search results only" products
+	 * would be dropped. Same rules, with search visibility applied explicitly.
+	 *
+	 * @param \WC_Product $product Product.
+	 */
+	private static function visible_in_search( $product ): bool {
+		$visible = in_array( $product->get_catalog_visibility(), array( 'visible', 'search' ), true )
+			&& $product->is_viewable()
+			&& ! ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) && ! $product->is_in_stock() );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, as in is_visible().
+		return (bool) apply_filters( 'woocommerce_product_is_visible', $visible, $product->get_id() );
+	}
+
+	/**
 	 * REST route: GET /shevach/v1/search?q=&lang=
 	 */
 	public static function register_routes(): void {
@@ -187,6 +204,8 @@ final class Search {
 					's'                      => $q,
 					'post_type'              => 'product',
 					'post_status'            => 'publish',
+					// Public, shared-cache endpoint: never list protected products, even for a logged-in request.
+					'has_password'           => false,
 					'posts_per_page'         => self::LIMIT * 3,
 					'fields'                 => 'ids',
 					'no_found_rows'          => true,
@@ -208,7 +227,7 @@ final class Search {
 					break;
 				}
 				$product = wc_get_product( $id );
-				if ( ! $product || ! $product->is_visible() ) {
+				if ( ! $product || ! self::visible_in_search( $product ) ) {
 					continue;
 				}
 				$image   = wp_get_attachment_image_src( (int) $product->get_image_id(), 'woocommerce_gallery_thumbnail' );

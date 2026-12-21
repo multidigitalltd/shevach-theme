@@ -193,6 +193,11 @@ final class Slugs {
 			return $vars;
 		}
 
+		$endpoint = self::map_page_endpoint();
+		if ( null !== $endpoint ) {
+			return $endpoint;
+		}
+
 		// Pages (hierarchical path).
 		if ( ! empty( $vars['pagename'] ) && is_string( $vars['pagename'] ) ) {
 			$vars['pagename'] = self::map_post_path( $vars['pagename'], 'page' );
@@ -232,6 +237,46 @@ final class Slugs {
 			}
 		}
 		return $vars;
+	}
+
+	/**
+	 * Query vars for a Hebrew page path followed by a WooCommerce endpoint.
+	 *
+	 * WordPress checks page rules against the native page path, so a Hebrew slug
+	 * with an endpoint after it (/he/תשלום/order-received/12/, /he/החשבון-שלי/orders/)
+	 * matches no rule. Resolve it here: page segments map to native slugs, the
+	 * first segment that is an endpoint slug becomes that endpoint's query var.
+	 *
+	 * @return array<string, string>|null Null when the path is not page + endpoint.
+	 */
+	private static function map_page_endpoint(): ?array {
+		if ( ! function_exists( 'WC' ) || ! isset( WC()->query ) ) {
+			return null;
+		}
+		$endpoints = array_filter( WC()->query->get_query_vars(), 'strlen' );
+		$segments  = array_values( array_filter( explode( '/', Language::request_path() ), 'strlen' ) );
+		array_shift( $segments ); // Language prefix.
+
+		foreach ( $segments as $index => $segment ) {
+			$var = 0 === $index ? false : array_search( $segment, $endpoints, true );
+			if ( false === $var ) {
+				continue;
+			}
+			$natives = array();
+			foreach ( array_slice( $segments, 0, $index ) as $page_segment ) {
+				$slug      = self::normalize( $page_segment );
+				$natives[] = self::find_native_post( $slug, 'page' ) ?? $slug;
+			}
+			$path = implode( '/', $natives );
+			if ( ! get_page_by_path( $path ) ) {
+				return null;
+			}
+			return array(
+				'pagename'    => $path,
+				(string) $var => implode( '/', array_slice( $segments, $index + 1 ) ),
+			);
+		}
+		return null;
 	}
 
 	/**

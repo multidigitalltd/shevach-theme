@@ -19,7 +19,7 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 2. Header, footer, homepage, contact form — `docs/phase2/`
 3. Shop / category / product, live search — `docs/phase3/`
 4. Side cart, wishlist, product labels, WhatsApp — `docs/phase4/`
-5. Cart, checkout, account (staging)
+5. Cart, checkout, account (PayPlus / delivery slots verified on staging) — `docs/phase5/`
 6. Content pages
 7. WPML → built-in migration (staging)
 8. Standard compliance checks & launch checklist

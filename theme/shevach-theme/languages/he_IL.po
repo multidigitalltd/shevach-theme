@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.3.0\n"
+"Project-Id-Version: Shevach 0.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T19:24:35+00:00\n"
+"POT-Creation-Date: 2026-12-17T07:14:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -507,7 +507,7 @@ msgid "in %s"
 msgstr "ב%s"
 
 #: template-parts/side-cart.php:19
-#: template-parts/side-cart.php:59
+#: template-parts/side-cart.php:66
 msgid "Your cart is empty."
 msgstr "סל הקניות ריק."
 
@@ -559,29 +559,38 @@ msgstr "הפחתת יחידה של %s"
 msgid "One more %s"
 msgstr "הוספת יחידה של %s"
 
-#: template-parts/side-cart.php:42
+#: template-parts/side-cart.php:49
 msgid "Shopping cart"
 msgstr "סל קניות"
 
-#: template-parts/side-cart.php:45
+#: template-parts/side-cart.php:52
 msgid "Close cart"
 msgstr "סגירת הסל"
 
-#: template-parts/side-cart.php:52
+#: template-parts/side-cart.php:59
 msgid "Subtotal:"
 msgstr "סכום ביניים:"
 
-#: template-parts/side-cart.php:55
+#: template-parts/side-cart.php:62
 msgid "View cart"
 msgstr "לצפייה בסל"
 
-#: template-parts/side-cart.php:56
+#: template-parts/side-cart.php:63
 msgid "Checkout"
 msgstr "לתשלום"
 
-#: template-parts/side-cart.php:60
+#: template-parts/side-cart.php:67
+#: woocommerce/cart/cart-empty.php:24
 msgid "Return to shop"
 msgstr "חזרה לחנות"
+
+#: woocommerce/cart/cart-empty.php:18
+msgid "Your cart is currently empty."
+msgstr "סל הקניות ריק כרגע."
+
+#: woocommerce/cart/cart-empty.php:20
+msgid "Before you proceed to checkout, add some products to your cart. You will find plenty of fresh products in our shop."
+msgstr "לפני המעבר לתשלום יש להוסיף מוצרים לסל. בחנות יש מגוון גדול של מוצרים טריים."
 
 #: woocommerce/loop/orderby.php:14
 msgid "Sort products"

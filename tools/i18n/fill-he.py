@@ -7,6 +7,9 @@ import re
 from pathlib import Path
 
 HE = {
+    # Phase 5: cart / checkout / account.
+    "Your cart is currently empty.": "סל הקניות ריק כרגע.",
+    "Before you proceed to checkout, add some products to your cart. You will find plenty of fresh products in our shop.": "לפני המעבר לתשלום יש להוסיף מוצרים לסל. בחנות יש מגוון גדול של מוצרים טריים.",
     # Phase 4: side cart, wishlist, labels, WhatsApp.
     "Your cart is empty.": "סל הקניות ריק.",
     "Loading your cart…": "טוען את סל הקניות…",

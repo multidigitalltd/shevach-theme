@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Browser checks (Playwright + axe) for the homepage, shop pages and store features, EN and HE.
-# Opens the Hebrew site for the run and closes it again. Usage: tools/test-browser.sh [base]
+# Browser checks (Playwright + axe) for the homepage, shop pages, store features and
+# cart/checkout/account, EN and HE. Opens the Hebrew site for the run and closes it again.
+# Local sites only: resets the password of the test customer "customer-test" and places orders.
+# Usage: tools/test-browser.sh [base]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 BASE="${1:-http://localhost:8080}"
@@ -11,4 +13,14 @@ status=0
 node tools/browser/test-home.js "$BASE" | grep -E "^FAIL|passed" || status=1
 node tools/browser/test-shop.js "$BASE" | grep -E "^FAIL|passed" || status=1
 node tools/browser/test-features.js "$BASE" | grep -E "^FAIL|passed" || status=1
+# Test customer with a fresh random password, handed over in the environment only.
+SHEVACH_TEST_USER=customer-test
+SHEVACH_TEST_PASS=$(openssl rand -hex 16)
+if $WP user get "$SHEVACH_TEST_USER" --field=ID >/dev/null 2>&1; then
+  $WP user update "$SHEVACH_TEST_USER" --user_pass="$SHEVACH_TEST_PASS" --skip-email >/dev/null
+else
+  $WP user create "$SHEVACH_TEST_USER" customer-test@example.com --role=customer --first_name=Test --last_name=Customer --user_pass="$SHEVACH_TEST_PASS" >/dev/null
+fi
+export SHEVACH_TEST_USER SHEVACH_TEST_PASS
+node tools/browser/test-checkout.js "$BASE" | grep -E "^FAIL|^   |passed" || status=1
 exit $status

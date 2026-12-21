@@ -2,6 +2,7 @@
 @import "_carousel.css";
 @import "_product-card.css";
 @import "_product-rail.css";
+@import "_quantity.css";
 
 .single-product .site-main { padding-block-start: 20px; }
 .product-page { padding-block-end: 40px; }
@@ -60,14 +61,6 @@ table.variations select {
 .stock.out-of-stock { color: #b3261e; }
 
 .woocommerce-variation-add-to-cart, form.cart:not(.variations_form) { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.quantity { display: inline-flex; align-items: stretch; block-size: 42px; border: 1px solid #ddd; border-radius: var(--radius-pill); background: #fff; overflow: hidden; }
-.quantity .qty {
-  inline-size: 44px; padding: 0; border: 0; border-inline: 1px solid #ddd; background: none; text-align: center;
-  font-size: 0.9375rem; appearance: textfield; -moz-appearance: textfield;
-}
-.quantity .qty::-webkit-inner-spin-button, .quantity .qty::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
-.qty-btn { inline-size: 30px; padding: 0; border: 0; background: none; font-size: 1rem; }
-.qty-btn:hover { background: var(--c-bg); }
 .single_add_to_cart_button {
   min-block-size: 42px; padding-inline: 22px; border: 0; border-radius: var(--radius-pill);
   background: var(--c-lime); color: var(--c-on-lime); font-size: 1.125rem; font-weight: var(--fw-bold);
