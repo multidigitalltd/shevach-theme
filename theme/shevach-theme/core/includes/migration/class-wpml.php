@@ -9,8 +9,8 @@
  * Hebrew copies at the English items, check the result, and finally retire the copies.
  *
  *   wp shevach wpml status
- *   wp shevach wpml migrate [--dry-run] [--overwrite] [--orders]
- *   wp shevach wpml verify  [--save-urls=<file>]
+ *   wp shevach wpml migrate [--dry-run] [--overwrite] [--orders] [--values-only]
+ *   wp shevach wpml verify  [--save-urls=<file>] [--skip-references]
  *   wp shevach wpml cleanup [--dry-run] [--yes] [--allow-production]
  *
  * @package Shevach\Core
@@ -145,6 +145,11 @@ final class Wpml {
 	 * : Also point order line items that name a Hebrew product copy at the English product,
 	 *   so sales reports keep working after cleanup. Changes product IDs only, nothing else.
 	 *
+	 * [--values-only]
+	 * : Copy the Hebrew values only; leave menu items, reviews, category links and orders
+	 *   pointing at the Hebrew copies. Nothing WPML reads changes, so WPML can be turned
+	 *   back on as it was. Run again without it to move those references.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp shevach wpml migrate --dry-run
@@ -177,11 +182,13 @@ final class Wpml {
 
 		$this->migrate_attribute_labels( $overwrite );
 		$this->migrate_menu_locations( $overwrite );
-		$this->remap_menu_items();
-		$this->remap_comments();
-		$this->remap_term_relationships();
-		if ( $orders ) {
-			$this->remap_orders();
+		if ( ! Output::flag( $assoc_args, 'values-only' ) ) {
+			$this->remap_menu_items();
+			$this->remap_comments();
+			$this->remap_term_relationships();
+			if ( $orders ) {
+				$this->remap_orders();
+			}
 		}
 
 		wp_defer_term_counting( false );
@@ -203,6 +210,9 @@ final class Wpml {
 	 *
 	 * [--save-urls=<file>]
 	 * : Write the Hebrew URLs (old,new) to a CSV file, for an HTTP check after launch.
+	 *
+	 * [--skip-references]
+	 * : Do not check menu items, reviews and orders (after migrate --values-only).
 	 *
 	 * ## EXAMPLES
 	 *
@@ -268,7 +278,7 @@ final class Wpml {
 			}
 		}
 
-		foreach ( $this->references() as $what => $count ) {
+		foreach ( Output::flag( $assoc_args, 'skip-references' ) ? array() : $this->references() as $what => $count ) {
 			if ( $count > 0 ) {
 				$failures[] = array( 'reference', $what, "{$count} still point at Hebrew copies (run migrate)" );
 			}

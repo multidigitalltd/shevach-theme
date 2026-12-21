@@ -4,11 +4,13 @@
  *
  * The same steps as the launch runbook's commands (wp shevach wpml ...), in two requests:
  * 1. Turn WPML off (the migration cannot run while WPML is loaded: it filters queries).
- * 2. Migrate (orders included), import the pages' Hebrew text, verify that every Hebrew
- *    address stays the same, retire the WPML Hebrew copies (posts to the trash, terms deleted,
- *    a JSON backup of both first), verify again, open the Hebrew site, flush caches.
- * If the first check fails, nothing is retired and WPML is turned back on: the site is as it
- * was, and the screen lists the problems. The steps are safe to run again.
+ * 2. Copy the Hebrew values onto the English items (nothing WPML reads), import pages not
+ *    imported yet, verify that every Hebrew address stays the same. If that fails, WPML is
+ *    turned back on and the site is as it was; the screen lists the problems.
+ *    Then move the references (menu items, reviews, category links, order lines), verify,
+ *    retire the WPML Hebrew copies (posts to the trash, terms deleted, a JSON backup first),
+ *    verify again, check no copy is left, open the Hebrew site, flush caches.
+ * The steps are safe to run again.
  *
  * @package Shevach\Core
  */
@@ -124,7 +126,7 @@ final class Screen {
 						} elseif ( empty( $result['retired'] ) ) {
 							esc_html_e( 'The transfer stopped before anything was removed, and WPML is on again: the site is as it was. The problems are listed below.', 'shevach-core' );
 						} else {
-							esc_html_e( 'The transfer stopped after the WPML copies were retired. The Hebrew site stays closed; the problems are listed below.', 'shevach-core' );
+							esc_html_e( 'The transfer stopped after changes WPML cannot take back (reviews, menus and order lines moved to the English items). WPML stays off and the Hebrew site stays closed. Fix the problems listed below and click again, or restore the backup.', 'shevach-core' );
 						}
 						?>
 					</strong></p>
@@ -157,6 +159,7 @@ final class Screen {
 					<li><?php esc_html_e( 'WPML is turned off.', 'shevach-core' ); ?></li>
 					<li><?php esc_html_e( 'The Hebrew names, texts, addresses and SEO of products, categories and pages are copied onto the English items; orders keep their language.', 'shevach-core' ); ?></li>
 					<li><?php esc_html_e( 'Every Hebrew address is checked to stay the same. If anything is off, the transfer stops here and WPML is turned back on.', 'shevach-core' ); ?></li>
+					<li><?php esc_html_e( 'Reviews, menu items, category links and order lines move from the Hebrew copies to the English items.', 'shevach-core' ); ?></li>
 					<li><?php esc_html_e( 'The WPML Hebrew copies are retired: products and pages to the trash, categories deleted, with a backup file of both.', 'shevach-core' ); ?></li>
 					<li><?php esc_html_e( 'The Hebrew site is opened.', 'shevach-core' ); ?></li>
 				</ol>
@@ -291,13 +294,22 @@ final class Screen {
 		$wpml        = new Wpml();
 		self::$stage = false;
 		try {
-			$wpml->migrate( array(), array( 'orders' => true ) );
+			// The cleanup's backup is written later: make sure it can be, while nothing changed yet.
+			if ( ! wp_is_writable( WP_CONTENT_DIR ) ) {
+				Output::error( __( 'The backup file cannot be written (wp-content is not writable). Nothing was changed.', 'shevach-core' ) );
+			}
+			// Values only: WPML reads none of them, so it can be turned back on as it was.
+			$wpml->migrate( array(), array( 'values-only' => true ) );
 			if ( function_exists( 'shevach_theme_import_run' ) ) {
 				// Pages not imported yet; fills only what is empty, never replaces the client's text.
 				shevach_theme_import_run( false );
 			}
-			$wpml->verify( array(), array() );
+			$wpml->verify( array(), array( 'skip-references' => true ) );
+			// From here WPML cannot take the site back: reviews, menu items, category links
+			// and order lines move to the English items, then the copies are retired.
 			self::$stage = true;
+			$wpml->migrate( array(), array( 'orders' => true ) );
+			$wpml->verify( array(), array() );
 			$wpml->cleanup(
 				array(),
 				array(
@@ -306,6 +318,11 @@ final class Screen {
 				)
 			);
 			$wpml->verify( array(), array() );
+			$left = $wpml->summary()['copies'];
+			if ( $left > 0 ) {
+				/* translators: %d: number of Hebrew copies */
+				Output::error( sprintf( __( '%d WPML Hebrew copies could not be removed (see the warnings above). The Hebrew site stays closed.', 'shevach-core' ), $left ) );
+			}
 
 			$settings              = (array) get_option( Settings::OPTION, array() );
 			$settings['he_public'] = true;

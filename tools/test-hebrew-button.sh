@@ -37,11 +37,22 @@ cat >"$CONTENT/plugins/$FAKE" <<'PHP'
  */
 defined( 'ICL_SITEPRESS_VERSION' ) || define( 'ICL_SITEPRESS_VERSION', '0-test' );
 PHP
-# Makes the run fail at its first step (as if WooCommerce Multilingual were still loaded).
+# shevach_test_force_fail: the run fails at its first step (as if WooCommerce Multilingual
+# were still loaded). shevach_test_fail_urls: the Hebrew address check fails after the values
+# were copied (every migrated post gets another URL).
 cat >"$MU" <<'PHP'
 <?php
 if ( get_option( 'shevach_test_force_fail' ) && ! defined( 'WCML_VERSION' ) ) {
 	define( 'WCML_VERSION', '0-test' );
+}
+if ( get_option( 'shevach_test_fail_urls' ) ) {
+	$shevach_test_url = static function ( $link, $post ) {
+		$id = is_object( $post ) ? $post->ID : (int) $post;
+		return get_post_meta( $id, '_shevach_wpml_he_id', true ) ? $link . 'moved-test/' : $link;
+	};
+	add_filter( 'post_link', $shevach_test_url, 99, 2 );
+	add_filter( 'page_link', $shevach_test_url, 99, 2 );
+	add_filter( 'post_type_link', $shevach_test_url, 99, 2 );
 }
 PHP
 
@@ -90,6 +101,25 @@ check "Hebrew still closed"             "[ \"\$($WP eval 'echo Shevach\\Core\\Se
 page >"$TMP/page.html"
 check "screen says the site is as it was" "grep -q 'the site is as it was' '$TMP/page.html'"
 $WP option delete shevach_test_force_fail --quiet
+
+echo "== A run whose address check fails"
+refs() { $WP eval 'global $wpdb; echo md5( implode( "|", array(
+  (string) $wpdb->get_var( "SELECT GROUP_CONCAT(comment_ID, \":\", comment_post_ID ORDER BY comment_ID) FROM $wpdb->comments" ),
+  (string) $wpdb->get_var( "SELECT GROUP_CONCAT(post_id, \":\", meta_value ORDER BY meta_id) FROM $wpdb->postmeta WHERE meta_key = \"_menu_item_object_id\"" ),
+  (string) $wpdb->get_var( "SELECT GROUP_CONCAT(object_id, \":\", term_taxonomy_id ORDER BY object_id, term_taxonomy_id) FROM $wpdb->term_relationships" ),
+  (string) $wpdb->get_var( "SELECT GROUP_CONCAT(meta_id, \":\", meta_value ORDER BY meta_id) FROM {$wpdb->prefix}woocommerce_order_itemmeta WHERE meta_key IN (\"_product_id\", \"_variation_id\")" ),
+) ) );'; }
+before_refs=$(refs)
+$WP option update shevach_test_fail_urls 1 --quiet
+loc=$(start 1)
+curl -s -o /dev/null -b "$COOKIE" "$loc"
+r=$(result)
+check "result: not ok, nothing retired" "echo '$r' | grep -q '\"ok\":false' && echo '$r' | grep -q '\"retired\":false'" || echo "$r" | head -c 1500
+check "the address problems are listed" "echo '$r' | grep -q 'moved-test'"
+check "WPML turned back on"             "[ \"\$(active)\" = yes ]"
+check "reviews, menus, category links, orders untouched" "[ \"\$(refs)\" = '$before_refs' ]"
+check "copies untouched"                "[ \"\$(copies)\" = '$before' ]"
+$WP option delete shevach_test_fail_urls --quiet
 
 echo "== One run at a time"
 $WP option update shevach_wpml_transfer.lock "$(date +%s)" --quiet
