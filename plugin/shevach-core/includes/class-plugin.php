@@ -9,6 +9,7 @@ namespace Shevach\Core;
 
 use Shevach\Core\Contact\Form as Contact_Form;
 use Shevach\Core\Content\Accessibility;
+use Shevach\Core\Content\Redirects;
 use Shevach\Core\I18n\Admin as I18n_Admin;
 use Shevach\Core\I18n\Attributes;
 use Shevach\Core\I18n\Emails;
@@ -17,6 +18,7 @@ use Shevach\Core\I18n\Language;
 use Shevach\Core\I18n\Links;
 use Shevach\Core\I18n\Router;
 use Shevach\Core\I18n\Seo;
+use Shevach\Core\I18n\Shipping;
 use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
 use Shevach\Core\Store\Labels;
@@ -58,9 +60,11 @@ final class Plugin {
 		Content::register();
 		Attributes::register();
 		Emails::register();
+		Shipping::register();
 		Seo::register();
 		Contact_Form::register();
 		Accessibility::register();
+		Redirects::register();
 		Search::register();
 		Wishlist::register();
 		Labels::register();

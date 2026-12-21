@@ -8,6 +8,8 @@
  * "en_lang": "he" marks English content that exists only in Hebrew; the theme then prints
  * it with lang="he" dir="rtl", so screen readers read it in Hebrew (WCAG 3.1.2). "image" sets the featured image (the
  * decorative artwork of the page template), downloading it once into the media library.
+ * "redirect_to": "<slug>" retires a page: it stays published and 301s to that page, in both
+ * languages (Shevach Core), and is marked noindex for Yoast; its content is left alone.
  *
  * Usage: wp eval-file tools/content/apply-pages.php [dry-run] [allow-production]
  * (WP-CLI takes no --flags after eval-file: pass the words. allow-production: launch day
@@ -52,6 +54,21 @@ foreach ( $config['pages'] as $page ) {
 	$post = get_page_by_path( $page['slug'], OBJECT, 'page' );
 	if ( ! $post ) {
 		WP_CLI::warning( "No page with slug {$page['slug']}: skipped." );
+		continue;
+	}
+	// A retired page: keep it published (both addresses keep resolving) and 301 it to its replacement.
+	if ( ! empty( $page['redirect_to'] ) ) {
+		$target = get_page_by_path( $page['redirect_to'], OBJECT, 'page' );
+		if ( ! $target ) {
+			WP_CLI::warning( "{$page['slug']}: no page {$page['redirect_to']} to redirect to: skipped." );
+			continue;
+		}
+		WP_CLI::log( sprintf( '%s #%d: redirects to %s #%d%s', $page['slug'], $post->ID, $page['redirect_to'], $target->ID, $dry ? ' [dry run]' : '' ) );
+		if ( ! $dry ) {
+			update_post_meta( $post->ID, '_shevach_redirect_to', $target->ID );
+			// Out of the Yoast sitemap and the index.
+			update_post_meta( $post->ID, '_yoast_wpseo_meta-robots-noindex', '1' );
+		}
 		continue;
 	}
 	$en = $read( $page['en'] ?? '' );

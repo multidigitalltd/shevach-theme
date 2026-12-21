@@ -190,20 +190,29 @@ function shevach_theme_sale_query( int $paged ): WP_Query {
 }
 
 /**
- * The page that uses the promotions template, or 0.
+ * The first published page that uses a page template, or 0.
+ *
+ * @param string $template Template file, e.g. page-templates/promotions.php.
  */
-function shevach_theme_promotions_page(): int {
+function shevach_theme_template_page( string $template ): int {
 	$ids = get_posts(
 		array(
 			'post_type'      => 'page',
 			'post_status'    => 'publish',
 			'fields'         => 'ids',
 			'posts_per_page' => 1,
-			'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- on product saves and sale changes only.
-			'meta_value'     => 'page-templates/promotions.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+			'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- on saves, and once on the delivery page.
+			'meta_value'     => $template, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
 		)
 	);
 	return $ids ? (int) $ids[0] : 0;
+}
+
+/**
+ * The page that uses the promotions template, or 0.
+ */
+function shevach_theme_promotions_page(): int {
+	return shevach_theme_template_page( 'page-templates/promotions.php' );
 }
 
 /**
@@ -219,6 +228,158 @@ function shevach_theme_purge_promotions(): void {
 add_action( 'woocommerce_update_product', 'shevach_theme_purge_promotions' );
 add_action( 'wc_after_products_starting_sales', 'shevach_theme_purge_promotions' );
 add_action( 'wc_after_products_ending_sales', 'shevach_theme_purge_promotions' );
+
+// ---------------------------------------------------------------------------
+// Delivery page.
+// ---------------------------------------------------------------------------
+
+/**
+ * Shipping zones with their enabled methods, for the delivery page. Read from
+ * WooCommerce > Settings > Shipping, so the page always matches the checkout.
+ *
+ * A cost WooCommerce calculates (a formula such as "10 * [qty]") is shown as
+ * "calculated at checkout" rather than guessed.
+ *
+ * @return array<int, array{name: string, methods: array<int, array{title: string, price: string, note: string}>}>
+ */
+function shevach_theme_delivery_zones(): array {
+	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		return array();
+	}
+	$zones = array();
+	$all   = WC_Shipping_Zones::get_zones();
+	$all[] = array( 'zone_id' => 0 );
+	foreach ( $all as $row ) {
+		$zone    = WC_Shipping_Zones::get_zone( (int) $row['zone_id'] );
+		$methods = array();
+		foreach ( $zone ? $zone->get_shipping_methods( true ) : array() as $method ) {
+			$methods[] = shevach_theme_delivery_method( $method );
+		}
+		if ( $methods ) {
+			$zones[] = array(
+				'name'    => 0 === (int) $row['zone_id'] ? __( 'Other areas', 'shevach-theme' ) : $zone->get_zone_name(),
+				'methods' => $methods,
+			);
+		}
+	}
+	return $zones;
+}
+
+/**
+ * Title, price (HTML from wc_price, or text) and a note for one shipping method.
+ *
+ * @param WC_Shipping_Method $method Method instance.
+ * @return array{title: string, price: string, note: string}
+ */
+function shevach_theme_delivery_method( WC_Shipping_Method $method ): array {
+	$note = '';
+	if ( 'free_shipping' === $method->id ) {
+		// Same conditions as WooCommerce: "both" = amount AND coupon, "either" = amount OR coupon.
+		$price    = esc_html__( 'Free', 'shevach-theme' );
+		$min      = (float) wc_format_decimal( (string) $method->get_option( 'min_amount' ) );
+		$amount   = $min > 0 ? wp_strip_all_tags( wc_price( $min ) ) : '';
+		$requires = (string) $method->get_option( 'requires' );
+		if ( 'coupon' === $requires || ( 'both' === $requires && '' === $amount ) ) {
+			$note = __( 'With a free delivery coupon', 'shevach-theme' );
+		} elseif ( '' !== $amount && 'min_amount' === $requires ) {
+			/* translators: %s: order amount, e.g. ₪200 */
+			$note = sprintf( __( 'On orders of %s or more', 'shevach-theme' ), $amount );
+		} elseif ( '' !== $amount && 'both' === $requires ) {
+			/* translators: %s: order amount, e.g. ₪200 */
+			$note = sprintf( __( 'On orders of %s or more, with a free delivery coupon', 'shevach-theme' ), $amount );
+		} elseif ( '' !== $amount && 'either' === $requires ) {
+			/* translators: %s: order amount, e.g. ₪200 */
+			$note = sprintf( __( 'On orders of %s or more, or with a free delivery coupon', 'shevach-theme' ), $amount );
+		}
+	} else {
+		// A plain number only: wc_format_decimal() would turn "10 * [qty]" into 10.
+		$cost  = str_replace( ',', '.', trim( (string) $method->get_option( 'cost' ) ) );
+		$value = '' === $cost ? 0.0 : ( is_numeric( $cost ) ? (float) $cost : null );
+		// Shipping-class costs (flat rate) depend on the basket: no single price to show.
+		foreach ( (array) $method->instance_settings as $key => $setting ) {
+			if ( preg_match( '/^(class_cost_.+|no_class_cost)$/', (string) $key ) && '' !== trim( (string) $setting ) ) {
+				$value = null;
+				break;
+			}
+		}
+		if ( null === $value ) {
+			$price = esc_html__( 'Calculated at checkout', 'shevach-theme' );
+		} elseif ( $value <= 0 ) {
+			$price = esc_html__( 'Free', 'shevach-theme' );
+		} else {
+			$price = shevach_theme_delivery_price( $method, $value );
+		}
+	}
+	return array(
+		'title' => wp_strip_all_tags( function_exists( 'shevach_shipping_method_title' ) ? shevach_shipping_method_title( $method ) : $method->get_title() ),
+		'price' => $price,
+		'note'  => $note,
+	);
+}
+
+/**
+ * A fixed shipping cost as the checkout shows it (wc_cart_totals_shipping_method_label()):
+ * with tax added when prices are shown including tax, and the same "incl. / ex. tax" note.
+ * The tax uses the store's base rates, since the page has no customer address.
+ *
+ * @param WC_Shipping_Method $method Method instance.
+ * @param float              $cost   Configured cost.
+ */
+function shevach_theme_delivery_price( WC_Shipping_Method $method, float $cost ): string {
+	$tax = 0.0;
+	if ( wc_tax_enabled() && 'taxable' === $method->get_option( 'tax_status', 'taxable' ) ) {
+		$class = (string) get_option( 'woocommerce_shipping_tax_class', 'inherit' );
+		$tax   = (float) array_sum( WC_Tax::calc_shipping_tax( $cost, WC_Tax::get_base_tax_rates( 'inherit' === $class ? '' : $class ) ) );
+	}
+	if ( 'incl' === get_option( 'woocommerce_tax_display_cart' ) ) {
+		$html = wc_price( $cost + $tax );
+		if ( $tax > 0 && ! wc_prices_include_tax() ) {
+			$html .= ' <small class="tax_label">' . esc_html( WC()->countries->inc_tax_or_vat() ) . '</small>';
+		}
+		return $html;
+	}
+	$html = wc_price( $cost );
+	if ( $tax > 0 && wc_prices_include_tax() ) {
+		$html .= ' <small class="tax_label">' . esc_html( WC()->countries->ex_tax_or_vat() ) . '</small>';
+	}
+	return $html;
+}
+
+/**
+ * The page that uses the delivery template, or 0.
+ */
+function shevach_theme_delivery_page(): int {
+	return shevach_theme_template_page( 'page-templates/delivery.php' );
+}
+
+/**
+ * LiteSpeed Cache: refresh the delivery page when a shipping method or the area list changes.
+ * No-op without LiteSpeed.
+ */
+function shevach_theme_purge_delivery(): void {
+	$page = shevach_theme_delivery_page();
+	if ( $page ) {
+		do_action( 'litespeed_purge_post', $page ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache API.
+	}
+}
+add_action( 'woocommerce_shipping_zone_method_added', 'shevach_theme_purge_delivery' );
+add_action( 'woocommerce_shipping_zone_method_deleted', 'shevach_theme_purge_delivery' );
+add_action( 'woocommerce_shipping_zone_method_status_toggled', 'shevach_theme_purge_delivery' );
+add_action( 'woocommerce_delete_shipping_zone', 'shevach_theme_purge_delivery' );
+
+/**
+ * Purge the delivery page when a shipping method's settings (cost, title) or the
+ * Shevach settings (the area list) are saved.
+ *
+ * @param string $option Option name.
+ */
+function shevach_theme_purge_delivery_on_option( string $option ): void {
+	if ( 'shevach_core_settings' === $option || preg_match( '/^woocommerce_[a-z0-9_]+_\d+_settings$/', $option ) ) {
+		shevach_theme_purge_delivery();
+	}
+}
+add_action( 'updated_option', 'shevach_theme_purge_delivery_on_option' );
+add_action( 'added_option', 'shevach_theme_purge_delivery_on_option' );
 
 // ---------------------------------------------------------------------------
 // Single product.

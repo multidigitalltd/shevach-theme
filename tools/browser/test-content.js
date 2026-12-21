@@ -3,8 +3,8 @@ const axe = require('axe-core');
 /**
  * Phase 6 content pages in a real browser (EN/HE, desktop/mobile): About (artwork), Contact page
  * (form with message and marketing opt-in, opening hours, details), accessibility statement,
- * privacy policy (Hebrew text marked lang="he" on the English site), promotions and the 404 page (category
- * carousel). One h1, language and direction, no sideways scroll, axe on every page.
+ * privacy policy (Hebrew text marked lang="he" on the English site), promotions, delivery (area search,
+ * also without JavaScript) and the 404 page (category carousel). One h1, language and direction, no sideways scroll, axe on every page.
  * Needs the Hebrew site open and tools/seed/seed-content.php. Usage: node tools/browser/test-content.js [base]
  */
 const base = (process.argv[2] || 'http://localhost:8080').replace(/\/$/, '');
@@ -21,7 +21,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
 
   // Hebrew URLs come from each page's hreflang link, as visitors would follow them.
   const probe = await b.newPage();
-  const urls = { en: { about: '/about-us/', contact: '/contact-us/', a11y: '/accessibility/', privacy: '/privacy-policy/', promo: '/promotions/' }, he: {} };
+  const urls = { en: { about: '/about-us/', contact: '/contact-us/', a11y: '/accessibility/', privacy: '/privacy-policy/', promo: '/promotions/', delivery: '/delivery/' }, he: {} };
   for (const [k, path] of Object.entries(urls.en)) {
     urls.en[k] = base + path;
     await probe.goto(urls.en[k]);
@@ -41,7 +41,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       p.on('pageerror', e => errs.push(e.message));
       p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
 
-      for (const key of ['about', 'contact', 'a11y', 'privacy', 'promo', 'missing']) {
+      for (const key of ['about', 'contact', 'a11y', 'privacy', 'promo', 'delivery', 'missing']) {
         const res = await p.goto(urls[lang][key], { waitUntil: 'load' });
         const info = await p.evaluate(() => ({
           h1: document.querySelectorAll('h1').length,
@@ -55,7 +55,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
         ok(`${l}: one h1`, info.h1 === 1);
         ok(`${l}: lang/dir`, lang === 'he' ? info.lang.startsWith('he') && info.dir === 'rtl' : info.lang.startsWith('en') && info.dir === 'ltr');
         ok(`${l}: no sideways scroll`, info.overflow <= 0);
-        ok(`${l}: template bundle`, info.bundle.includes({ missing: 'notfound.css', promo: 'shop.css' }[key] || 'page.css'));
+        ok(`${l}: template bundle`, info.bundle.includes({ missing: 'notfound.css', promo: 'shop.css', delivery: 'delivery.css' }[key] || 'page.css'));
 
         if (key === 'about') {
           ok(`${l}: artwork is decorative and lazy`, await p.evaluate(() => { const i = document.querySelector('.page-content__art'); return !!i && i.alt === '' && i.loading === 'lazy'; }));
@@ -96,6 +96,30 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
             ok(`${l}: empty state links to the shop in the same language`, ((await p.getAttribute('.empty-state .button', 'href')) || '').includes('/he/') === (lang === 'he'));
           }
         }
+        if (key === 'delivery') {
+          const all = await p.locator('#delivery-area-list li').count();
+          const shown = () => p.locator('#delivery-area-list li:not([hidden])').count();
+          const status = async () => { await p.waitForTimeout(550); return (await p.textContent('#delivery-result')).trim(); };
+          ok(`${l}: areas listed`, all >= 10);
+          ok(`${l}: search box shown with JS`, await p.isVisible('#delivery-search'));
+          await p.fill('#delivery-search', lang === 'he' ? 'רמת' : 'ramat');
+          ok(`${l}: partial name filters the list`, (await shown()) === 2);
+          ok(`${l}: match count announced`, (await status()).includes('2'));
+          await p.fill('#delivery-search', lang === 'he' ? 'בית-וגן' : 'BAYIT  vegan');
+          ok(`${l}: case, hyphens and spaces ignored`, (await shown()) === 1);
+          ok(`${l}: single match named`, (await status()).includes('Bayit Vegan'));
+          await p.fill('#delivery-search', 'Sha’arei');
+          ok(`${l}: typographic apostrophe matches`, (await shown()) === 1);
+          await p.fill('#delivery-search', 'shaarei');
+          ok(`${l}: apostrophe can be left out`, (await shown()) === 1);
+          await p.fill('#delivery-search', 'בית\u05BEוגן');
+          ok(`${l}: Hebrew maqaf counts as a space`, (await shown()) === 1);
+          await p.fill('#delivery-search', 'zzzz');
+          ok(`${l}: no match: list empty, contact message`, (await shown()) === 0 && (await status()) === (await p.getAttribute('[data-delivery-check]', 'data-msg-none')));
+          await p.fill('#delivery-search', '');
+          ok(`${l}: cleared: full list, no message`, (await shown()) === all && (await status()) === '');
+          ok(`${l}: prices from the shipping settings`, (await p.locator('.delivery-option').count()) >= 1);
+        }
         if (key === 'a11y') {
           const heads = await p.locator('.a11y-statement h2').count();
           ok(`${l}: statement sections`, heads >= 5);
@@ -128,6 +152,13 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await ctx.close();
     }
   }
+  // Without JavaScript: the whole list, no search box that does nothing.
+  const nojs = await b.newContext({ javaScriptEnabled: false });
+  const np = await nojs.newPage();
+  await np.goto(urls.en.delivery);
+  ok('no JS delivery: search box hidden', !(await np.isVisible('#delivery-search')));
+  ok('no JS delivery: every area visible', (await np.locator('#delivery-area-list li:visible').count()) === (await np.locator('#delivery-area-list li').count()));
+  await nojs.close();
   await b.close();
   const failed = out.filter(x => x.startsWith('FAIL'));
   console.log(out.join('\n'));

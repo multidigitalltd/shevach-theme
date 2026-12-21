@@ -93,6 +93,24 @@ function shevach_opening_hours(): array {
 }
 
 /**
+ * Delivery areas from Settings > Shevach, one per line, as entered (both names on one line).
+ *
+ * @return array<int, string>
+ */
+function shevach_delivery_areas(): array {
+	return Settings::lines( 'delivery_areas' );
+}
+
+/**
+ * A shipping method's title in the current language (its "Title (Hebrew)" on Hebrew pages).
+ *
+ * @param WC_Shipping_Method $method Method instance.
+ */
+function shevach_shipping_method_title( WC_Shipping_Method $method ): string {
+	return \Shevach\Core\I18n\Shipping::title( $method );
+}
+
+/**
  * Contact form HTML (escaped).
  *
  * @param array<string, mixed> $args Options, see Form::render().

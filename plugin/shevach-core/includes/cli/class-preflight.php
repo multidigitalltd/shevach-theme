@@ -12,6 +12,8 @@
 namespace Shevach\Core\Cli;
 
 use Shevach\Core\Content\Accessibility;
+use Shevach\Core\Content\Redirects;
+use Shevach\Core\I18n\Shipping;
 use Shevach\Core\Settings;
 use WP_CLI;
 
@@ -168,6 +170,7 @@ final class Preflight {
 		$templates = array(
 			'page-templates/contact.php'    => 'Contact page uses the "Contact page" template',
 			'page-templates/promotions.php' => 'Promotions page uses the "Promotions" template (products on sale + Sale category)',
+			'page-templates/delivery.php'   => 'Delivery page uses the "Delivery" template (areas + prices from the shipping settings)',
 		);
 		foreach ( $templates as $template => $check ) {
 			$page = get_posts(
@@ -182,6 +185,36 @@ final class Preflight {
 				)
 			);
 			$this->add( $page ? 'PASS' : 'WARN', 'content', $check, $page ? '#' . $page[0] : 'none (tools/content/apply-pages.php)' );
+		}
+
+		$retired = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'meta_key'       => Redirects::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- one-off CLI check.
+				'fields'         => 'ids',
+				'posts_per_page' => 50,
+				'no_found_rows'  => true,
+			)
+		);
+		$broken  = array_filter( $retired, static fn( $id ) => ! Redirects::target( (int) $id ) );
+		$this->add( $broken ? 'WARN' : 'PASS', 'content', 'Retired pages redirect to a published page (301)', $broken ? 'no target: #' . implode( ', #', $broken ) : count( $retired ) . ' redirects' );
+
+		$areas = count( Settings::lines( 'delivery_areas' ) );
+		$this->add( $areas ? 'PASS' : 'WARN', 'content', 'Delivery areas listed (Settings > Shevach)', $areas ? $areas . ' areas' : 'none: the delivery page shows no area list' );
+
+		if ( class_exists( 'WC_Shipping_Zones' ) ) {
+			$untitled = array();
+			$zones    = \WC_Shipping_Zones::get_zones();
+			$zones[]  = array( 'zone_id' => 0 );
+			foreach ( $zones as $zone ) {
+				foreach ( \WC_Shipping_Zones::get_zone( (int) $zone['zone_id'] )->get_shipping_methods( true ) as $method ) {
+					if ( in_array( $method->id, array( 'flat_rate', 'free_shipping', 'local_pickup' ), true ) && '' === trim( (string) $method->get_option( Shipping::FIELD, '' ) ) ) {
+						$untitled[] = $method->get_title();
+					}
+				}
+			}
+			$this->add( $untitled ? 'WARN' : 'PASS', 'content', 'Shipping methods have a Hebrew title', $untitled ? 'missing: ' . implode( ', ', $untitled ) . ' (WooCommerce > Settings > Shipping)' : 'all' );
 		}
 
 		$locations = (array) get_nav_menu_locations();

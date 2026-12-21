@@ -27,6 +27,8 @@ $settings = array_merge(
 		'a11y_store_he'  => "כניסה נגישה – כן\nדלת נגישה – כן\nחניה בקרבת מקום – כן\nחניית נכים – כן\nעמדת שירות נגישה – כן\nשירותי נכים – לא\nלולאת השראה – לא",
 		'a11y_except_en' => '',
 		'a11y_except_he' => '',
+		// The live site's delivery-area list (its /search-adress/ page and the unused popup).
+		'delivery_areas' => "רמת אשכול - Ramat Eshkol\nסורצקין - Sorotzkin\nרוממה - Romema\nשערי חסד - Sha'arei Chesed\nרובע - Harova\nטלביה - Talbiyeh\nבקעה - Baka\nרחביה - Rehavia\nהגבעה הצרפתית - Givat HaTzarfatit\nרמת שלמה - Ramat Shlomo\nרמות - Ramot\nבית וגן - Bayit Vegan\nהר נוף - Har Nof\nגבעת שאול - Givat Shaul\nארמון הנציב - Armon Hanatziv\nתלפיות - Talpiot",
 	)
 );
 update_option( 'shevach_core_settings', $settings );

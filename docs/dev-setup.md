@@ -90,6 +90,8 @@ tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop
 tools/test-hardening.sh http://localhost:8080 # phase 8 fixes: ?lang redirects, tracking tags kept out of links, search cache headers in a Hebrew preview, unique Hebrew slugs, contact rate limits (IPv6 /64, global cap)
 tools/test-emails.sh                          # phase 9: customer emails in the order language (WP-CLI and admin, with and without a Hebrew core pack)
 tools/test-promotions.sh http://localhost:8080 # phase 10: promotions page (puts 51 products on sale for the run and takes the prices off again)
+tools/test-delivery.sh http://localhost:8080   # phase 11: delivery page and Hebrew shipping titles (adds a temporary shipping zone and deletes it)
+tools/test-redirects.sh http://localhost:8080  # retired pages (pages.json redirect_to): 301 in both languages, targets answer 200
 ```
 
 ## Compliance audit (phase 8)

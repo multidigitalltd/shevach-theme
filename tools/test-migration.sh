@@ -38,7 +38,10 @@ $WP db export "$TMP/fixture.sql" --quiet
 step "migrate --dry-run"              $WP shevach wpml migrate --dry-run --orders
 $WP db export "$TMP/after-dry.sql" --quiet
 # The dry run must not write: compare the data (dump headers carry a timestamp).
-if diff <(grep -v '^-- ' "$TMP/fixture.sql") <(grep -v '^-- ' "$TMP/after-dry.sql") >/dev/null; then ok "dry run changed nothing"; else bad "dry run changed nothing"; fi
+if diff <(grep -v '^-- ' "$TMP/fixture.sql") <(grep -v '^-- ' "$TMP/after-dry.sql") >/dev/null; then ok "dry run changed nothing"; else
+  # Name the tables, so a background write (cron, transients) can be told from the migration.
+  bad "dry run changed nothing: $(diff <(grep -v '^-- ' "$TMP/fixture.sql") <(grep -v '^-- ' "$TMP/after-dry.sql") | grep -o '^[<>] INSERT INTO `[a-z0-9_]*`' | sort -u | tr '\n' ' ')"
+fi
 step "migrate"                        $WP shevach wpml migrate --orders
 cat "$TMP/out.txt" | sed 's/^/      /'
 step "migrate again changes nothing"  $WP shevach wpml migrate --orders
@@ -72,7 +75,12 @@ while IFS=, read -r old new; do
   # Sample: every page and term, every 25th product.
   case "$new" in */product/*) [ $((total % 25)) = 0 ] || continue;; esac
   out=$(curl -g -s -o /dev/null -w '%{http_code} %{redirect_url}' "$new"); code="${out%% *}"; loc="${out#* }"
-  # Checkout with an empty cart sends you to the (Hebrew) cart: fine.
+  # Checkout with an empty cart sends you to the (Hebrew) cart: fine. A retired page
+  # (pages.json "redirect_to", e.g. the old area list) 301s to its Hebrew replacement, which must answer 200.
+  if [ "$code" = 301 ] && case "$loc" in "$BASE/he/"*) true;; *) false;; esac; then
+    code=$(curl -g -s -o /dev/null -w '%{http_code}' "$loc")
+    [ "$code" = 200 ] || code="301 -> $code"
+  fi
   if [ "$code" = 200 ] || { [ "$code" = 302 ] && case "$loc" in "$BASE/he/"*) true;; *) false;; esac; }; then good=$((good+1)); else bad "HE URL $new -> $code"; fi
 done < "$TMP/urls.csv"
 [ "$good" -gt 0 ] && ok "HE URLs answer 200 ($good sampled of $total)" || bad "HE URLs sampled"
