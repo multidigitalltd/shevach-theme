@@ -33,6 +33,10 @@ foreach ( array( "about-us", "contact-us", "promotions" ) as $slug ) {
 global $wpdb;
 $wpdb->query( "DELETE FROM $wpdb->postmeta WHERE meta_key IN ( \"_shevach_import_backup\", \"_shevach_imported\" )" );
 delete_post_meta( get_page_by_path( "ch2" )->ID, "_yoast_wpseo_meta-robots-noindex" );
+// A page converted by the 1.0.0 tools and edited by the client since: not builder content.
+$a = get_page_by_path( "accessibility" );
+delete_post_meta( $a->ID, "_elementor_edit_mode" );
+wp_update_post( array( "ID" => $a->ID, "post_content" => "<p>CLIENT TEXT</p>" ) );
 $w = get_page_by_path( "wishlist" );
 foreach ( array( "_shevach_import_backup", "_shevach_imported", "_shevach_he_title" ) as $k ) { delete_post_meta( $w->ID, $k ); }
 wp_update_post( array( "ID" => $w->ID, "post_content" => "[woodmart_wishlist]" ) );
@@ -70,6 +74,8 @@ check "Elementor data untouched"                 "$(ev "echo get_post_meta($ABOU
 check "Elementor mode kept for the editor"       "$(ev "global \$wpdb; echo \$wpdb->get_var(\$wpdb->prepare(\"SELECT meta_value FROM \$wpdb->postmeta WHERE post_id=%d AND meta_key='_elementor_edit_mode'\", $ABOUT));")" "builder"
 check "about page shows the clean content"       "$(curl -s "$BASE/about-us/" | grep -c 'ELEMENTOR FALLBACK')" "0"
 check "about: Hebrew text filled"                "$(ev "echo get_post_meta($ABOUT,'_shevach_he_content',true)!==''?'yes':'no';")" "yes"
+A11Y=$(ev 'echo get_page_by_path("accessibility")->ID;')
+check "converted page edited by the client kept" "$(ev "echo get_post_field('post_content',$A11Y);")" "<p>CLIENT TEXT</p>"
 check "wishlist: our shortcode, set in settings" "$(ev "echo get_post_field('post_content',$WISH), '|', get_option('shevach_core_settings')['wishlist_page'];")" "[shevach_wishlist]|$WISH"
 check "retired page redirects (/ch2/ 301)"       "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/ch2/")" "301"
 curl -s "$BASE/contact-us/" -o "${DEBUG_DIR:-$TMP}/contact.html"

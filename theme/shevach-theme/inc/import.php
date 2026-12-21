@@ -287,6 +287,26 @@ function shevach_theme_import_home( array &$log ): void {
 }
 
 /**
+ * Whether a page's content is the old builder's, so the import may replace it.
+ *
+ * Replaced: pages built with Elementor, Woodmart/WPBakery shortcode pages and empty pages.
+ * Kept (unless --force): anything else, such as a page already converted by hand or by the
+ * 1.0.0 tools, or text the client wrote in the editor.
+ *
+ * @param WP_Post $post Page.
+ */
+function shevach_theme_import_is_builder_page( WP_Post $post ): bool {
+	global $wpdb;
+	// Read the stored value: on the front end the theme hides this key for imported pages.
+	$mode = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_elementor_edit_mode' LIMIT 1", $post->ID ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one read during the import.
+	if ( 'builder' === $mode ) {
+		return true;
+	}
+	$content = trim( (string) $post->post_content );
+	return '' === $content || (bool) preg_match( '/\[(vc_|woodmart_|html_block)/', $content );
+}
+
+/**
  * Page content, templates and the retired pages' redirects.
  *
  * @param array $log   Lines for the report.
@@ -320,9 +340,13 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 			continue;
 		}
 
-		shevach_theme_import_set( $post->ID, 'post_content', $read( $page['en'] ?? '' ) );
-		if ( ! empty( $page['template'] ) ) {
-			shevach_theme_import_set( $post->ID, '_wp_page_template', $page['template'] );
+		if ( $force || shevach_theme_import_is_builder_page( $post ) ) {
+			shevach_theme_import_set( $post->ID, 'post_content', $read( $page['en'] ?? '' ) );
+			if ( ! empty( $page['template'] ) ) {
+				shevach_theme_import_set( $post->ID, '_wp_page_template', $page['template'] );
+			}
+		} else {
+			$log[] = 'Kept: /' . $page['slug'] . '/ (not page-builder content; wp shevach-theme import --force replaces it)';
 		}
 		if ( ! empty( $page['en_lang'] ) ) {
 			update_post_meta( $post->ID, '_shevach_content_lang', sanitize_key( $page['en_lang'] ) );
@@ -348,7 +372,9 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 	$settings = (array) get_option( 'shevach_core_settings', array() );
 	$wishlist = get_page_by_path( 'wishlist', OBJECT, 'page' );
 	if ( $wishlist && ( $force || ! get_post_meta( $wishlist->ID, SHEVACH_THEME_IMPORTED, true ) ) ) {
-		shevach_theme_import_set( $wishlist->ID, 'post_content', '[shevach_wishlist]' );
+		if ( ! has_shortcode( $wishlist->post_content, 'shevach_wishlist' ) && ( $force || shevach_theme_import_is_builder_page( $wishlist ) || has_shortcode( $wishlist->post_content, 'woodmart_wishlist' ) ) ) {
+			shevach_theme_import_set( $wishlist->ID, 'post_content', '[shevach_wishlist]' );
+		}
 		if ( ! get_post_meta( $wishlist->ID, '_shevach_he_title', true ) ) {
 			update_post_meta( $wishlist->ID, '_shevach_he_title', 'רשימת משאלות' );
 		}
