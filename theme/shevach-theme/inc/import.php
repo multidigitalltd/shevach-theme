@@ -408,11 +408,12 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 			if ( ! empty( $page['template'] ) ) {
 				shevach_theme_import_set( $post->ID, '_wp_page_template', $page['template'] );
 			}
+			// The language of the bundled text, only with it: kept text keeps its own.
+			if ( ! empty( $page['en_lang'] ) ) {
+				update_post_meta( $post->ID, '_shevach_content_lang', sanitize_key( $page['en_lang'] ) );
+			}
 		} else {
 			$log[] = 'Kept: /' . $page['slug'] . '/ (not page-builder content; wp shevach-theme import --force replaces it)';
-		}
-		if ( ! empty( $page['en_lang'] ) ) {
-			update_post_meta( $post->ID, '_shevach_content_lang', sanitize_key( $page['en_lang'] ) );
 		}
 		if ( ! empty( $page['he_title'] ) && ! get_post_meta( $post->ID, '_shevach_he_title', true ) ) {
 			update_post_meta( $post->ID, '_shevach_he_title', $page['he_title'] );
