@@ -2,14 +2,20 @@
  * Cart, checkout and account pages. WooCommerce's own scripts (jQuery) run here, because
  * payment and delivery plugins depend on them; this file only adds:
  * - quantity -/+ buttons in the cart,
- * - automatic cart update after a quantity change (the "Update cart" button stays for no-JS).
+ * - automatic cart update after a quantity change (the "Update cart" button stays for no-JS),
+ * - the "Home delivery / Store pickup" choice on the checkout (see _pickup.js),
+ * - names for WooCommerce's country and neighborhood lists (see _select-names.js).
  */
 import { initQuantityButtons } from './_quantity.js';
+import { initPickup } from './_pickup.js';
+import { initSelectNames } from './_select-names.js';
 
 (function () {
   'use strict';
 
   initQuantityButtons();
+  initPickup();
+  initSelectNames();
 
   if (!document.body.classList.contains('woocommerce-cart')) {
     return;

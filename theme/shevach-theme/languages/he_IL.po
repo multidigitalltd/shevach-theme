@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.2.0\n"
+"Project-Id-Version: Shevach 1.2.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T12:58:47+00:00\n"
+"POT-Creation-Date: 2026-12-21T15:10:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -321,15 +321,15 @@ msgstr "לוגו"
 msgid "Logo name (alt text)"
 msgstr "שם הלוגו (טקסט חלופי)"
 
-#: inc/import.php:478
+#: inc/import.php:545
 msgid "Shevach theme:"
 msgstr "תבנית שבח:"
 
-#: inc/import.php:479
+#: inc/import.php:546
 msgid "the site content was brought over from the previous theme. Nothing was deleted; switching back to the previous theme shows the site as it was."
 msgstr "תוכן האתר הועבר מהתבנית הקודמת. שום דבר לא נמחק: החזרה לתבנית הקודמת מציגה את האתר כמו שהיה."
 
-#: inc/import.php:482
+#: inc/import.php:549
 msgid "Edit the homepage"
 msgstr "עריכת עמוד הבית"
 

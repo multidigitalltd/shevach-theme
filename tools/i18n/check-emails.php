@@ -31,6 +31,18 @@ $check = static function ( bool $ok, string $label ) use ( &$fail, $context ): v
 	WP_CLI::log( ( $ok ? 'PASS' : 'FAIL' ) . "  [{$context}] {$label}" );
 };
 
+// The language of the store's emails (Settings > Shevach): English for checks 1-10, as before
+// that setting existed; Hebrew, the default, for check 11.
+$store_lang = 'en';
+add_filter(
+	'option_shevach_core_settings',
+	static function ( $value ) use ( &$store_lang ) {
+		$value                = is_array( $value ) ? $value : array();
+		$value['store_email'] = $store_lang;
+		return $value;
+	}
+);
+
 // What each email looked like while it was rendered, and what was sent.
 $seen = array();
 add_action(
@@ -44,6 +56,7 @@ add_action(
 				'lang'    => Language::current(),
 				'account' => wc_get_page_permalink( 'myaccount' ),
 				'string'  => __( 'Customer language:', 'shevach-core' ),
+				'items'   => $email->object instanceof WC_Order ? array_values( array_map( static fn( $i ) => $i->get_name(), $email->object->get_items() ) ) : array(),
 			);
 		}
 	},
@@ -211,6 +224,32 @@ Language::switch_to( 'en' );
 Language::restore();
 $check( 'שפת הלקוח:' === __( 'Customer language:', 'shevach-core' ) && is_rtl(), 'nested switch: Hebrew strings and direction come back' );
 Language::restore();
+
+// 11. The store's emails in Hebrew (the default): Hebrew text and the products' Hebrew names,
+// the store's own field first; the customer's email and the saved order keep their names.
+$store_lang = 'he';
+if ( $product ) {
+	$en_name = $product->get_name();
+	update_post_meta( $product->get_id(), '_shevach_he_title', 'שם בדיקה בעברית' );
+	$o    = $order( array( Emails::META => 'en' ) );
+	$seen = array();
+	$o->update_status( 'processing' );
+	$admin = $by_id( $seen, 'new_order' );
+	$cust  = $by_id( $seen, 'customer_processing_order' );
+	$check( null !== $admin && 'he_IL' === $admin['locale'] && 'he' === $admin['lang'] && $admin['rtl'], 'store email in Hebrew, right-to-left (English order)' );
+	$check( null !== $admin && array( 'שם בדיקה בעברית' ) === $admin['items'], 'store email: the product\'s Hebrew name' );
+	$check( null !== $cust && 'he_IL' !== $cust['locale'] && array( $en_name ) === $cust['items'], 'English customer email keeps the English name' );
+	$check( $en_name === current( wc_get_order( $o->get_id() )->get_items() )->get_name(), 'saved order keeps its name' );
+	update_post_meta( $product->get_id(), 'shv_name_he', 'שם מהשדה של החנות' );
+	$o    = $order( array( Emails::META => 'he' ) );
+	$seen = array();
+	$o->update_status( 'processing' );
+	$admin = $by_id( $seen, 'new_order' );
+	$check( null !== $admin && array( 'שם מהשדה של החנות' ) === $admin['items'], 'store email: the store\'s own Hebrew field first' );
+	delete_post_meta( $product->get_id(), 'shv_name_he' );
+	delete_post_meta( $product->get_id(), '_shevach_he_title' );
+}
+$store_lang = 'en';
 
 // 10. Everything is back to normal afterwards.
 $check( 'he_IL' !== get_locale() && ! is_locale_switched(), 'locale restored after the emails' );

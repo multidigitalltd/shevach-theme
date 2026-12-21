@@ -7,157 +7,201 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T12:58:47+00:00\n"
+"POT-Creation-Date: 2026-12-21T15:10:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
 
-#: includes/class-settings.php:58
+#: includes/class-settings.php:61
 #: includes/contact/class-form.php:171
 #: includes/contact/class-form.php:312
 #: includes/contact/class-form.php:313
 msgid "Phone"
 msgstr ""
 
-#: includes/class-settings.php:59
+#: includes/class-settings.php:62
 msgid "Mobile phone (contact page)"
 msgstr ""
 
-#: includes/class-settings.php:60
+#: includes/class-settings.php:63
 msgid "Public email"
 msgstr ""
 
-#: includes/class-settings.php:61
+#: includes/class-settings.php:64
 msgid "Address (English)"
 msgstr ""
 
-#: includes/class-settings.php:62
+#: includes/class-settings.php:65
 msgid "Address (Hebrew)"
 msgstr ""
 
-#: includes/class-settings.php:63
+#: includes/class-settings.php:66
 msgid "Map / Waze link"
 msgstr ""
 
-#: includes/class-settings.php:64
+#: includes/class-settings.php:67
 msgid "WhatsApp number (international, digits only)"
 msgstr ""
 
-#: includes/class-settings.php:65
+#: includes/class-settings.php:68
 msgid "Contact form recipient (empty = site admin email)"
 msgstr ""
 
-#: includes/class-settings.php:66
+#: includes/class-settings.php:69
 msgid "WhatsApp opening message (English; {url} = the page address)"
 msgstr ""
 
-#: includes/class-settings.php:67
+#: includes/class-settings.php:70
 msgid "WhatsApp opening message (Hebrew)"
 msgstr ""
 
-#: includes/class-settings.php:68
+#: includes/class-settings.php:71
 msgid "Opening hours (English, one line per row)"
 msgstr ""
 
-#: includes/class-settings.php:69
+#: includes/class-settings.php:72
 msgid "Opening hours (Hebrew, one line per row)"
 msgstr ""
 
-#: includes/class-settings.php:80
+#: includes/class-settings.php:83
 msgid "Accessibility coordinator name"
 msgstr ""
 
-#: includes/class-settings.php:81
+#: includes/class-settings.php:84
 msgid "Coordinator phone (empty = business phone)"
 msgstr ""
 
-#: includes/class-settings.php:82
+#: includes/class-settings.php:85
 msgid "Coordinator email (empty = public email)"
 msgstr ""
 
-#: includes/class-settings.php:83
+#: includes/class-settings.php:86
 msgid "Statement last reviewed"
 msgstr ""
 
-#: includes/class-settings.php:84
+#: includes/class-settings.php:87
 msgid "Store accessibility arrangements (English, one per line)"
 msgstr ""
 
-#: includes/class-settings.php:85
+#: includes/class-settings.php:88
 msgid "Store accessibility arrangements (Hebrew, one per line)"
 msgstr ""
 
-#: includes/class-settings.php:86
+#: includes/class-settings.php:89
 msgid "Known limitations on the website (English, one per line)"
 msgstr ""
 
-#: includes/class-settings.php:87
+#: includes/class-settings.php:90
 msgid "Known limitations on the website (Hebrew, one per line)"
 msgstr ""
 
-#: includes/class-settings.php:98
+#: includes/class-settings.php:101
 msgid "Delivery areas (one per line, both names, e.g. \"רמת אשכול - Ramat Eshkol\")"
 msgstr ""
 
-#: includes/class-settings.php:198
-#: includes/class-settings.php:215
+#: includes/class-settings.php:112
+msgid "Neighborhoods (one per line: code | English | Hebrew; the codes are the ones the shipping zones use)"
+msgstr ""
+
+#: includes/class-settings.php:113
+msgid "Minimum order, before delivery (0 = no minimum)"
+msgstr ""
+
+#: includes/class-settings.php:218
+#: includes/class-settings.php:235
 msgid "Shevach settings"
 msgstr ""
 
-#: includes/class-settings.php:199
+#: includes/class-settings.php:219
 msgid "Shevach"
 msgstr ""
 
-#: includes/class-settings.php:220
-#: includes/migration/class-screen.php:64
-#: includes/migration/class-screen.php:65
-#: includes/migration/class-screen.php:116
-#: includes/migration/class-screen.php:146
+#: includes/class-settings.php:240
+#: includes/migration/class-screen.php:70
+#: includes/migration/class-screen.php:71
+#: includes/migration/class-screen.php:122
+#: includes/migration/class-screen.php:152
 msgid "Hebrew site"
 msgstr ""
 
-#: includes/class-settings.php:224
+#: includes/class-settings.php:244
 msgid "Open the Hebrew site (/he/) to visitors"
 msgstr ""
 
-#: includes/class-settings.php:226
+#: includes/class-settings.php:246
 msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
 msgstr ""
 
-#: includes/class-settings.php:230
+#: includes/class-settings.php:250
 msgid "Business details"
 msgstr ""
 
-#: includes/class-settings.php:234
+#: includes/class-settings.php:254
 msgid "Accessibility statement"
 msgstr ""
 
-#: includes/class-settings.php:235
+#: includes/class-settings.php:255
 msgid "Shown by the [shevach_accessibility_statement] shortcode, in the page language."
 msgstr ""
 
-#: includes/class-settings.php:239
+#: includes/class-settings.php:259
 msgid "Delivery page"
 msgstr ""
 
-#: includes/class-settings.php:240
+#: includes/class-settings.php:260
 msgid "Shown on the page that uses the \"Delivery\" template, with a search box. Prices come from WooCommerce > Settings > Shipping."
 msgstr ""
 
-#: includes/class-settings.php:244
+#: includes/class-settings.php:264
+msgid "Checkout and orders"
+msgstr ""
+
+#: includes/class-settings.php:269
+msgid "Language of the emails to the store"
+msgstr ""
+
+#: includes/class-settings.php:272
+msgid "Hebrew"
+msgstr ""
+
+#: includes/class-settings.php:273
+msgid "English"
+msgstr ""
+
+#: includes/class-settings.php:275
+msgid "New order and other emails to the store, with the products’ Hebrew names, whatever language the customer ordered in."
+msgstr ""
+
+#: includes/class-settings.php:279
 msgid "Store features"
 msgstr ""
 
-#: includes/class-settings.php:247
+#: includes/class-settings.php:282
 msgid "Wishlist page"
 msgstr ""
 
-#: includes/class-settings.php:255
+#: includes/class-settings.php:290
 msgid "— None (wishlist off) —"
 msgstr ""
 
-#: includes/class-settings.php:260
+#: includes/class-settings.php:295
 msgid "The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing)."
+msgstr ""
+
+#: includes/class-settings.php:310
+msgid "Neighborhoods"
+msgstr ""
+
+#: includes/class-settings.php:311
+msgid "Store pickup before the address"
+msgstr ""
+
+#: includes/class-settings.php:312
+msgid "Minimum order"
+msgstr ""
+
+#: includes/class-settings.php:319
+msgid "a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order."
 msgstr ""
 
 #. translators: %s: site name
@@ -421,7 +465,7 @@ msgstr ""
 msgid "Shown on the Hebrew site. Empty = the English name."
 msgstr ""
 
-#: includes/i18n/class-emails.php:215
+#: includes/i18n/class-emails.php:241
 msgid "Customer language:"
 msgstr ""
 
@@ -433,115 +477,145 @@ msgstr ""
 msgid "Shown on the Hebrew site. Empty = the title above."
 msgstr ""
 
-#: includes/migration/class-screen.php:119
+#: includes/migration/class-screen.php:125
 msgid "The transfer is running. It can take several minutes; reload this page to see when it is done. Do not click again."
 msgstr ""
 
-#: includes/migration/class-screen.php:125
-#: includes/migration/class-screen.php:333
+#: includes/migration/class-screen.php:131
+#: includes/migration/class-screen.php:340
 msgid "The Hebrew site is open."
 msgstr ""
 
-#: includes/migration/class-screen.php:127
+#: includes/migration/class-screen.php:133
 msgid "The transfer stopped before anything was removed, and WPML is on again: the site is as it was. The problems are listed below."
 msgstr ""
 
-#: includes/migration/class-screen.php:129
+#: includes/migration/class-screen.php:135
 msgid "The transfer stopped after changes WPML cannot take back (reviews, menus and order lines moved to the English items). WPML stays off and the Hebrew site stays closed. Fix the problems listed below and click again, or restore the backup."
 msgstr ""
 
-#: includes/migration/class-screen.php:134
+#: includes/migration/class-screen.php:140
 msgid "Details"
 msgstr ""
 
-#: includes/migration/class-screen.php:146
+#: includes/migration/class-screen.php:152
 msgid "Open"
 msgstr ""
 
-#: includes/migration/class-screen.php:146
+#: includes/migration/class-screen.php:152
 msgid "Closed (/he/ addresses show the English site)"
 msgstr ""
 
-#: includes/migration/class-screen.php:147
+#: includes/migration/class-screen.php:153
 msgid "WPML"
 msgstr ""
 
-#: includes/migration/class-screen.php:147
+#: includes/migration/class-screen.php:153
 msgid "Off"
 msgstr ""
 
-#: includes/migration/class-screen.php:149
+#: includes/migration/class-screen.php:155
 msgid "Translated items in WPML"
 msgstr ""
 
-#: includes/migration/class-screen.php:150
+#: includes/migration/class-screen.php:156
 msgid "Moved into the theme"
 msgstr ""
 
-#: includes/migration/class-screen.php:151
+#: includes/migration/class-screen.php:157
 msgid "WPML Hebrew copies still in place"
 msgstr ""
 
-#: includes/migration/class-screen.php:157
+#: includes/migration/class-screen.php:163
 msgid "Move the Hebrew from WPML and open the Hebrew site"
 msgstr ""
 
-#: includes/migration/class-screen.php:159
+#: includes/migration/class-screen.php:165
 msgid "WPML is turned off."
 msgstr ""
 
-#: includes/migration/class-screen.php:160
+#: includes/migration/class-screen.php:166
 msgid "The Hebrew names, texts, addresses and SEO of products, categories and pages are copied onto the English items; orders keep their language."
 msgstr ""
 
-#: includes/migration/class-screen.php:161
+#: includes/migration/class-screen.php:167
 msgid "Every Hebrew address is checked to stay the same. If anything is off, the transfer stops here and WPML is turned back on."
 msgstr ""
 
-#: includes/migration/class-screen.php:162
+#: includes/migration/class-screen.php:168
 msgid "Reviews, menu items, category links and order lines move from the Hebrew copies to the English items."
 msgstr ""
 
-#: includes/migration/class-screen.php:163
+#: includes/migration/class-screen.php:169
 msgid "The WPML Hebrew copies are retired: products and pages to the trash, categories deleted, with a backup file of both."
 msgstr ""
 
-#: includes/migration/class-screen.php:164
+#: includes/migration/class-screen.php:170
 msgid "The Hebrew site is opened."
 msgstr ""
 
-#: includes/migration/class-screen.php:166
+#: includes/migration/class-screen.php:172
 msgid "It can take several minutes. If the browser shows a time-out, the transfer keeps running on the server: wait a few minutes and reload this page."
 msgstr ""
 
-#: includes/migration/class-screen.php:172
+#: includes/migration/class-screen.php:178
 msgid "I took a full backup of the site (database and files) just now."
 msgstr ""
 
-#: includes/migration/class-screen.php:174
+#: includes/migration/class-screen.php:180
 msgid "Move the Hebrew and open the Hebrew site"
 msgstr ""
 
-#: includes/migration/class-screen.php:177
+#: includes/migration/class-screen.php:183
 msgid "There is no WPML data left to move. The Hebrew site can be opened in Settings > Shevach."
 msgstr ""
 
-#: includes/migration/class-screen.php:188
+#: includes/migration/class-screen.php:194
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/migration/class-screen.php:258
+#: includes/migration/class-screen.php:264
 msgid "The transfer stopped unexpectedly (server error):"
 msgstr ""
 
-#: includes/migration/class-screen.php:299
+#: includes/migration/class-screen.php:305
 msgid "The backup file cannot be written (wp-content is not writable). Nothing was changed."
 msgstr ""
 
 #. translators: %d: number of Hebrew copies
-#: includes/migration/class-screen.php:324
+#: includes/migration/class-screen.php:331
 #, php-format
 msgid "%d WPML Hebrew copies could not be removed (see the warnings above). The Hebrew site stays closed."
+msgstr ""
+
+#: includes/store/class-checkout.php:191
+msgid "Neighborhood"
+msgstr ""
+
+#. translators: 1: minimum order amount, 2: current cart subtotal, 3: amount still missing.
+#: includes/store/class-checkout.php:234
+#, php-format
+msgid "The minimum order is %1$s (not including delivery). Your cart comes to %2$s: add %3$s more."
+msgstr ""
+
+#: includes/store/class-checkout.php:319
+msgid "Please choose an available delivery method again. For delivery, choose a neighborhood we deliver to."
+msgstr ""
+
+#: includes/store/class-checkout.php:339
+msgid "Delivery method"
+msgstr ""
+
+#: includes/store/class-checkout.php:340
+msgid "Home delivery"
+msgstr ""
+
+#: includes/store/class-checkout.php:341
+msgid "Store pickup"
+msgstr ""
+
+#: includes/store/class-checkout.php:343
+msgid "Choose a neighborhood we deliver to, to see the delivery options."
 msgstr ""
 
 #: includes/store/class-labels.php:45

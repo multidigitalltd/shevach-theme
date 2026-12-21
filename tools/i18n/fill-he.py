@@ -328,6 +328,25 @@ HE = {
     "The transfer is running. It can take several minutes; reload this page to see when it is done. Do not click again.": "ההעברה רצה. זה יכול לקחת כמה דקות; יש לרענן את העמוד כדי לראות מתי היא הסתיימה. אין ללחוץ שוב.",
     "It can take several minutes. If the browser shows a time-out, the transfer keeps running on the server: wait a few minutes and reload this page.": "זה יכול לקחת כמה דקות. אם הדפדפן מציג שגיאת זמן (time-out), ההעברה ממשיכה לרוץ בשרת: יש להמתין כמה דקות ולרענן את העמוד.",
     "The transfer stopped unexpectedly (server error):": "ההעברה נעצרה באופן בלתי צפוי (שגיאת שרת):",
+    # 1.3.0: checkout rules (snippets 15, 126, 128, 129).
+    "Neighborhood": "שכונה",
+    "The minimum order is %1$s (not including delivery). Your cart comes to %2$s: add %3$s more.": "מינימום הזמנה באתר הוא %1$s (לא כולל משלוח). בעגלה כרגע %2$s, חסרים עוד %3$s.",
+    "Please choose an available delivery method again. For delivery, choose a neighborhood we deliver to.": "נא לבחור שוב שיטת אספקה זמינה. למשלוח יש לבחור שכונה באזור החלוקה.",
+    "Delivery method": "שיטת אספקה",
+    "Home delivery": "משלוח עד הבית",
+    "Store pickup": "איסוף עצמי",
+    "Choose a neighborhood we deliver to, to see the delivery options.": "בחרו שכונה באזור החלוקה כדי להציג אפשרויות משלוח.",
+    "Neighborhoods (one per line: code | English | Hebrew; the codes are the ones the shipping zones use)": "שכונות (אחת בכל שורה: קוד | אנגלית | עברית; אזורי המשלוח משתמשים בקודים האלה)",
+    "Minimum order, before delivery (0 = no minimum)": "מינימום הזמנה, לפני משלוח (0 = בלי מינימום)",
+    "Checkout and orders": "קופה והזמנות",
+    "Language of the emails to the store": "שפת המיילים לחנות",
+    "Hebrew": "עברית",
+    "English": "אנגלית",
+    "New order and other emails to the store, with the products’ Hebrew names, whatever language the customer ordered in.": "מייל \"הזמנה חדשה\" ושאר המיילים לחנות, עם השמות העבריים של המוצרים, בכל שפה שהלקוח הזמין בה.",
+    "Neighborhoods": "שכונות",
+    "Store pickup before the address": "איסוף עצמי לפני הכתובת",
+    "Minimum order": "מינימום הזמנה",
+    "a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order.": "snippet ב-Code Snippets עדיין עושה את זה, ולכן התבנית ממתינה. יש לכבות אותו שם, ואז לבדוק הזמנה מלאה.",
 }
 
 def esc(s):

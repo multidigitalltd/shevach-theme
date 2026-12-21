@@ -94,6 +94,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.fill('#billing_first_name', 'Test'); await p.fill('#billing_last_name', 'Customer');
       await p.fill('#billing_address_1', 'Ma\'avor HaMitla 5'); await p.fill('#billing_city', 'Jerusalem');
       await p.fill('#billing_postcode', '9461501'); await p.fill('#billing_phone', '0501234567');
+      await p.selectOption('#billing_state', 'IL_CUSTOM23'); // Neighborhood: required for delivery.
       await p.fill('#billing_email', 'test@example.com');
       await idle(p);
       // Shipping method titles in the page language (Hebrew: the method's "Title (Hebrew)").

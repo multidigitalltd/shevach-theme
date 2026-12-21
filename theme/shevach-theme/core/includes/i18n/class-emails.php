@@ -6,8 +6,8 @@
  * order (received, processing, completed, refunded, notes, invoice, review request) is then
  * written in it, whoever triggers it: the shopper's checkout, a payment callback, the admin
  * changing the status, the scheduler, or a resend from the order screen. Emails to the store
- * stay in the site language, also when a Hebrew checkout sends them (WooCommerce alone would
- * use the page language).
+ * are in the language set in Settings > Shevach (Hebrew by default), whatever page sent them,
+ * with the products' Hebrew names (replaces the live site's snippet 126).
  *
  * WooCommerce picks the email language before it loads the order, so the order is noted
  * when its notification starts (see watch()) and the language is applied per email.
@@ -18,6 +18,8 @@
  */
 
 namespace Shevach\Core\I18n;
+
+use Shevach\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,6 +53,18 @@ final class Emails {
 	private static array $switched = array();
 
 	/**
+	 * Store emails being written, by object id (their product names are translated).
+	 *
+	 * @var array<int, bool>
+	 */
+	private static array $store = array();
+
+	/**
+	 * Product meta with a Hebrew name for the store (the live site's own field), read first.
+	 */
+	private const STORE_NAME_META = 'shv_name_he';
+
+	/**
 	 * Hooks.
 	 */
 	public static function register(): void {
@@ -62,6 +76,15 @@ final class Emails {
 		add_filter( 'woocommerce_allow_switching_email_locale', array( self::class, 'switch_email' ), 10, 2 );
 		add_filter( 'woocommerce_allow_restoring_email_locale', array( self::class, 'restore_email' ), 10, 2 );
 		add_action( 'woocommerce_admin_order_data_after_order_details', array( self::class, 'admin_field' ) );
+		add_filter( 'woocommerce_order_item_get_name', array( self::class, 'store_item_name' ), 98, 2 );
+	}
+
+	/**
+	 * Language of the emails to the store.
+	 */
+	public static function store_lang(): string {
+		$lang = (string) Settings::get( 'store_email' );
+		return isset( Language::LANGS[ $lang ] ) ? $lang : Language::DEFAULT_LANG;
 	}
 
 	/**
@@ -164,10 +187,10 @@ final class Emails {
 			return $allow;
 		}
 		if ( ! $email->is_customer_email() ) {
-			// WooCommerce leaves store emails in the request's language: a Hebrew checkout would
-			// send the store a Hebrew "New order". Keep them in the site language.
-			if ( Language::DEFAULT_LANG !== Language::current() ) {
-				Language::switch_to( Language::DEFAULT_LANG );
+			// WooCommerce leaves store emails in the request's language: the store's choice instead.
+			self::$store[ spl_object_id( $email ) ] = true;
+			if ( self::store_lang() !== Language::current() ) {
+				Language::switch_to( self::store_lang() );
 				self::$switched[ spl_object_id( $email ) ] = true;
 			}
 			return $allow;
@@ -189,6 +212,9 @@ final class Emails {
 	 * @return mixed
 	 */
 	public static function restore_email( $allow, $email ) {
+		if ( is_object( $email ) ) {
+			unset( self::$store[ spl_object_id( $email ) ] );
+		}
 		if ( ! is_object( $email ) || empty( self::$switched[ spl_object_id( $email ) ] ) ) {
 			return $allow;
 		}
@@ -215,5 +241,27 @@ final class Emails {
 			esc_html__( 'Customer language:', 'shevach-core' ),
 			esc_html( Language::LANGS[ $lang ]['name'] )
 		);
+	}
+
+	/**
+	 * In a Hebrew email to the store, each product line reads the product's Hebrew name: the
+	 * store's own field on the variation or the product, then the Hebrew site's name. Only the
+	 * text read for the email changes, never the saved order.
+	 *
+	 * @param mixed $name Item name.
+	 * @param mixed $item Order item.
+	 * @return mixed
+	 */
+	public static function store_item_name( $name, $item ) {
+		if ( ! self::$store || 'he' !== self::store_lang() || ! $item instanceof \WC_Order_Item_Product || ! $item->get_product_id() ) {
+			return $name;
+		}
+		foreach ( array( $item->get_variation_id(), $item->get_product_id() ) as $id ) {
+			$value = $id ? get_post_meta( $id, self::STORE_NAME_META, true ) : '';
+			if ( is_string( $value ) && '' !== trim( $value ) ) {
+				return trim( $value );
+			}
+		}
+		return Content::post_value( (int) $item->get_product_id(), Content::META_TITLE ) ?? $name;
 	}
 }
