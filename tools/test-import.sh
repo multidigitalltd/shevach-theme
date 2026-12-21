@@ -31,7 +31,7 @@ foreach ( array( "about-us", "contact-us", "promotions" ) as $slug ) {
 	update_post_meta( $p->ID, "_elementor_data", "[{\"id\":\"abc\",\"elType\":\"section\"}]" );
 }
 global $wpdb;
-$wpdb->query( "DELETE FROM $wpdb->postmeta WHERE meta_key IN ( \"_shevach_import_backup\", \"_shevach_imported\" )" );
+$wpdb->query( "DELETE FROM $wpdb->postmeta WHERE meta_key IN ( \"_shevach_import_backup\", \"_shevach_imported\", \"_shevach_import_ours\" )" );
 delete_post_meta( get_page_by_path( "ch2" )->ID, "_yoast_wpseo_meta-robots-noindex" );
 // A page converted by the 1.0.0 tools and edited by the client since: not builder content.
 $a = get_page_by_path( "accessibility" );
@@ -87,6 +87,7 @@ check "second run: nothing to import"            "$($WP shevach-theme import 2>&
 check "client's homepage edit kept"              "$(ev 'echo get_option("shevach_home")["popular"]["title_en"];')" "Client title"
 
 # --- Switch away: every shared field back as it was -----------------------------------
+ev "global \$wpdb; \$wpdb->update(\$wpdb->posts, array('post_content'=>'<p>EDITED AFTER IMPORT</p>'), array('ID'=>$ABOUT)); clean_post_cache($ABOUT);" >/dev/null
 $WP theme activate twentytwentyfive >/dev/null
 check "away: about content restored"             "$(ev "echo get_post_field('post_content',$ABOUT);")" '<div class="elementor-fallback">ELEMENTOR FALLBACK about-us</div>'
 check "away: template restored"                  "$(ev "echo get_post_meta($CONTACT,'_wp_page_template',true);")" "elementor_header_footer"
@@ -99,7 +100,10 @@ check "away: no backups left"                    "$(ev 'global $wpdb; echo (int)
 # --- Back again: imported again -------------------------------------------------------
 $WP theme activate shevach-theme >/dev/null
 ev 'echo "";' >/dev/null
-check "back: page imported again"                "$(ev "echo get_post_meta($CONTACT,'_wp_page_template',true);")" "page-templates/contact.php"
+check "back: page template as in this theme"    "$(ev "echo get_post_meta($CONTACT,'_wp_page_template',true);")" "page-templates/contact.php"
+check "back: client's edit after import kept"   "$(ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
+check "back: away again restores the original"  "$($WP theme activate twentytwentyfive >/dev/null; ev "echo get_post_field('post_content',$ABOUT);"; $WP theme activate shevach-theme >/dev/null; ev 'echo "";' >/dev/null)" '<div class="elementor-fallback">ELEMENTOR FALLBACK about-us</div>'
+check "back again: the edit still kept"         "$(ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
 check "back: home page 200"                      "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")" "200"
 
 echo "== $pass passed, $fail failed"
