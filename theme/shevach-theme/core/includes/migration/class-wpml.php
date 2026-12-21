@@ -23,7 +23,6 @@ use Shevach\Core\I18n\Content;
 use Shevach\Core\I18n\Language;
 use Shevach\Core\I18n\Links;
 use Shevach\Core\I18n\Slugs;
-use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -105,23 +104,23 @@ final class Wpml {
 		}
 		unset( $item );
 
-		WP_CLI\Utils\format_items( 'table', array_values( $items ), array( 'type', self::SOURCE, self::TARGET, 'pairs', 'migrated' ) );
+		Output::table( array_values( $items ), array( 'type', self::SOURCE, self::TARGET, 'pairs', 'migrated' ) );
 
 		$only = $this->target_only();
 		if ( $only ) {
-			WP_CLI::log( '' );
-			WP_CLI::warning( sprintf( '%d Hebrew-only items (no English original). They are not migrated or removed; review them by hand:', count( $only ) ) );
-			WP_CLI\Utils\format_items( 'table', $only, array( 'element_type', 'id', 'title' ) );
+			Output::log( '' );
+			Output::warning( sprintf( '%d Hebrew-only items (no English original). They are not migrated or removed; review them by hand:', count( $only ) ) );
+			Output::table( $only, array( 'element_type', 'id', 'title' ) );
 		}
 
 		$menus = $this->menu_pairs();
 		if ( $menus ) {
-			WP_CLI::log( '' );
-			WP_CLI::log( 'Menus (English => Hebrew):' );
+			Output::log( '' );
+			Output::log( 'Menus (English => Hebrew):' );
 			foreach ( $menus as $en => $he ) {
 				$en_menu = wp_get_nav_menu_object( $en );
 				$he_menu = wp_get_nav_menu_object( $he );
-				WP_CLI::log( sprintf( '  %s (#%d) => %s (#%d)', $en_menu ? $en_menu->name : '?', $en, $he_menu ? $he_menu->name : '?', $he ) );
+				Output::log( sprintf( '  %s (#%d) => %s (#%d)', $en_menu ? $en_menu->name : '?', $en, $he_menu ? $he_menu->name : '?', $he ) );
 			}
 		}
 	}
@@ -157,15 +156,15 @@ final class Wpml {
 	public function migrate( $args, $assoc_args ): void {
 		$this->require_tables();
 		$this->require_inactive();
-		$this->dry   = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'dry-run', false );
-		$overwrite   = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'overwrite', false );
-		$orders      = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'orders', false );
+		$this->dry   = Output::flag( $assoc_args, 'dry-run' );
+		$overwrite   = Output::flag( $assoc_args, 'overwrite' );
+		$orders      = Output::flag( $assoc_args, 'orders' );
 		$this->stats = array();
 
 		wp_defer_term_counting( true );
 
 		$post_pairs = $this->post_pairs();
-		$progress   = WP_CLI\Utils\make_progress_bar( 'Posts', count( $post_pairs ) );
+		$progress   = Output::progress( 'Posts', count( $post_pairs ) );
 		foreach ( $post_pairs as $pair ) {
 			$this->migrate_post( $pair['en'], $pair['he'], $overwrite );
 			$progress->tick();
@@ -279,12 +278,12 @@ final class Wpml {
 			$this->write_csv( (string) $assoc_args['save-urls'], $urls );
 		}
 
-		WP_CLI::log( sprintf( 'Checked %d pairs, %d Hebrew copies still in place, %d URLs.', count( $this->post_pairs() ) + count( $this->term_pairs() ), $copies, count( $urls ) ) );
+		Output::log( sprintf( 'Checked %d pairs, %d Hebrew copies still in place, %d URLs.', count( $this->post_pairs() ) + count( $this->term_pairs() ), $copies, count( $urls ) ) );
 		if ( $failures ) {
-			WP_CLI\Utils\format_items( 'table', array_map( static fn( $f ) => array_combine( array( 'check', 'item', 'problem' ), $f ), $failures ), array( 'check', 'item', 'problem' ) );
-			WP_CLI::error( sprintf( '%d problems.', count( $failures ) ) );
+			Output::table( array_map( static fn( $f ) => array_combine( array( 'check', 'item', 'problem' ), $f ), $failures ), array( 'check', 'item', 'problem' ) );
+			Output::error( sprintf( '%d problems.', count( $failures ) ) );
 		}
-		WP_CLI::success( 0 === $copies ? 'All good. The Hebrew copies are retired.' : 'All good. Ready for cleanup.' );
+		Output::success( 0 === $copies ? 'All good. The Hebrew copies are retired.' : 'All good. Ready for cleanup.' );
 	}
 
 	/**
@@ -320,15 +319,15 @@ final class Wpml {
 	public function cleanup( $args, $assoc_args ): void {
 		$this->require_tables();
 		$this->require_inactive();
-		$this->dry = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'dry-run', false );
-		if ( ! $this->dry && 'production' === wp_get_environment_type() && ! WP_CLI\Utils\get_flag_value( $assoc_args, 'allow-production', false ) ) {
-			WP_CLI::error( 'This is production. Run it on staging first; on launch day add --allow-production.' );
+		$this->dry = Output::flag( $assoc_args, 'dry-run' );
+		if ( ! $this->dry && 'production' === wp_get_environment_type() && ! Output::flag( $assoc_args, 'allow-production' ) ) {
+			Output::error( 'This is production. Run it on staging first; on launch day add --allow-production.' );
 		}
 
 		$posts = array();
 		foreach ( $this->post_pairs() as $pair ) {
 			if ( (int) get_post_meta( $pair['en'], self::POST_LINK, true ) !== $pair['he'] ) {
-				WP_CLI::error( "Post #{$pair['en']} is not migrated. Run wp shevach wpml migrate first." );
+				Output::error( "Post #{$pair['en']} is not migrated. Run wp shevach wpml migrate first." );
 			}
 			$he = $this->raw_post( $pair['he'] );
 			if ( $he && 'trash' !== $he->post_status ) {
@@ -338,7 +337,7 @@ final class Wpml {
 		$terms = array();
 		foreach ( $this->term_pairs() as $pair ) {
 			if ( (int) get_term_meta( $pair['en'], self::TERM_LINK, true ) !== $pair['he'] ) {
-				WP_CLI::error( "Term #{$pair['en']} is not migrated. Run wp shevach wpml migrate first." );
+				Output::error( "Term #{$pair['en']} is not migrated. Run wp shevach wpml migrate first." );
 			}
 			$he = $this->raw_term( $pair['he'] );
 			if ( $he ) {
@@ -347,10 +346,10 @@ final class Wpml {
 		}
 		$left = array_filter( $this->references() );
 		if ( $left ) {
-			WP_CLI::error( 'Some items still point at Hebrew copies: ' . wp_json_encode( $left ) . '. Run migrate (with --orders for orders) first.' );
+			Output::error( 'Some items still point at Hebrew copies: ' . wp_json_encode( $left ) . '. Run migrate (with --orders for orders) first.' );
 		}
 
-		WP_CLI::log( sprintf( 'Hebrew copies to retire: %d posts (to trash), %d terms (deleted).', count( $posts ), count( $terms ) ) );
+		Output::log( sprintf( 'Hebrew copies to retire: %d posts (to trash), %d terms (deleted).', count( $posts ), count( $terms ) ) );
 		if ( $this->dry ) {
 			$list = array();
 			foreach ( $posts as $post ) {
@@ -367,21 +366,21 @@ final class Wpml {
 					'title' => $term->name,
 				);
 			}
-			WP_CLI\Utils\format_items( 'table', $list, array( 'kind', 'id', 'title' ) );
-			WP_CLI::success( 'Dry run: nothing was removed.' );
+			Output::table( $list, array( 'kind', 'id', 'title' ) );
+			Output::success( 'Dry run: nothing was removed.' );
 			return;
 		}
 		if ( ! $posts && ! $terms ) {
-			WP_CLI::success( 'Nothing to clean up.' );
+			Output::success( 'Nothing to clean up.' );
 			return;
 		}
-		WP_CLI::confirm( 'Retire these Hebrew copies? (database backup taken?)', $assoc_args );
+		Output::confirm( 'Retire these Hebrew copies? (database backup taken?)', $assoc_args );
 
 		$file = ! empty( $assoc_args['backup'] )
 			? (string) $assoc_args['backup']
 			: WP_CONTENT_DIR . '/shevach-wpml-backup-' . gmdate( 'Ymd-His' ) . '-' . wp_generate_password( 12, false ) . '.json';
 		$this->write_backup( $file, $posts, $terms );
-		WP_CLI::log( "Backup: {$file} (download it and delete it from the server)." );
+		Output::log( "Backup: {$file} (download it and delete it from the server)." );
 
 		wp_defer_term_counting( true );
 		$trashed = 0;
@@ -391,7 +390,7 @@ final class Wpml {
 			if ( wp_trash_post( $post->ID ) ) {
 				++$trashed;
 			} else {
-				WP_CLI::warning( "Could not trash {$post->post_type} #{$post->ID}." );
+				Output::warning( "Could not trash {$post->post_type} #{$post->ID}." );
 			}
 		}
 		$deleted = 0;
@@ -400,13 +399,51 @@ final class Wpml {
 			if ( true === $result ) {
 				++$deleted;
 			} else {
-				WP_CLI::warning( "Could not delete {$term->taxonomy} #{$term->term_id} (default term?)." );
+				Output::warning( "Could not delete {$term->taxonomy} #{$term->term_id} (default term?)." );
 			}
 		}
 		wp_defer_term_counting( false );
 		wp_cache_flush();
 
-		WP_CLI::success( sprintf( 'Trashed %d posts, deleted %d terms. Run wp shevach wpml verify, then flush caches.', $trashed, $deleted ) );
+		Output::success( sprintf( 'Trashed %d posts, deleted %d terms. Run wp shevach wpml verify, then flush caches.', $trashed, $deleted ) );
+	}
+
+	/**
+	 * Counts for the admin screen: WPML pairs, how many are migrated, Hebrew copies still in
+	 * place.
+	 *
+	 * @return array{tables: bool, pairs: int, migrated: int, copies: int}
+	 */
+	public function summary(): array {
+		$out = array(
+			'tables'   => $this->table_exists( $this->table() ),
+			'pairs'    => 0,
+			'migrated' => 0,
+			'copies'   => 0,
+		);
+		if ( ! $out['tables'] ) {
+			return $out;
+		}
+		foreach ( $this->post_pairs() as $pair ) {
+			++$out['pairs'];
+			if ( (int) get_post_meta( $pair['en'], self::POST_LINK, true ) === $pair['he'] ) {
+				++$out['migrated'];
+			}
+			$he = $this->raw_post( $pair['he'] );
+			if ( $he && 'trash' !== $he->post_status ) {
+				++$out['copies'];
+			}
+		}
+		foreach ( $this->term_pairs() as $pair ) {
+			++$out['pairs'];
+			if ( (int) get_term_meta( $pair['en'], self::TERM_LINK, true ) === $pair['he'] ) {
+				++$out['migrated'];
+			}
+			if ( $this->raw_term( $pair['he'] ) ) {
+				++$out['copies'];
+			}
+		}
+		return $out;
 	}
 
 	/*
@@ -1118,7 +1155,7 @@ final class Wpml {
 	 */
 	private function require_tables(): void {
 		if ( ! $this->table_exists( $this->table() ) ) {
-			WP_CLI::error( 'No WPML data on this site (table ' . $this->table() . ' not found).' );
+			Output::error( 'No WPML data on this site (table ' . $this->table() . ' not found).' );
 		}
 	}
 
@@ -1127,7 +1164,7 @@ final class Wpml {
 	 */
 	private function require_inactive(): void {
 		if ( defined( 'ICL_SITEPRESS_VERSION' ) || defined( 'WCML_VERSION' ) ) {
-			WP_CLI::error( 'Deactivate WPML (and WooCommerce Multilingual, String Translation) first: wp plugin deactivate sitepress-multilingual-cms woocommerce-multilingual wpml-string-translation' );
+			Output::error( 'Deactivate WPML (and WooCommerce Multilingual, String Translation) first: wp plugin deactivate sitepress-multilingual-cms woocommerce-multilingual wpml-string-translation' );
 		}
 	}
 
@@ -1156,11 +1193,11 @@ final class Wpml {
 			);
 		}
 		if ( $items ) {
-			WP_CLI\Utils\format_items( 'table', $items, array( 'change', 'count' ) );
+			Output::table( $items, array( 'change', 'count' ) );
 		} else {
-			WP_CLI::log( 'Nothing to change.' );
+			Output::log( 'Nothing to change.' );
 		}
-		WP_CLI::success( $message );
+		Output::success( $message );
 	}
 
 	/**
@@ -1175,9 +1212,9 @@ final class Wpml {
 			$lines[] = implode( ',', array_map( static fn( string $u ): string => '"' . str_replace( '"', '""', $u ) . '"', $row ) );
 		}
 		if ( false === file_put_contents( $file, implode( "\n", $lines ) . "\n" ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-			WP_CLI::error( "Could not write {$file}." );
+			Output::error( "Could not write {$file}." );
 		}
-		WP_CLI::log( "URLs written to {$file}." );
+		Output::log( "URLs written to {$file}." );
 	}
 
 	/**
@@ -1208,7 +1245,7 @@ final class Wpml {
 		}
 		$json = wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		if ( ! $json || false === file_put_contents( $file, $json ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-			WP_CLI::error( "Could not write the backup to {$file}. Nothing was removed." );
+			Output::error( "Could not write the backup to {$file}. Nothing was removed." );
 		}
 		chmod( $file, 0600 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
 	}

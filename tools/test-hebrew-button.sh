@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Tools > Hebrew site, end to end over HTTP, as an administrator clicks it:
+# a WPML-style site (fixture) with a stand-in WPML plugin active; the button without the
+# backup box does nothing; a run that fails before retiring leaves the site as it was and
+# turns WPML back on; a good run moves the Hebrew, retires the copies, opens /he/.
+# Backs up the DB first and restores it at the end.
+# Usage: tools/test-hebrew-button.sh [BASE_URL]
+set -u
+BASE="${1:-http://localhost:8080}"
+WP="${WP:-wp --allow-root --path=/home/user/wp-local/public}"
+DIR="$(cd "$(dirname "$0")" && pwd)"
+CONTENT="$($WP eval 'echo WP_CONTENT_DIR;')"
+TMP="$(mktemp -d)"
+FAKE="wpml-test-stand-in/wpml-test-stand-in.php"
+MU="$CONTENT/mu-plugins/shevach-test-fail.php"
+pass=0; fail=0
+ok()  { pass=$((pass+1)); echo "PASS  $1"; }
+bad() { fail=$((fail+1)); echo "FAIL  $1"; }
+check() { if eval "$2"; then ok "$1"; else bad "$1"; return 1; fi; }
+
+$WP db export "$TMP/before.sql" --quiet || { echo "DB backup failed"; exit 1; }
+ls "$CONTENT"/shevach-wpml-backup-*.json 2>/dev/null >"$TMP/old-backups.txt"
+restore() {
+  rm -rf "$CONTENT/plugins/wpml-test-stand-in" "$MU"
+  for f in "$CONTENT"/shevach-wpml-backup-*.json; do [ -e "$f" ] && ! grep -qxF "$f" "$TMP/old-backups.txt" && rm -f "$f"; done
+  $WP db query "DROP TABLE IF EXISTS $($WP db prefix)icl_translations, $($WP db prefix)icl_strings, $($WP db prefix)icl_string_translations"
+  $WP db import "$TMP/before.sql" --quiet && $WP cache flush --quiet && $WP rewrite flush --quiet && echo "DB restored."; rm -rf "$TMP"
+}
+trap restore EXIT
+
+# A stand-in for WPML: loaded, it defines the constant the migration refuses to run under.
+mkdir -p "$CONTENT/plugins/wpml-test-stand-in" "$CONTENT/mu-plugins"
+cat >"$CONTENT/plugins/$FAKE" <<'PHP'
+<?php
+/**
+ * Plugin Name: WPML test stand-in
+ */
+defined( 'ICL_SITEPRESS_VERSION' ) || define( 'ICL_SITEPRESS_VERSION', '0-test' );
+PHP
+# Makes the run fail at its first step (as if WooCommerce Multilingual were still loaded).
+cat >"$MU" <<'PHP'
+<?php
+if ( get_option( 'shevach_test_force_fail' ) && ! defined( 'WCML_VERSION' ) ) {
+	define( 'WCML_VERSION', '0-test' );
+}
+PHP
+
+echo "== A WPML-style site"
+$WP eval-file "$DIR/migration/make-wpml-fixture.php" "$TMP/expected.json" >/dev/null 2>&1 && ok "fixture" || bad "fixture"
+$WP plugin activate wpml-test-stand-in --quiet && ok "stand-in WPML active" || bad "stand-in WPML active"
+$WP option patch update shevach_core_settings he_public false --format=json >/dev/null
+
+mapfile -t S < <($WP eval-file "$DIR/migration/admin-session.php" shevach_wpml_transfer)
+COOKIE="${S[0]}; ${S[1]}"
+NONCE="${S[2]}"
+page() { curl -s -b "$COOKIE" "$BASE/wp-admin/tools.php?page=shevach-hebrew"; }
+active() { $WP eval 'echo is_plugin_active("'"$FAKE"'") ? "yes" : "no";'; }
+result() { $WP option get shevach_wpml_transfer_result --format=json 2>/dev/null; }
+copies() { $WP eval 'echo (new Shevach\Core\Migration\Wpml())->summary()["copies"];'; }
+start() { # [backup_taken]  -> prints the Location header
+  curl -s -o /dev/null -w '%{redirect_url}' -b "$COOKIE" \
+    --data-urlencode "action=shevach_wpml_transfer" --data-urlencode "step=start" \
+    --data-urlencode "_wpnonce=$NONCE" --data-urlencode "_wp_http_referer=/wp-admin/tools.php?page=shevach-hebrew" \
+    ${1:+--data-urlencode "backup_taken=1"} "$BASE/wp-admin/admin-post.php"
+}
+
+page >"$TMP/page.html"
+check "screen lists the WPML items"     "grep -q 'Translated items in WPML' '$TMP/page.html'"
+check "screen offers the button"        "grep -q 'name=\"backup_taken\"' '$TMP/page.html'"
+check "screen says the Hebrew is closed" "grep -q 'Closed (/he/' '$TMP/page.html'"
+before=$(copies)
+check "Hebrew copies before ($before)"  "[ '$before' -gt 0 ]"
+
+echo "== Without the backup box nothing happens"
+loc=$(start)
+check "sent back to the screen"         "[[ '$loc' == *'page=shevach-hebrew'* ]]"
+check "WPML still on"                   "[ \"\$(active)\" = yes ]"
+
+echo "== A run that stops before retiring"
+$WP option update shevach_test_force_fail 1 --quiet
+loc=$(start 1)
+check "step 1 hands over to step 2"     "[[ '$loc' == *'step=run'* ]]"
+check "step 1 turned WPML off"          "[ \"\$(active)\" = no ]"
+curl -s -o /dev/null -b "$COOKIE" "$loc"
+r=$(result)
+check "result: not ok, nothing retired" "echo '$r' | grep -q '\"ok\":false' && echo '$r' | grep -q '\"retired\":false'"
+check "WPML turned back on"             "[ \"\$(active)\" = yes ]"
+check "copies untouched ($(copies))"    "[ \"\$(copies)\" = '$before' ]"
+check "Hebrew still closed"             "[ \"\$($WP eval 'echo Shevach\\Core\\Settings::he_public() ? 1 : 0;')\" = 0 ]"
+page >"$TMP/page.html"
+check "screen says the site is as it was" "grep -q 'the site is as it was' '$TMP/page.html'"
+$WP option delete shevach_test_force_fail --quiet
+
+echo "== One run at a time"
+$WP option update shevach_wpml_transfer.lock "$(date +%s)" --quiet
+page >"$TMP/page.html"
+check "screen says it is running"       "grep -q 'The transfer is running' '$TMP/page.html'"
+check "no button while it runs"         "! grep -q 'name=\"backup_taken\"' '$TMP/page.html'"
+start 1 >/dev/null
+check "a click while it runs does nothing" "[ \"\$(active)\" = yes ]"
+$WP option delete shevach_wpml_transfer.lock --quiet
+
+echo "== The real run"
+loc=$(start 1)
+check "step 1 hands over to step 2"     "[[ '$loc' == *'step=run'* ]]"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$COOKIE" "${loc/_wpnonce=/_wpnonce=x}")
+check "step 2 refuses a bad nonce ($code)" "[ '$code' = 403 ]"
+t0=$(date +%s)
+code=$(curl -s -o "$TMP/run.html" -w '%{http_code}' -b "$COOKIE" "$loc")
+echo "      step 2 took $(( $(date +%s) - t0 ))s"
+r=$(result)
+check "step 2 answers 302 ($code)"      "[ '$code' = 302 ]" || { head -c 600 "$TMP/run.html"; echo "$r" | head -c 1500; }
+check "result: ok"                      "echo '$r' | grep -q '\"ok\":true'" || echo "$r" | head -c 3000
+check "WPML stays off"                  "[ \"\$(active)\" = no ]"
+check "copies retired"                  "[ \"\$(copies)\" = 0 ]"
+$WP eval-file "$DIR/migration/check-wpml.php" "$TMP/expected.json" cleaned >"$TMP/out.txt" 2>&1 && ok "values and copies as expected" || { bad "values and copies as expected"; tail -5 "$TMP/out.txt"; }
+check "backup file written"             "ls '$CONTENT'/shevach-wpml-backup-*.json 2>/dev/null | grep -qvxF -f '$TMP/old-backups.txt'"
+check "Hebrew open"                     "[ \"\$($WP eval 'echo Shevach\\Core\\Settings::he_public() ? 1 : 0;')\" = 1 ]"
+page >"$TMP/page.html"
+check "screen says the Hebrew site is open" "grep -A2 'notice-success' '$TMP/page.html' | grep -q 'The Hebrew site is open.'"
+check "screen offers no button now"     "! grep -q 'name=\"backup_taken\"' '$TMP/page.html'"
+check "/he/ answers in Hebrew"          "curl -s '$BASE/he/' | grep -q 'lang=\"he-IL\"'"
+
+$WP option patch update shevach_core_settings he_public false --format=json >/dev/null
+echo
+echo "hebrew-button: $pass passed, $fail failed"
+[ $fail = 0 ]

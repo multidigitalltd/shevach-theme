@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T12:18:43+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:46:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -109,6 +109,10 @@ msgid "Shevach"
 msgstr ""
 
 #: includes/class-settings.php:220
+#: includes/migration/class-screen.php:62
+#: includes/migration/class-screen.php:63
+#: includes/migration/class-screen.php:114
+#: includes/migration/class-screen.php:144
 msgid "Hebrew site"
 msgstr ""
 
@@ -427,6 +431,103 @@ msgstr ""
 
 #: includes/i18n/class-shipping.php:58
 msgid "Shown on the Hebrew site. Empty = the title above."
+msgstr ""
+
+#: includes/migration/class-screen.php:117
+msgid "The transfer is running. It can take several minutes; reload this page to see when it is done. Do not click again."
+msgstr ""
+
+#: includes/migration/class-screen.php:123
+#: includes/migration/class-screen.php:316
+msgid "The Hebrew site is open."
+msgstr ""
+
+#: includes/migration/class-screen.php:125
+msgid "The transfer stopped before anything was removed, and WPML is on again: the site is as it was. The problems are listed below."
+msgstr ""
+
+#: includes/migration/class-screen.php:127
+msgid "The transfer stopped after the WPML copies were retired. The Hebrew site stays closed; the problems are listed below."
+msgstr ""
+
+#: includes/migration/class-screen.php:132
+msgid "Details"
+msgstr ""
+
+#: includes/migration/class-screen.php:144
+msgid "Open"
+msgstr ""
+
+#: includes/migration/class-screen.php:144
+msgid "Closed (/he/ addresses show the English site)"
+msgstr ""
+
+#: includes/migration/class-screen.php:145
+msgid "WPML"
+msgstr ""
+
+#: includes/migration/class-screen.php:145
+msgid "Off"
+msgstr ""
+
+#: includes/migration/class-screen.php:147
+msgid "Translated items in WPML"
+msgstr ""
+
+#: includes/migration/class-screen.php:148
+msgid "Moved into the theme"
+msgstr ""
+
+#: includes/migration/class-screen.php:149
+msgid "WPML Hebrew copies still in place"
+msgstr ""
+
+#: includes/migration/class-screen.php:155
+msgid "Move the Hebrew from WPML and open the Hebrew site"
+msgstr ""
+
+#: includes/migration/class-screen.php:157
+msgid "WPML is turned off."
+msgstr ""
+
+#: includes/migration/class-screen.php:158
+msgid "The Hebrew names, texts, addresses and SEO of products, categories and pages are copied onto the English items; orders keep their language."
+msgstr ""
+
+#: includes/migration/class-screen.php:159
+msgid "Every Hebrew address is checked to stay the same. If anything is off, the transfer stops here and WPML is turned back on."
+msgstr ""
+
+#: includes/migration/class-screen.php:160
+msgid "The WPML Hebrew copies are retired: products and pages to the trash, categories deleted, with a backup file of both."
+msgstr ""
+
+#: includes/migration/class-screen.php:161
+msgid "The Hebrew site is opened."
+msgstr ""
+
+#: includes/migration/class-screen.php:163
+msgid "It can take several minutes. If the browser shows a time-out, the transfer keeps running on the server: wait a few minutes and reload this page."
+msgstr ""
+
+#: includes/migration/class-screen.php:169
+msgid "I took a full backup of the site (database and files) just now."
+msgstr ""
+
+#: includes/migration/class-screen.php:171
+msgid "Move the Hebrew and open the Hebrew site"
+msgstr ""
+
+#: includes/migration/class-screen.php:174
+msgid "There is no WPML data left to move. The Hebrew site can be opened in Settings > Shevach."
+msgstr ""
+
+#: includes/migration/class-screen.php:185
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: includes/migration/class-screen.php:255
+msgid "The transfer stopped unexpectedly (server error):"
 msgstr ""
 
 #: includes/store/class-labels.php:45

@@ -9,7 +9,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T12:18:43+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:46:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -27,35 +27,35 @@ msgstr "טלפון נייד (עמוד צרו קשר)"
 
 #: includes/class-settings.php:60
 msgid "Public email"
-msgstr ""
+msgstr "דוא\"ל ציבורי"
 
 #: includes/class-settings.php:61
 msgid "Address (English)"
-msgstr ""
+msgstr "כתובת (אנגלית)"
 
 #: includes/class-settings.php:62
 msgid "Address (Hebrew)"
-msgstr ""
+msgstr "כתובת (עברית)"
 
 #: includes/class-settings.php:63
 msgid "Map / Waze link"
-msgstr ""
+msgstr "קישור למפה / Waze"
 
 #: includes/class-settings.php:64
 msgid "WhatsApp number (international, digits only)"
-msgstr ""
+msgstr "מספר וואטסאפ (בפורמט בינלאומי, ספרות בלבד)"
 
 #: includes/class-settings.php:65
 msgid "Contact form recipient (empty = site admin email)"
-msgstr ""
+msgstr "נמען טופס יצירת הקשר (ריק = דוא\"ל מנהל האתר)"
 
 #: includes/class-settings.php:66
 msgid "WhatsApp opening message (English; {url} = the page address)"
-msgstr ""
+msgstr "הודעת פתיחה בוואטסאפ (אנגלית; {url} = כתובת העמוד)"
 
 #: includes/class-settings.php:67
 msgid "WhatsApp opening message (Hebrew)"
-msgstr ""
+msgstr "הודעת פתיחה בוואטסאפ (עברית)"
 
 #: includes/class-settings.php:68
 msgid "Opening hours (English, one line per row)"
@@ -104,27 +104,31 @@ msgstr "אזורי משלוח (אחד בכל שורה, בשני השמות, למ
 #: includes/class-settings.php:198
 #: includes/class-settings.php:215
 msgid "Shevach settings"
-msgstr ""
+msgstr "הגדרות שבח"
 
 #: includes/class-settings.php:199
 msgid "Shevach"
-msgstr ""
+msgstr "שבח"
 
 #: includes/class-settings.php:220
+#: includes/migration/class-screen.php:62
+#: includes/migration/class-screen.php:63
+#: includes/migration/class-screen.php:114
+#: includes/migration/class-screen.php:144
 msgid "Hebrew site"
-msgstr ""
+msgstr "האתר העברי"
 
 #: includes/class-settings.php:224
 msgid "Open the Hebrew site (/he/) to visitors"
-msgstr ""
+msgstr "פתיחת האתר העברי (/he/) לגולשים"
 
 #: includes/class-settings.php:226
 msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
-msgstr ""
+msgstr "כל עוד הוא סגור, גולשים בכתובות /he/ מועברים לעמוד באנגלית. מנהלי החנות עדיין יכולים לצפות בעברית."
 
 #: includes/class-settings.php:230
 msgid "Business details"
-msgstr ""
+msgstr "פרטי העסק"
 
 #: includes/class-settings.php:234
 msgid "Accessibility statement"
@@ -152,11 +156,11 @@ msgstr "עמוד רשימת המשאלות"
 
 #: includes/class-settings.php:255
 msgid "— None (wishlist off) —"
-msgstr ""
+msgstr "— ללא (רשימת המשאלות כבויה) —"
 
 #: includes/class-settings.php:260
 msgid "The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing)."
-msgstr ""
+msgstr "העמוד שמציג את המוצרים שהגולש שמר. התוכן שלו צריך לכלול את הקוד המקוצר [shevach_wishlist] (נוסף אוטומטית אם חסר)."
 
 #. translators: %s: site name
 #: includes/contact/class-form.php:167
@@ -359,43 +363,43 @@ msgstr "מפנה אל: %s"
 
 #: includes/i18n/class-admin.php:37
 msgid "Hebrew (עברית)"
-msgstr ""
+msgstr "עברית"
 
 #: includes/i18n/class-admin.php:57
 msgid "Title"
-msgstr ""
+msgstr "כותרת"
 
 #: includes/i18n/class-admin.php:61
 msgid "URL slug"
-msgstr ""
+msgstr "כתובת (slug)"
 
 #: includes/i18n/class-admin.php:63
 msgid "Used in the Hebrew URL. Empty = same as English."
-msgstr ""
+msgstr "משמש בכתובת העברית. ריק = כמו באנגלית."
 
 #: includes/i18n/class-admin.php:66
 msgid "Short description"
-msgstr ""
+msgstr "תיאור קצר"
 
 #: includes/i18n/class-admin.php:66
 msgid "Excerpt"
-msgstr ""
+msgstr "תקציר"
 
 #: includes/i18n/class-admin.php:69
 msgid "Content"
-msgstr ""
+msgstr "תוכן"
 
 #: includes/i18n/class-admin.php:83
 msgid "SEO title"
-msgstr ""
+msgstr "כותרת SEO"
 
 #: includes/i18n/class-admin.php:87
 msgid "SEO description"
-msgstr ""
+msgstr "תיאור SEO"
 
 #: includes/i18n/class-admin.php:90
 msgid "Empty fields show the English text on the Hebrew site."
-msgstr ""
+msgstr "שדות ריקים מציגים את הטקסט באנגלית באתר העברי."
 
 #: includes/i18n/class-admin.php:159
 #: includes/i18n/class-admin.php:184
@@ -407,12 +411,12 @@ msgstr "שם בעברית"
 #: includes/i18n/class-admin.php:163
 #: includes/i18n/class-admin.php:188
 msgid "Hebrew slug"
-msgstr ""
+msgstr "כתובת (slug) בעברית"
 
 #: includes/i18n/class-admin.php:167
 #: includes/i18n/class-admin.php:192
 msgid "Hebrew description"
-msgstr ""
+msgstr "תיאור בעברית"
 
 #: includes/i18n/class-attributes.php:91
 #: includes/i18n/class-attributes.php:110
@@ -430,6 +434,103 @@ msgstr "כותרת (עברית)"
 #: includes/i18n/class-shipping.php:58
 msgid "Shown on the Hebrew site. Empty = the title above."
 msgstr "מוצג באתר העברי. ריק = הכותרת שלמעלה."
+
+#: includes/migration/class-screen.php:117
+msgid "The transfer is running. It can take several minutes; reload this page to see when it is done. Do not click again."
+msgstr "ההעברה רצה. זה יכול לקחת כמה דקות; יש לרענן את העמוד כדי לראות מתי היא הסתיימה. אין ללחוץ שוב."
+
+#: includes/migration/class-screen.php:123
+#: includes/migration/class-screen.php:316
+msgid "The Hebrew site is open."
+msgstr "האתר העברי פתוח."
+
+#: includes/migration/class-screen.php:125
+msgid "The transfer stopped before anything was removed, and WPML is on again: the site is as it was. The problems are listed below."
+msgstr "ההעברה נעצרה לפני שהוסר משהו, ו-WPML הופעל מחדש: האתר כפי שהיה. הבעיות מפורטות למטה."
+
+#: includes/migration/class-screen.php:127
+msgid "The transfer stopped after the WPML copies were retired. The Hebrew site stays closed; the problems are listed below."
+msgstr "ההעברה נעצרה אחרי שהעותקים של WPML הוסרו. האתר העברי נשאר סגור; הבעיות מפורטות למטה."
+
+#: includes/migration/class-screen.php:132
+msgid "Details"
+msgstr "פרטים"
+
+#: includes/migration/class-screen.php:144
+msgid "Open"
+msgstr "פתוח"
+
+#: includes/migration/class-screen.php:144
+msgid "Closed (/he/ addresses show the English site)"
+msgstr "סגור (כתובות /he/ מציגות את האתר באנגלית)"
+
+#: includes/migration/class-screen.php:145
+msgid "WPML"
+msgstr "WPML"
+
+#: includes/migration/class-screen.php:145
+msgid "Off"
+msgstr "כבוי"
+
+#: includes/migration/class-screen.php:147
+msgid "Translated items in WPML"
+msgstr "פריטים מתורגמים ב-WPML"
+
+#: includes/migration/class-screen.php:148
+msgid "Moved into the theme"
+msgstr "הועברו לתבנית"
+
+#: includes/migration/class-screen.php:149
+msgid "WPML Hebrew copies still in place"
+msgstr "עותקים עבריים של WPML שעדיין קיימים"
+
+#: includes/migration/class-screen.php:155
+msgid "Move the Hebrew from WPML and open the Hebrew site"
+msgstr "העברת העברית מ-WPML ופתיחת האתר העברי"
+
+#: includes/migration/class-screen.php:157
+msgid "WPML is turned off."
+msgstr "WPML מכובה."
+
+#: includes/migration/class-screen.php:158
+msgid "The Hebrew names, texts, addresses and SEO of products, categories and pages are copied onto the English items; orders keep their language."
+msgstr "השמות, הטקסטים, הכתובות וה-SEO בעברית של מוצרים, קטגוריות ועמודים מועתקים אל הפריטים באנגלית; הזמנות שומרות על השפה שלהן."
+
+#: includes/migration/class-screen.php:159
+msgid "Every Hebrew address is checked to stay the same. If anything is off, the transfer stops here and WPML is turned back on."
+msgstr "כל כתובת בעברית נבדקת שנשארה זהה. אם משהו לא תקין, ההעברה נעצרת כאן ו-WPML מופעל מחדש."
+
+#: includes/migration/class-screen.php:160
+msgid "The WPML Hebrew copies are retired: products and pages to the trash, categories deleted, with a backup file of both."
+msgstr "העותקים העבריים של WPML מוסרים: מוצרים ועמודים לפח, קטגוריות נמחקות, עם קובץ גיבוי של שניהם."
+
+#: includes/migration/class-screen.php:161
+msgid "The Hebrew site is opened."
+msgstr "האתר העברי נפתח."
+
+#: includes/migration/class-screen.php:163
+msgid "It can take several minutes. If the browser shows a time-out, the transfer keeps running on the server: wait a few minutes and reload this page."
+msgstr "זה יכול לקחת כמה דקות. אם הדפדפן מציג שגיאת זמן (time-out), ההעברה ממשיכה לרוץ בשרת: יש להמתין כמה דקות ולרענן את העמוד."
+
+#: includes/migration/class-screen.php:169
+msgid "I took a full backup of the site (database and files) just now."
+msgstr "לקחתי עכשיו גיבוי מלא של האתר (מסד נתונים וקבצים)."
+
+#: includes/migration/class-screen.php:171
+msgid "Move the Hebrew and open the Hebrew site"
+msgstr "העברת העברית ופתיחת האתר העברי"
+
+#: includes/migration/class-screen.php:174
+msgid "There is no WPML data left to move. The Hebrew site can be opened in Settings > Shevach."
+msgstr "לא נשארו נתוני WPML להעברה. אפשר לפתוח את האתר העברי בהגדרות > שבח."
+
+#: includes/migration/class-screen.php:185
+msgid "Sorry, you are not allowed to do that."
+msgstr "אין לך הרשאה לבצע פעולה זו."
+
+#: includes/migration/class-screen.php:255
+msgid "The transfer stopped unexpectedly (server error):"
+msgstr "ההעברה נעצרה באופן בלתי צפוי (שגיאת שרת):"
 
 #: includes/store/class-labels.php:45
 msgid "Green"
@@ -449,7 +550,7 @@ msgstr "תווית מוצר (אנגלית)"
 
 #: includes/store/class-labels.php:62
 msgid "Short text shown on the product image, e.g. \"New\". Leave empty for none."
-msgstr ""
+msgstr "טקסט קצר שמוצג על תמונת המוצר, למשל \"חדש\". ריק = ללא."
 
 #: includes/store/class-labels.php:70
 msgid "Product label (Hebrew)"
@@ -457,7 +558,7 @@ msgstr "תווית מוצר (עברית)"
 
 #: includes/store/class-labels.php:71
 msgid "Shown on the Hebrew site. Falls back to the English label."
-msgstr ""
+msgstr "מוצג באתר העברי. אם ריק, מוצגת התווית באנגלית."
 
 #: includes/store/class-labels.php:82
 msgid "Label colour"
@@ -471,7 +572,7 @@ msgstr "אזל מהמלאי"
 #: includes/store/class-labels.php:149
 #, php-format
 msgid "-%d%%"
-msgstr ""
+msgstr "-%d%%"
 
 #. translators: %d: discount percentage
 #: includes/store/class-labels.php:149
