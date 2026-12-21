@@ -1,0 +1,10 @@
+/* WhatsApp button (Shevach Core). Opposite corner to the floating cart. */
+.wa-float {
+  position: fixed; inset-block-end: 20px; inset-inline-end: 20px; z-index: 30;
+  display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%;
+  background: #1f7a4d; color: #fff; box-shadow: 0 2px 12px rgb(0 0 0 / 20%);
+  transition: transform 0.2s var(--ease), inset-block-end 0.25s var(--ease);
+}
+.wa-float svg { inline-size: 30px; block-size: 30px; fill: currentColor; }
+.wa-float:hover { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } .wa-float:hover { transform: none; } }

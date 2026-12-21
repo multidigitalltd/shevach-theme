@@ -1,7 +1,8 @@
 /**
  * Site-wide behaviour (vanilla JS, no jQuery). Loaded with defer.
  * - Off-canvas menu (<dialog>) with tabs and sub-category disclosures.
- * - Cart count badge (only when WooCommerce says the cart has items).
+ * - Cart count badge (only when WooCommerce says the cart has items) and side cart loader.
+ * - Live search.
  */
 document.documentElement.classList.add('js');
 
@@ -78,31 +79,98 @@ document.documentElement.classList.add('js');
   });
 })();
 
-/* ---- Cart count ---- */
+/* ---- Cart: count badge, side cart loader ---- */
 (function () {
   var badges = document.querySelectorAll('[data-cart-count]');
-  if (!badges.length || document.cookie.indexOf('woocommerce_items_in_cart=1') === -1 || !window.fetch) {
-    return;
-  }
-  var root = (document.querySelector('link[rel="https://api.w.org/"]') || {}).href || '/wp-json/';
-  fetch(root.replace(/\/?$/, '/') + 'wc/store/v1/cart', { credentials: 'same-origin' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (cart) {
-      if (!cart || !cart.items_count) {
-        return;
+  var dialog = document.getElementById('side-cart');
+  var root = ((document.querySelector('link[rel="https://api.w.org/"]') || {}).href || '/wp-json/').replace(/\/?$/, '/');
+  var loading = null;
+
+  function setCount(count) {
+    badges.forEach(function (badge) {
+      var link = badge.closest('a');
+      var label = link && link.querySelector('.screen-reader-text');
+      if (label && !label.hasAttribute('data-label')) {
+        label.setAttribute('data-label', label.textContent);
       }
-      badges.forEach(function (badge) {
-        badge.textContent = cart.items_count;
-        badge.hidden = false;
-        badge.setAttribute('aria-hidden', 'true');
-        var link = badge.closest('a');
-        var label = link && link.querySelector('.screen-reader-text');
-        if (label) {
-          label.textContent += ' (' + cart.items_count + ')';
-        }
+      badge.textContent = count;
+      badge.hidden = !count;
+      badge.setAttribute('aria-hidden', 'true');
+      if (label) {
+        label.textContent = label.getAttribute('data-label') + (count ? ' (' + count + ')' : '');
+      }
+    });
+  }
+
+  // The side cart script is loaded on first use (or when the pointer/focus gets close).
+  function load() {
+    if (!dialog || typeof dialog.showModal !== 'function' || !window.fetch) {
+      return Promise.reject(new Error('unsupported'));
+    }
+    if (!loading) {
+      loading = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = dialog.getAttribute('data-src');
+        script.onload = function () {
+          if (window.shevachSideCart) {
+            resolve(window.shevachSideCart);
+          } else {
+            reject(new Error('side cart missing'));
+          }
+        };
+        script.onerror = function () {
+          loading = null;
+          reject(new Error('side cart failed to load'));
+        };
+        document.head.appendChild(script);
       });
-    })
-    .catch(function () {});
+    }
+    return loading;
+  }
+
+  window.shevachCart = { root: root, setCount: setCount, load: load, dialog: dialog };
+
+  if (badges.length && window.fetch && document.cookie.indexOf('woocommerce_items_in_cart=1') !== -1) {
+    fetch(root + 'wc/store/v1/cart', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cart) {
+        if (cart) {
+          setCount(cart.items_count);
+        }
+      })
+      .catch(function () {});
+  }
+
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    return; // Cart and checkout pages, old browsers: plain links and forms.
+  }
+  document.querySelectorAll('[data-cart-link]').forEach(function (link) {
+    link.setAttribute('aria-haspopup', 'dialog');
+  });
+  function warm(event) {
+    if (event.target.closest && event.target.closest('[data-cart-link], .product-card__btn[data-product-id], .single_add_to_cart_button')) {
+      load().catch(function () {});
+    }
+  }
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('focusin', warm);
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('[data-cart-link]');
+    if (link) {
+      event.preventDefault();
+      load().then(function (cart) { cart.open(link); }, function () { window.location.href = link.href; });
+      return;
+    }
+    var add = event.target.closest('.product-card__btn[data-product-id]');
+    if (add && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      var card = add.closest('.product-card');
+      var title = card && card.querySelector('.product-card__title');
+      load().then(function (cart) {
+        cart.add({ id: parseInt(add.getAttribute('data-product-id'), 10), quantity: 1 }, add, title ? title.textContent.trim() : '');
+      }, function () { window.location.href = add.href; });
+    }
+  });
 })();
 
 /* ---- Live search (combobox + listbox, WAI-ARIA APG pattern) ---- */

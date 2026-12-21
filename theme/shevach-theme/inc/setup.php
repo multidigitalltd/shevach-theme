@@ -15,6 +15,8 @@ add_action(
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
 		add_theme_support( 'responsive-embeds' );
+		// Shevach Core features the theme styles itself (no plugin fallback CSS).
+		add_theme_support( 'shevach-whatsapp' );
 		add_theme_support(
 			'html5',
 			array( 'search-form', 'gallery', 'caption', 'style', 'script', 'navigation-widgets' )

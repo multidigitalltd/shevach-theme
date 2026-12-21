@@ -87,3 +87,21 @@ function shevach_contact_form( array $args = array() ): string {
 function shevach_search_endpoint(): string {
 	return \Shevach\Core\Search\Search::endpoint();
 }
+
+/**
+ * Labels for a product (custom label, "-x%" sale, "Sold out"), in display order.
+ *
+ * @param WC_Product $product Product.
+ * @return array<int, array{type: string, text: string, color: string}>
+ */
+function shevach_product_labels( WC_Product $product ): array {
+	return \Shevach\Core\Store\Labels::for_product( $product );
+}
+
+/**
+ * Whether the current page is the wishlist page.
+ */
+function shevach_is_wishlist(): bool {
+	$id = \Shevach\Core\Wishlist\Wishlist::page_id();
+	return $id && is_page( $id );
+}

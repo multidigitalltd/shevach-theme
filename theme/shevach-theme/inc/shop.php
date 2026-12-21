@@ -226,3 +226,37 @@ add_action(
 	},
 	20
 );
+
+/**
+ * Product labels on a card or the product gallery: Shevach Core's labels (custom,
+ * "-x%", "Sold out"), or just "Sold out" without the plugin.
+ *
+ * @param WC_Product $product Product.
+ * @param string     $context card|gallery.
+ */
+function shevach_theme_product_labels( WC_Product $product, string $context = 'card' ): void {
+	if ( function_exists( 'shevach_product_labels' ) ) {
+		$labels = shevach_product_labels( $product );
+	} else {
+		$labels = $product->is_in_stock() ? array() : array(
+			array(
+				'type'  => 'soldout',
+				'text'  => __( 'Sold out', 'shevach-theme' ),
+				'color' => 'dark',
+			),
+		);
+	}
+	if ( ! $labels ) {
+		return;
+	}
+	printf( '<div class="product-labels product-labels--%s">', esc_attr( 'gallery' === $context ? 'gallery' : 'card' ) );
+	foreach ( $labels as $label ) {
+		printf(
+			'<span class="product-label product-label--%1$s product-label--%2$s">%3$s</span>',
+			esc_attr( sanitize_html_class( $label['type'] ?? 'custom' ) ),
+			esc_attr( sanitize_html_class( $label['color'] ?? 'green' ) ),
+			esc_html( $label['text'] ?? '' )
+		);
+	}
+	echo '</div>';
+}

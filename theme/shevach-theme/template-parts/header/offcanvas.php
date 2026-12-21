@@ -99,6 +99,16 @@ $shevach_tree = shevach_theme_category_tree();
 				'depth'      => 2,
 			)
 		);
+		// The header's wishlist icon is desktop-only: mobile reaches the wishlist here.
+		$shevach_wishlist = (string) apply_filters( 'shevach_wishlist_url', '' );
+		if ( $shevach_wishlist ) {
+			printf(
+				'<a class="oc-wishlist" href="%1$s">%2$s%3$s</a>',
+				esc_url( $shevach_wishlist ),
+				shevach_theme_icon( 'heart', 20 ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				esc_html__( 'Wishlist', 'shevach-theme' )
+			);
+		}
 		?>
 		<?php shevach_theme_phone_link( 'oc-phone' ); ?>
 	</div>
