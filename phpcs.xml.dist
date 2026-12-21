@@ -34,6 +34,10 @@
 			</property>
 		</properties>
 	</rule>
+	<!-- WooCommerce template overrides fire WooCommerce's own hooks and use its globals. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound">
+		<exclude-pattern>*/theme/shevach-theme/woocommerce/*</exclude-pattern>
+	</rule>
 	<!-- Class files use the class-*.php convention; namespaced, PSR-4-like autoloading. -->
 	<rule ref="WordPress.Files.FileName">
 		<properties>

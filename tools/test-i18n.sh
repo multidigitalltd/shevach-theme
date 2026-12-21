@@ -26,7 +26,7 @@ absent() { # name url text  -> passes when text is NOT in the body
 he() { python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$1"; }
 
 echo "== Hebrew closed (default)"
-$WP option update shevach_core_settings '{"he_public":false}' --format=json >/dev/null
+$WP option patch update shevach_core_settings he_public false --format=json >/dev/null
 check "EN home 200"                 "$BASE/"                                  200 "" 'lang="en-US"'
 check "HE home -> EN (closed)"      "$BASE/he/"                               302 "$BASE/"
 check "HE page -> EN page (closed)" "$BASE/he/$(he 'אודותינו')/"              302 "/about-us/"
@@ -35,7 +35,7 @@ check "EN has no switcher"          "$BASE/"                                  20
 grep -q 'lang-switch' /tmp/shevach-body.html && { fail=$((fail+1)); echo "FAIL  switcher visible while closed"; } || { pass=$((pass+1)); echo "PASS  switcher hidden while closed"; }
 
 echo "== Hebrew open"
-$WP option update shevach_core_settings '{"he_public":true}' --format=json >/dev/null
+$WP option patch update shevach_core_settings he_public true --format=json >/dev/null
 check "HE home 200 rtl"             "$BASE/he/"                               200 "" 'dir="rtl"'
 check "HE home lang he-IL"          "$BASE/he/"                               200 "" 'lang="he-IL"'
 check "HE page by Hebrew slug"      "$BASE/he/$(he 'אודותינו')/"              200 "" 'אודותינו'
@@ -69,6 +69,6 @@ check "HE 404 stays 404"            "$BASE/he/no-such-page-xyz/"              40
 check "EN wp-json reachable"        "$BASE/wp-json/"                          200
 check "HE wp-json reachable"        "$BASE/he/wp-json/"                       200
 
-$WP option update shevach_core_settings '{"he_public":false}' --format=json >/dev/null
+$WP option patch update shevach_core_settings he_public false --format=json >/dev/null
 echo "== $pass passed, $fail failed"
 [ $fail = 0 ]

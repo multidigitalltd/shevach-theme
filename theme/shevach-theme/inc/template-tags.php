@@ -157,7 +157,14 @@ function shevach_theme_phone_link( string $class_name, string $icon = 'phone' ):
 function shevach_theme_search_form( string $class_name ): void {
 	$id = 'search-' . wp_unique_id();
 	?>
-	<form role="search" method="get" class="search-pill <?php echo esc_attr( $class_name ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+	<form role="search" method="get" class="search-pill <?php echo esc_attr( $class_name ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>"
+		<?php if ( function_exists( 'shevach_search_endpoint' ) && class_exists( 'WooCommerce' ) ) : ?>
+			data-suggest="<?php echo esc_url( shevach_search_endpoint() ); ?>"
+			data-label-results="<?php /* translators: %d: number of products */ echo esc_attr__( '%d products found. Use the arrow keys to browse.', 'shevach-theme' ); ?>"
+			data-label-none="<?php esc_attr_e( 'No products found', 'shevach-theme' ); ?>"
+			data-label-all="<?php esc_attr_e( 'Show all results', 'shevach-theme' ); ?>"
+		<?php endif; ?>
+	>
 		<label class="screen-reader-text" for="<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Search products', 'shevach-theme' ); ?></label>
 		<button type="submit" class="search-pill__submit">
 			<?php echo shevach_theme_icon( 'search', 24 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -207,7 +214,7 @@ function shevach_theme_header_actions(): void {
  *
  * @param string $title Heading text.
  * @param string $id    Heading id (for aria-labelledby).
- * @param string $tag   h2|h3.
+ * @param string $tag   h1|h2|h3.
  */
 function shevach_theme_section_heading( string $title, string $id = '', string $tag = 'h2' ): void {
 	$general = function_exists( 'shevach_theme_home_group' ) ? shevach_theme_home_group( 'general' ) : array();
@@ -222,7 +229,7 @@ function shevach_theme_section_heading( string $title, string $id = '', string $
 			'loading' => 'lazy',
 		)
 	) : '';
-	$tag     = in_array( $tag, array( 'h2', 'h3' ), true ) ? $tag : 'h2';
+	$tag     = in_array( $tag, array( 'h1', 'h2', 'h3' ), true ) ? $tag : 'h2';
 	printf(
 		'<%1$s class="section-title"%2$s>%3$s<span>%4$s</span></%1$s>',
 		tag_escape( $tag ),

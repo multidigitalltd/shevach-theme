@@ -1,6 +1,7 @@
 /* Homepage. */
 @import "_carousel.css";
 @import "_product-card.css";
+@import "_product-rail.css";
 
 .site-main > section + section { margin-block-start: clamp(2.5rem, 2rem + 2vw, 3.75rem); }
 .site-main > .marquee { margin-block-start: 20px !important; }
@@ -125,11 +126,6 @@
   .popular__media { order: 2; inline-size: 100%; max-inline-size: 105px; }
   .popular__body { padding: 0; }
 }
-
-/* ---- Product rails ---- */
-.products-row { gap: 20px; grid-auto-columns: calc((100% - 4 * 20px) / 5); }
-@media (max-width: 1024px) { .products-row { grid-auto-columns: calc((100% - 2 * 20px) / 3); } }
-@media (max-width: 767px) { .products-row { gap: 12px; grid-auto-columns: calc((100% - 12px) / 2); } }
 
 /* ---- Our difference ---- */
 .difference {
