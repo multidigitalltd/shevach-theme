@@ -51,6 +51,8 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
         const l = document.querySelector('#shevach-pickup > legend');
         return !!l && (he ? l.textContent === 'שיטת אספקה' : l.textContent === 'Delivery method');
       }, lang === 'he'));
+      // WooCommerce re-sorts the rows by data-priority when the country loads: the choice stays right before the neighborhood.
+      ok(`${label}: right before the neighborhood after WooCommerce sorts the rows`, await p.evaluate(() => document.getElementById('shevach-pickup').nextElementSibling?.id === 'billing_state_field'));
       ok(`${label}: two choices, delivery chosen`, (await p.locator('#shevach-pickup input[type=radio]').count()) === 2 && await p.isChecked('#shevach-pickup input[value=delivery]'));
       ok(`${label}: pickup shows the store address from the settings`, await p.evaluate(() => {
         const a = window.shevachPickup.words.address;
