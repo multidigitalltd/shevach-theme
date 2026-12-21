@@ -225,6 +225,10 @@ final class Preflight {
 		$public = Settings::he_public();
 		$this->add( 'PASS', 'languages', 'Hebrew site', $public ? 'public' : 'closed (admins can preview)' );
 
+		// WooCommerce's own text on the Hebrew site and in Hebrew customer emails.
+		$wc_he = file_exists( WP_LANG_DIR . '/plugins/woocommerce-he_IL.mo' ) || file_exists( WP_LANG_DIR . '/plugins/woocommerce-he_IL.l10n.php' );
+		$this->add( $wc_he ? 'PASS' : 'WARN', 'languages', 'WooCommerce Hebrew translation installed', $wc_he ? 'yes' : 'missing: WooCommerce text stays English on /he/ and in Hebrew emails (Dashboard > Updates > Translations)' );
+
 		$products = (int) wp_count_posts( 'product' )->publish;
 		$missing  = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(

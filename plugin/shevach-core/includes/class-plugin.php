@@ -11,6 +11,7 @@ use Shevach\Core\Contact\Form as Contact_Form;
 use Shevach\Core\Content\Accessibility;
 use Shevach\Core\I18n\Admin as I18n_Admin;
 use Shevach\Core\I18n\Attributes;
+use Shevach\Core\I18n\Emails;
 use Shevach\Core\I18n\Content;
 use Shevach\Core\I18n\Language;
 use Shevach\Core\I18n\Links;
@@ -56,6 +57,7 @@ final class Plugin {
 		Slugs::register();
 		Content::register();
 		Attributes::register();
+		Emails::register();
 		Seo::register();
 		Contact_Form::register();
 		Accessibility::register();

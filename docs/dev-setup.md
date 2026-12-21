@@ -88,6 +88,7 @@ tools/test-migration.sh http://localhost:8080 # WPML migration round trip: build
 tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop pages, side cart, wishlist, content pages and 404, cart/checkout/account (places local orders, resets the customer-test password); EN/HE, desktop/mobile
                                               # (uses the preinstalled Playwright; npm install adds axe-core)
 tools/test-hardening.sh http://localhost:8080 # phase 8 fixes: ?lang redirects, tracking tags kept out of links, search cache headers in a Hebrew preview, unique Hebrew slugs, contact rate limits (IPv6 /64, global cap)
+tools/test-emails.sh                          # phase 9: customer emails in the order language (WP-CLI and admin, with and without a Hebrew core pack)
 ```
 
 ## Compliance audit (phase 8)
