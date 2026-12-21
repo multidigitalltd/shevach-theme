@@ -3,7 +3,8 @@
  * Theme bootstrap.
  *
  * Presentation only. Site features (languages, side cart, labels...) live in the
- * Shevach Core plugin, so they survive a theme change.
+ * Shevach Core plugin, so they survive a theme change. The theme zip carries the plugin
+ * and installs it (inc/bundled-core.php): one zip to upload.
  *
  * @package Shevach\Theme
  */
@@ -20,6 +21,7 @@ require SHEVACH_THEME_DIR . '/inc/assets.php';
 require SHEVACH_THEME_DIR . '/inc/template-tags.php';
 require SHEVACH_THEME_DIR . '/inc/home-options.php';
 require SHEVACH_THEME_DIR . '/inc/navigation.php';
+require SHEVACH_THEME_DIR . '/inc/bundled-core.php';
 
 if ( is_admin() ) {
 	require SHEVACH_THEME_DIR . '/inc/admin/home-page.php';

@@ -211,6 +211,13 @@ HE = {
     "Wishlist": "רשימת משאלות",
     "in %s": "ב%s",
     "slide": "שקופית",
+    # 1.0.0: the theme installs its bundled Shevach Core plugin (admin notices).
+    "File changes are turned off (DISALLOW_FILE_MODS). Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand.": "שינוי קבצים כבוי באתר (DISALLOW_FILE_MODS). יש להתקין ידנית את התוסף Shevach Core מתיקיית התבנית (bundled/shevach-core).",
+    "WordPress cannot write to the plugins folder. Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand.": "וורדפרס לא יכולה לכתוב לתיקיית התוספים. יש להתקין ידנית את התוסף Shevach Core מתיקיית התבנית (bundled/shevach-core).",
+    "Could not create the Shevach Core plugin folder.": "לא ניתן ליצור את תיקיית התוסף Shevach Core.",
+    "Could not replace the old Shevach Core plugin folder.": "לא ניתן להחליף את תיקיית התוסף Shevach Core הישנה.",
+    "Could not install the Shevach Core plugin folder.": "לא ניתן להתקין את תיקיית התוסף Shevach Core.",
+    "Shevach theme:": "תבנית שבח:",
 }
 
 def esc(s):

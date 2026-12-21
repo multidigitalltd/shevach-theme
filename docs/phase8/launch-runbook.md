@@ -74,15 +74,13 @@
 
 ### 3.1 לפני מצב תחזוקה
 
-להעלות את הקבצים בלי להפעיל:
+להעלות את התבנית בלי להפעיל. זה **קובץ אחד**: התוסף Shevach Core נמצא בתוכו (`bundled/shevach-core`), והתבנית מתקינה ומפעילה אותו בעצמה כשמפעילים אותה (סעיף 3.4):
 
 ```bash
-wp theme install shevach-theme-0.8.0.zip
+wp theme install shevach-theme-1.0.0.zip
 ```
 
-```bash
-wp plugin install shevach-core-0.8.0.zip
-```
+אפשר גם דרך הממשק: תצוגה › ערכות עיצוב › הוספה › העלאת ערכת עיצוב, **בלי** ללחוץ "הפעלה".
 
 להעתיק לשרת את `tools/content/` (עבור `apply-pages`).
 
@@ -137,8 +135,16 @@ wp plugin deactivate elementor elementor-pro woodmart-core
 השמות המדויקים מתוך `wp plugin list --status=active` (נבדק בחזרה על staging). **לא למחוק אותם** בשלב הזה.
 
 ```bash
-wp plugin activate shevach-core && wp theme activate shevach-theme
+wp theme activate shevach-theme
 ```
+
+```bash
+wp shevach-theme core
+```
+
+הפקודה השנייה מתקינה ומפעילה את Shevach Core מתוך התבנית, ומדפיסה `Success: Shevach Core 1.0.0 is installed and active.` (ההפעלה עצמה כבר עושה את זה בטעינה הבאה; הפקודה מוודאת). לבדוק עם `wp plugin list --name=shevach-core`: ‏active, 1.0.0. אם יש `DISALLOW_FILE_MODS` או שאין הרשאת כתיבה לתיקיית התוספים, הפקודה נכשלת עם הסבר. אז מתקינים את `shevach-core-1.0.0.zip` (נבנה לצד התבנית ב-`dist/`) עם `wp plugin install … --activate`.
+
+עדכון עתידי: מעלים גרסה חדשה של התבנית, והיא מעדכנת את התוסף בעצמה בכניסה הבאה של מנהל או בהרצת WP-CLI. היא לא מורידה גרסה.
 
 ### 3.5 העברת התוכן מ-WPML
 
