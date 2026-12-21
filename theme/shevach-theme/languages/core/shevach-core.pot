@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T18:48:13+00:00\n"
+"POT-Creation-Date: 2026-12-21T19:54:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -701,7 +701,7 @@ msgstr ""
 msgid "Street"
 msgstr ""
 
-#: includes/store/class-fields.php:553
+#: includes/store/class-fields.php:556
 msgid "Delivery details"
 msgstr ""
 
@@ -758,208 +758,208 @@ msgstr ""
 msgid "Sale"
 msgstr ""
 
-#: includes/store/class-slots.php:248
-#: includes/store/class-slots.php:251
+#: includes/store/class-slots.php:252
+#: includes/store/class-slots.php:255
 msgid "Delivery days"
 msgstr ""
 
-#: includes/store/class-slots.php:255
+#: includes/store/class-slots.php:259
 msgid "A closed day can still be opened on chosen dates (below). No delivery on Saturday."
 msgstr ""
 
-#: includes/store/class-slots.php:260
+#: includes/store/class-slots.php:264
 msgid "Time slots, Sunday to Thursday"
 msgstr ""
 
-#: includes/store/class-slots.php:260
+#: includes/store/class-slots.php:264
 msgid "One per line, e.g. 11:00-13:30. The customer sees them in this order (earliest first)."
 msgstr ""
 
-#: includes/store/class-slots.php:261
+#: includes/store/class-slots.php:265
 msgid "Time slots, Friday"
 msgstr ""
 
-#: includes/store/class-slots.php:261
+#: includes/store/class-slots.php:265
 msgid "One per line, e.g. 11:00-13:30."
 msgstr ""
 
-#: includes/store/class-slots.php:262
+#: includes/store/class-slots.php:266
 msgid "Extra delivery dates"
 msgstr ""
 
-#: includes/store/class-slots.php:262
+#: includes/store/class-slots.php:266
 msgid "Dates to open although their day is closed (e.g. a Sunday before a holiday), one per line: 2026-03-29. They take the Sunday to Thursday time slots."
 msgstr ""
 
-#: includes/store/class-slots.php:263
+#: includes/store/class-slots.php:267
 msgid "Closed dates"
 msgstr ""
 
-#: includes/store/class-slots.php:263
+#: includes/store/class-slots.php:267
 msgid "Holidays and other closed days, one per line: a date, or from | to, and a name if you like: 2027-04-21 | 2027-04-29 | Passover"
 msgstr ""
 
-#: includes/store/class-slots.php:266
+#: includes/store/class-slots.php:270
 msgid "Days the customer can choose ahead"
 msgstr ""
 
-#: includes/store/class-slots.php:269
+#: includes/store/class-slots.php:273
 msgid "Delivery starts the next day, never the same day."
 msgstr ""
 
-#: includes/store/class-slots.php:424
+#: includes/store/class-slots.php:428
 msgid "Sunday"
 msgstr ""
 
-#: includes/store/class-slots.php:425
+#: includes/store/class-slots.php:429
 msgid "Monday"
 msgstr ""
 
-#: includes/store/class-slots.php:426
+#: includes/store/class-slots.php:430
 msgid "Tuesday"
 msgstr ""
 
-#: includes/store/class-slots.php:427
+#: includes/store/class-slots.php:431
 msgid "Wednesday"
 msgstr ""
 
-#: includes/store/class-slots.php:428
+#: includes/store/class-slots.php:432
 msgid "Thursday"
 msgstr ""
 
-#: includes/store/class-slots.php:429
+#: includes/store/class-slots.php:433
 msgid "Friday"
 msgstr ""
 
-#: includes/store/class-slots.php:430
+#: includes/store/class-slots.php:434
 msgid "Saturday"
 msgstr ""
 
-#: includes/store/class-slots.php:445
+#: includes/store/class-slots.php:449
 msgid "January"
 msgstr ""
 
-#: includes/store/class-slots.php:446
+#: includes/store/class-slots.php:450
 msgid "February"
 msgstr ""
 
-#: includes/store/class-slots.php:447
+#: includes/store/class-slots.php:451
 msgid "March"
 msgstr ""
 
-#: includes/store/class-slots.php:448
+#: includes/store/class-slots.php:452
 msgid "April"
 msgstr ""
 
-#: includes/store/class-slots.php:449
+#: includes/store/class-slots.php:453
 msgid "May"
 msgstr ""
 
-#: includes/store/class-slots.php:450
+#: includes/store/class-slots.php:454
 msgid "June"
 msgstr ""
 
-#: includes/store/class-slots.php:451
+#: includes/store/class-slots.php:455
 msgid "July"
 msgstr ""
 
-#: includes/store/class-slots.php:452
+#: includes/store/class-slots.php:456
 msgid "August"
 msgstr ""
 
-#: includes/store/class-slots.php:453
+#: includes/store/class-slots.php:457
 msgid "September"
 msgstr ""
 
-#: includes/store/class-slots.php:454
+#: includes/store/class-slots.php:458
 msgid "October"
 msgstr ""
 
-#: includes/store/class-slots.php:455
+#: includes/store/class-slots.php:459
 msgid "November"
 msgstr ""
 
-#: includes/store/class-slots.php:456
+#: includes/store/class-slots.php:460
 msgid "December"
 msgstr ""
 
 #. translators: 1: weekday, 2: day of the month, 3: month. Hebrew: "%1$s, %2$s ב%3$s".
-#: includes/store/class-slots.php:461
+#: includes/store/class-slots.php:465
 #, php-format
 msgid "%1$s, %3$s %2$s"
 msgstr ""
 
-#: includes/store/class-slots.php:505
+#: includes/store/class-slots.php:510
 msgid "Choose a date"
 msgstr ""
 
-#: includes/store/class-slots.php:516
 #: includes/store/class-slots.php:521
+#: includes/store/class-slots.php:526
 msgid "Choose a date first"
 msgstr ""
 
-#: includes/store/class-slots.php:521
+#: includes/store/class-slots.php:526
 msgid "Pickup date and time"
 msgstr ""
 
-#: includes/store/class-slots.php:521
+#: includes/store/class-slots.php:526
 msgid "Choose a time"
 msgstr ""
 
-#: includes/store/class-slots.php:522
+#: includes/store/class-slots.php:527
 msgid "Delivery date and time"
 msgstr ""
 
-#: includes/store/class-slots.php:524
+#: includes/store/class-slots.php:529
 msgid "There are no delivery dates open right now. Please call us."
 msgstr ""
 
-#: includes/store/class-slots.php:532
-#: includes/store/class-slots.php:700
+#: includes/store/class-slots.php:537
+#: includes/store/class-slots.php:705
 msgid "Date"
 msgstr ""
 
-#: includes/store/class-slots.php:543
-#: includes/store/class-slots.php:704
+#: includes/store/class-slots.php:548
+#: includes/store/class-slots.php:709
 msgid "Time"
 msgstr ""
 
-#: includes/store/class-slots.php:579
+#: includes/store/class-slots.php:584
 msgid "Please choose a delivery date."
 msgstr ""
 
-#: includes/store/class-slots.php:583
+#: includes/store/class-slots.php:588
 msgid "The date you chose is no longer available. Please choose another date."
 msgstr ""
 
-#: includes/store/class-slots.php:587
+#: includes/store/class-slots.php:592
 msgid "Please choose a delivery time."
 msgstr ""
 
-#: includes/store/class-slots.php:589
+#: includes/store/class-slots.php:594
 msgid "Please choose one of the times offered for that date."
 msgstr ""
 
 #. translators: 1: date, 2: time slot.
-#: includes/store/class-slots.php:666
+#: includes/store/class-slots.php:671
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: includes/store/class-slots.php:678
+#: includes/store/class-slots.php:683
 msgid "Pickup time"
 msgstr ""
 
-#: includes/store/class-slots.php:678
+#: includes/store/class-slots.php:683
 msgid "Delivery time"
 msgstr ""
 
-#: includes/store/class-slots.php:706
+#: includes/store/class-slots.php:711
 msgid "— None —"
 msgstr ""
 
-#: includes/store/class-slots.php:757
-#: includes/store/class-slots.php:761
+#: includes/store/class-slots.php:762
+#: includes/store/class-slots.php:766
 msgid "Delivery"
 msgstr ""
 

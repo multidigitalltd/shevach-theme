@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.4.1\n"
+"Project-Id-Version: Shevach 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T18:48:13+00:00\n"
+"POT-Creation-Date: 2026-12-21T19:54:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -413,23 +413,24 @@ msgstr "ניקוי הבחירה"
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:542
+#: inc/shop.php:599
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:543
+#: inc/shop.php:600
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:544
+#: inc/shop.php:601
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:545
+#: inc/shop.php:602
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:566
+#: inc/shop.php:603
+#: inc/shop.php:624
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
@@ -465,6 +466,10 @@ msgstr "חיפוש"
 #: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr "רשימת משאלות"
+
+#: inc/woocommerce.php:276
+msgid "Continue to payment"
+msgstr "המשך לתשלום"
 
 #. translators: %s: search query.
 #: index.php:21

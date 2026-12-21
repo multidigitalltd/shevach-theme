@@ -81,6 +81,8 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       ok(`${label} checkout: one h1`, (await p.locator('h1').count()) === 1);
       ok(`${label} checkout: no overflow`, await noOverflow(p));
       await audit(p, `${label} checkout`);
+      const orderButton = (await p.locator('#place_order').textContent() || '').trim();
+      ok(`${label} checkout: the button says "${orderButton}"`, orderButton === (lang === 'he' ? 'המשך לתשלום' : 'Continue to payment'));
       await p.click('#place_order');
       await p.waitForSelector('.woocommerce-NoticeGroup-checkout', { timeout: 15000 }).catch(() => {});
       await idle(p);
