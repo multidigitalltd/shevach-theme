@@ -191,9 +191,13 @@ final class Language {
 
 	/**
 	 * Whether the request is a front-end view (not an admin screen).
+	 *
+	 * Work inside run_in() or switch_to() counts as front end: it asks for front-end
+	 * links and text in a language (for example the Hebrew URL check of the WPML
+	 * transfer, which runs from an admin screen as well as from WP-CLI).
 	 */
 	public static function is_frontend(): bool {
-		return ! empty( self::$switched ) || ! is_admin() || wp_doing_ajax();
+		return null !== self::$override || ! empty( self::$switched ) || ! is_admin() || wp_doing_ajax();
 	}
 
 	/**

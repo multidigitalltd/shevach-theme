@@ -73,6 +73,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			Settings::register();
 			I18n_Admin::register();
+			Migration\Screen::register();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
