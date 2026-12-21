@@ -9,21 +9,39 @@ import { initCarousels, scrollBehavior } from './_carousel.js';
 
   initCarousels();
 
-  /* Marquee pause button (WCAG 2.2.2). Hidden when motion is reduced, by the system or the accessibility toolbar (the strip is static then). */
+  /*
+   * Marquee pause button (WCAG 2.2.2). Hidden while motion is reduced, by the system or the
+   * accessibility toolbar (the strip is static then), and shown again as soon as motion is back.
+   */
+  var strips = [];
   document.querySelectorAll('[data-marquee]').forEach(function (strip) {
     var button = strip.querySelector('[data-marquee-toggle]');
-    if (!button || scrollBehavior() === 'auto') {
+    if (!button) {
       return;
     }
     var label = button.querySelector('.screen-reader-text');
     var texts = { pause: label.textContent, play: button.getAttribute('data-label-play') };
-    button.hidden = false;
     button.addEventListener('click', function () {
       var paused = strip.classList.toggle('is-paused');
       button.setAttribute('aria-pressed', paused ? 'true' : 'false');
       label.textContent = paused ? texts.play : texts.pause;
     });
+    strips.push(button);
   });
+  if (strips.length) {
+    var syncMarquee = function () {
+      var still = scrollBehavior() === 'auto';
+      strips.forEach(function (button) {
+        button.hidden = still;
+      });
+    };
+    syncMarquee();
+    new MutationObserver(syncMarquee).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    var media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (media.addEventListener) {
+      media.addEventListener('change', syncMarquee);
+    }
+  }
 
   /* YouTube facade: the player (and its cookies/scripts) loads only on click. */
   document.addEventListener('click', function (event) {

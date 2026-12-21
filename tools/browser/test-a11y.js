@@ -128,6 +128,30 @@ const overlap = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width &
     await c.context().close();
   }
 
+  // Opened with "Stop animations" saved, then switched off: the marquee's pause button comes back and works.
+  {
+    const m = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    await m.goto(base, { waitUntil: 'load' });
+    await m.evaluate(() => localStorage.setItem('shevach-a11y', '{"motion":1}'));
+    await m.reload({ waitUntil: 'load' });
+    if (await m.locator('[data-marquee-toggle]').count()) {
+      ok('marquee: pause button hidden while animations are stopped', await m.locator('[data-marquee-toggle]').isHidden());
+      await m.click('[data-a11y-open]');
+      await m.locator('[data-a11y-form] input[name="motion"]').uncheck();
+      await m.click('[data-a11y-close]');
+      ok('marquee: pause button back once animations are on again', await m.locator('[data-marquee-toggle]').isVisible());
+      await m.click('[data-marquee-toggle]');
+      ok('marquee: and it pauses', await m.evaluate(() => document.querySelector('[data-marquee]').classList.contains('is-paused')));
+      await m.click('[data-a11y-open]');
+      await m.click('[data-a11y-reset]');
+      await m.click('[data-a11y-close]');
+      ok('marquee: Reset keeps the button', await m.locator('[data-marquee-toggle]').isVisible());
+    } else {
+      ok('marquee on the home page', false);
+    }
+    await m.context().close();
+  }
+
   // A product page on a phone, scrolled so the sticky add-to-cart bar shows: still clear of it.
   const p = await (await b.newContext({ viewport: { width: 393, height: 852 } })).newPage();
   await p.goto(base + 'shop/', { waitUntil: 'load' });
