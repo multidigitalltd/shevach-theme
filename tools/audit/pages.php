@@ -32,6 +32,7 @@ $list = array(
 	array( 'contact', 'public', static fn() => get_permalink( $by_slug( 'contact-us' ) ) ),
 	array( 'accessibility', 'public', static fn() => get_permalink( $by_slug( 'accessibility' ) ) ),
 	array( 'privacy', 'public', static fn() => get_permalink( (int) get_option( 'wp_page_for_privacy_policy' ) ?: $by_slug( 'privacy-policy' ) ) ),
+	array( 'promotions', 'public', static fn() => function_exists( 'shevach_theme_promotions_page' ) && shevach_theme_promotions_page() ? get_permalink( shevach_theme_promotions_page() ) : '' ),
 	array( '404', '404', static fn() => home_url( '/no-such-page-audit/' ) ),
 	array( 'cart (empty)', 'cart', static fn() => wc_get_cart_url() ),
 	array( 'cart (with product)', 'cart', static fn() => wc_get_cart_url(), $simple[0] ?? 0 ),

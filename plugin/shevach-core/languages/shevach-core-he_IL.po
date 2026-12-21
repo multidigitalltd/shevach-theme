@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.9.0\n"
+"Project-Id-Version: Shevach Core 0.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T15:26:46+00:00\n"
+"POT-Creation-Date: 2026-12-17T17:01:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -418,7 +418,7 @@ msgstr ""
 msgid "Shown on the Hebrew site. Empty = the English name."
 msgstr "מוצג באתר העברי. ריק = השם באנגלית."
 
-#: includes/i18n/class-emails.php:200
+#: includes/i18n/class-emails.php:202
 msgid "Customer language:"
 msgstr "שפת הלקוח:"
 

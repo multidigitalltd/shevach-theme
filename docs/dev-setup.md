@@ -89,6 +89,7 @@ tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop
                                               # (uses the preinstalled Playwright; npm install adds axe-core)
 tools/test-hardening.sh http://localhost:8080 # phase 8 fixes: ?lang redirects, tracking tags kept out of links, search cache headers in a Hebrew preview, unique Hebrew slugs, contact rate limits (IPv6 /64, global cap)
 tools/test-emails.sh                          # phase 9: customer emails in the order language (WP-CLI and admin, with and without a Hebrew core pack)
+tools/test-promotions.sh http://localhost:8080 # phase 10: promotions page (puts 51 products on sale for the run and takes the prices off again)
 ```
 
 ## Compliance audit (phase 8)

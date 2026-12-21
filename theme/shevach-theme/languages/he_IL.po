@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.9.0\n"
+"Project-Id-Version: Shevach 0.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T15:26:46+00:00\n"
+"POT-Creation-Date: 2026-12-17T17:01:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -354,35 +354,35 @@ msgstr "דף הבית"
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: inc/shop.php:157
+#: inc/shop.php:253
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:210
+#: inc/shop.php:306
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:210
+#: inc/shop.php:306
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:222
+#: inc/shop.php:318
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:223
+#: inc/shop.php:319
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:224
+#: inc/shop.php:320
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:225
+#: inc/shop.php:321
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:246
+#: inc/shop.php:342
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
@@ -440,6 +440,24 @@ msgstr "שעות פתיחה"
 #: page-templates/contact.php:48
 msgid "Address"
 msgstr "כתובת"
+
+#. Template Name of the theme
+msgid "Promotions (products on sale)"
+msgstr ""
+
+#: page-templates/promotions.php:84
+msgid "There are no promotions right now."
+msgstr "אין כרגע מבצעים."
+
+#: page-templates/promotions.php:85
+msgid "New deals are added all the time. In the meantime, our shop is full of fresh products."
+msgstr "מבצעים חדשים מתווספים כל הזמן. בינתיים, בחנות מחכים לכם מוצרים טריים רבים."
+
+#: page-templates/promotions.php:86
+#: template-parts/side-cart.php:69
+#: woocommerce/cart/cart-empty.php:24
+msgid "Return to shop"
+msgstr "חזרה לחנות"
 
 #: template-parts/header/offcanvas.php:14
 #: template-parts/header/offcanvas.php:18
@@ -612,11 +630,6 @@ msgstr "לצפייה בסל"
 #: template-parts/side-cart.php:65
 msgid "Checkout"
 msgstr "לתשלום"
-
-#: template-parts/side-cart.php:69
-#: woocommerce/cart/cart-empty.php:24
-msgid "Return to shop"
-msgstr "חזרה לחנות"
 
 #: woocommerce/cart/cart-empty.php:18
 msgid "Your cart is currently empty."
