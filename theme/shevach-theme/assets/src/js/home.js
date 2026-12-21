@@ -2,17 +2,17 @@
  * Homepage: carousels (see _carousel.js), hero dots, marquee pause,
  * YouTube facade. No autoplay anywhere.
  */
-import { initCarousels } from './_carousel.js';
+import { initCarousels, scrollBehavior } from './_carousel.js';
 
 (function () {
   'use strict';
 
   initCarousels();
 
-  /* Marquee pause button (WCAG 2.2.2). Hidden when motion is reduced (strip is static then). */
+  /* Marquee pause button (WCAG 2.2.2). Hidden when motion is reduced, by the system or the accessibility toolbar (the strip is static then). */
   document.querySelectorAll('[data-marquee]').forEach(function (strip) {
     var button = strip.querySelector('[data-marquee-toggle]');
-    if (!button || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!button || scrollBehavior() === 'auto') {
       return;
     }
     var label = button.querySelector('.screen-reader-text');

@@ -104,6 +104,30 @@ const overlap = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width &
     }
   }
 
+  // "Stop animations" also stops the scripted carousel scrolling: the jump is immediate.
+  for (const motion of [0, 1]) {
+    const c = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    await c.goto(base, { waitUntil: 'load' });
+    if (motion) {
+      await c.evaluate(() => localStorage.setItem('shevach-a11y', '{"motion":1}'));
+      await c.reload({ waitUntil: 'load' });
+    }
+    const jump = await c.evaluate(() => {
+      const root = [...document.querySelectorAll('[data-carousel]')].find((r) => {
+        const t = r.querySelector('[data-carousel-track]');
+        const n = r.querySelector('[data-carousel-next]');
+        return t && n && n.offsetParent && t.scrollWidth > t.clientWidth;
+      });
+      if (!root) return null;
+      const track = root.querySelector('[data-carousel-track]');
+      const before = track.scrollLeft;
+      root.querySelector('[data-carousel-next]').click();
+      return Math.abs(track.scrollLeft - before);
+    });
+    ok(`carousel ${motion ? 'with' : 'without'} "Stop animations": ${motion ? 'jumps at once' : 'scrolls smoothly'} (${jump}px on the click)`, jump !== null && (motion ? jump > 0 : jump === 0));
+    await c.context().close();
+  }
+
   // A product page on a phone, scrolled so the sticky add-to-cart bar shows: still clear of it.
   const p = await (await b.newContext({ viewport: { width: 393, height: 852 } })).newPage();
   await p.goto(base + 'shop/', { waitUntil: 'load' });

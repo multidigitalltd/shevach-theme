@@ -14,6 +14,14 @@ function position(track) {
   return Math.abs(track.scrollLeft);
 }
 
+/**
+ * 'auto' when motion should stop (the system setting, or "Stop animations" in the accessibility
+ * toolbar), else 'smooth'. Checked at each scroll, so a change in the toolbar applies at once.
+ */
+export function scrollBehavior() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion') ? 'auto' : 'smooth';
+}
+
 export function initCarousels() {
   document.querySelectorAll('[data-carousel]').forEach(function (root) {
     var track = root.querySelector('[data-carousel-track]');
@@ -26,7 +34,7 @@ export function initCarousels() {
     var dots = Array.prototype.slice.call(root.querySelectorAll('[data-carousel-dot]'));
 
     function go(dir) {
-      track.scrollBy({ left: dir * step(track) * (rtl ? -1 : 1), behavior: 'smooth' });
+      track.scrollBy({ left: dir * step(track) * (rtl ? -1 : 1), behavior: scrollBehavior() });
     }
     function update() {
       var max = track.scrollWidth - track.clientWidth;
@@ -63,7 +71,7 @@ export function initCarousels() {
     }
     dots.forEach(function (dot, i) {
       dot.addEventListener('click', function () {
-        track.scrollTo({ left: i * track.clientWidth * (rtl ? -1 : 1), behavior: 'smooth' });
+        track.scrollTo({ left: i * track.clientWidth * (rtl ? -1 : 1), behavior: scrollBehavior() });
       });
     });
     track.addEventListener('scroll', function () {
