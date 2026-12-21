@@ -60,6 +60,13 @@ echo "== A WPML-style site"
 $WP eval-file "$DIR/migration/make-wpml-fixture.php" "$TMP/expected.json" >/dev/null 2>&1 && ok "fixture" || bad "fixture"
 $WP plugin activate wpml-test-stand-in --quiet && ok "stand-in WPML active" || bad "stand-in WPML active"
 $WP option patch update shevach_core_settings he_public false --format=json >/dev/null
+# As on the live site: WooCommerce's cart and checkout settings name the Hebrew copies.
+he_copy() { $WP eval 'global $wpdb; $t=$wpdb->prefix."icl_translations"; $trid=$wpdb->get_var($wpdb->prepare("SELECT trid FROM $t WHERE element_type=\"post_page\" AND element_id=%d", '"$1"')); echo (int) $wpdb->get_var($wpdb->prepare("SELECT element_id FROM $t WHERE trid=%d AND language_code=\"he\"", $trid));'; }
+EN_CART=$($WP option get woocommerce_cart_page_id); EN_CHECKOUT=$($WP option get woocommerce_checkout_page_id)
+HE_CART=$(he_copy "$EN_CART"); HE_CHECKOUT=$(he_copy "$EN_CHECKOUT")
+check "fixture has Hebrew copies of cart and checkout" "[ '$HE_CART' -gt 0 ] && [ '$HE_CHECKOUT' -gt 0 ]"
+$WP option update woocommerce_cart_page_id "$HE_CART" --quiet
+$WP option update woocommerce_checkout_page_id "$HE_CHECKOUT" --quiet
 
 mapfile -t S < <($WP eval-file "$DIR/migration/admin-session.php" shevach_wpml_transfer)
 COOKIE="${S[0]}; ${S[1]}"
@@ -118,6 +125,7 @@ check "result: not ok, nothing retired" "echo '$r' | grep -q '\"ok\":false' && e
 check "the address problems are listed" "echo '$r' | grep -q 'moved-test'"
 check "WPML turned back on"             "[ \"\$(active)\" = yes ]"
 check "reviews, menus, category links, orders untouched" "[ \"\$(refs)\" = '$before_refs' ]"
+check "page settings untouched"         "[ \"\$($WP option get woocommerce_checkout_page_id)\" = '$HE_CHECKOUT' ]"
 check "copies untouched"                "[ \"\$(copies)\" = '$before' ]"
 $WP option delete shevach_test_fail_urls --quiet
 
@@ -160,6 +168,8 @@ check "Hebrew open"                     "[ \"\$($WP eval 'echo Shevach\\Core\\Se
 page >"$TMP/page.html"
 check "screen says the Hebrew site is open" "grep -A2 'notice-success' '$TMP/page.html' | grep -q 'The Hebrew site is open.'"
 check "screen offers no button now"     "! grep -q 'name=\"backup_taken\"' '$TMP/page.html'"
+check "cart and checkout settings now name the English pages" "[ \"\$($WP option get woocommerce_cart_page_id)\" = '$EN_CART' ] && [ \"\$($WP option get woocommerce_checkout_page_id)\" = '$EN_CHECKOUT' ]"
+check "cart and checkout pages not trashed" "[ \"\$($WP post get $EN_CART --field=post_status)\" = publish ] && [ \"\$($WP post get $EN_CHECKOUT --field=post_status)\" = publish ]"
 check "/he/ answers in Hebrew"          "curl -s '$BASE/he/' | grep -q 'lang=\"he-IL\"'"
 
 $WP option patch update shevach_core_settings he_public false --format=json >/dev/null

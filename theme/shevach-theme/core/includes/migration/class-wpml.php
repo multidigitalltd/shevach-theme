@@ -40,6 +40,21 @@ final class Wpml {
 	/** Meta on the English post: ID of the WPML Hebrew copy it was migrated from. */
 	public const POST_LINK = '_shevach_wpml_he_id';
 
+	/**
+	 * Options that name a page. If one names a Hebrew copy, cleanup would trash the store's
+	 * cart, checkout or front page: migrate points them at the English page first.
+	 */
+	private const PAGE_OPTIONS = array(
+		'page_on_front',
+		'page_for_posts',
+		'wp_page_for_privacy_policy',
+		'woocommerce_shop_page_id',
+		'woocommerce_cart_page_id',
+		'woocommerce_checkout_page_id',
+		'woocommerce_myaccount_page_id',
+		'woocommerce_terms_page_id',
+	);
+
 	/** Meta on the English term: term ID of the WPML Hebrew copy. */
 	public const TERM_LINK = '_shevach_wpml_he_term';
 
@@ -183,6 +198,7 @@ final class Wpml {
 		$this->migrate_attribute_labels( $overwrite );
 		$this->migrate_menu_locations( $overwrite );
 		if ( ! Output::flag( $assoc_args, 'values-only' ) ) {
+			$this->remap_page_options();
 			$this->remap_menu_items();
 			$this->remap_comments();
 			$this->remap_term_relationships();
@@ -685,6 +701,32 @@ final class Wpml {
 	}
 
 	/**
+	 * Page settings (front page, WooCommerce pages, wishlist) that name a Hebrew copy: name the
+	 * English page instead.
+	 */
+	private function remap_page_options(): void {
+		$posts = $this->post_map();
+		foreach ( self::PAGE_OPTIONS as $option ) {
+			$id = (int) get_option( $option );
+			if ( $id > 0 && isset( $posts[ $id ] ) ) {
+				$this->count( 'page settings relinked' );
+				if ( ! $this->dry ) {
+					update_option( $option, $posts[ $id ] );
+				}
+			}
+		}
+		$settings = (array) get_option( 'shevach_core_settings', array() );
+		$wishlist = (int) ( $settings['wishlist_page'] ?? 0 );
+		if ( $wishlist > 0 && isset( $posts[ $wishlist ] ) ) {
+			$this->count( 'page settings relinked' );
+			if ( ! $this->dry ) {
+				$settings['wishlist_page'] = $posts[ $wishlist ];
+				update_option( 'shevach_core_settings', $settings );
+			}
+		}
+	}
+
+	/**
 	 * Menu items that link to a Hebrew copy: link them to the English item instead.
 	 */
 	private function remap_menu_items(): void {
@@ -800,12 +842,21 @@ final class Wpml {
 		$posts = array_keys( $this->post_map() );
 		$terms = array_keys( $this->term_map() );
 		$out   = array(
-			'menu items' => 0,
-			'comments'   => 0,
-			'orders'     => 0,
+			'page settings' => 0,
+			'menu items'    => 0,
+			'comments'      => 0,
+			'orders'        => 0,
 		);
 		if ( ! $posts && ! $terms ) {
 			return $out;
+		}
+		$named    = array_map( 'get_option', self::PAGE_OPTIONS );
+		$named[]  = ( (array) get_option( 'shevach_core_settings', array() ) )['wishlist_page'] ?? 0;
+		$post_ids = array_flip( $posts );
+		foreach ( $named as $id ) {
+			if ( isset( $post_ids[ (int) $id ] ) ) {
+				++$out['page settings'];
+			}
 		}
 		$rows     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			"SELECT t.meta_value AS type, o.meta_value AS object_id

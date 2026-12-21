@@ -30,4 +30,5 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 12. Woodmart leftover pages (ch2, menu, all-products, home, 404-2, the empty blog) 301 to their replacements — `docs/phase12/`
 13. Release candidate 1.0.0: second security review (phases 9–12) and its fixes, checkout terms checkbox test, launch-day steps, full test run, one install zip — `docs/release/`
 14. 1.1.0: Shevach Core built into the theme (no plugin; the 1.0.0 plugin is retired by itself), first-run import of the live content, non-destructive (switching back restores every shared field) — `docs/release/1.1.0.md`
-15. 1.2.0: Tools › Hebrew site — one button moves the Hebrew from WPML (rolls back if the URL check fails), opens /he/; admin screens fully in Hebrew — `docs/release/1.2.0.md`
+15. 1.2.0: Tools › Hebrew site — one button moves the Hebrew from WPML (rolls back if the URL check fails), opens /he/; admin screens fully in Hebrew — `docs/release/1.2.md`
+16. 1.2.1: cart, checkout and my account show WooCommerce's own forms over Elementor/Woodmart content; the transfer relinks WooCommerce page settings before retiring copies — `docs/release/1.2.md`
