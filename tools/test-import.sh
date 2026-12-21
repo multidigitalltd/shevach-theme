@@ -18,6 +18,10 @@ $WP db export "$TMP/before.sql" --quiet || { echo "FAIL  db export"; exit 1; }
 restore() { $WP db import "$TMP/before.sql" --quiet; $WP cache flush >/dev/null 2>&1; rm -rf "$TMP"; }
 trap restore EXIT
 ev() { $WP eval "$1" 2>/dev/null; }
+# The load after a switch, as the admin sees it: after_switch_theme, then the admin screen's
+# fallback (admin_init), which imports when a background request (WooCommerce's image
+# regeneration, WP-Cron) took the switch flag first.
+landed() { ev 'shevach_theme_import_maybe();' >/dev/null; }
 
 # --- The live site before the switch ------------------------------------------------
 $WP theme activate twentytwentyfive >/dev/null 2>&1
@@ -37,6 +41,11 @@ delete_post_meta( get_page_by_path( "ch2" )->ID, "_yoast_wpseo_meta-robots-noind
 $a = get_page_by_path( "accessibility" );
 delete_post_meta( $a->ID, "_elementor_edit_mode" );
 wp_update_post( array( "ID" => $a->ID, "post_content" => "<p>CLIENT TEXT</p>" ) );
+// An English privacy policy written by the client: kept, with its language.
+$pp = get_page_by_path( "privacy-policy" );
+delete_post_meta( $pp->ID, "_elementor_edit_mode" );
+delete_post_meta( $pp->ID, "_shevach_content_lang" );
+wp_update_post( array( "ID" => $pp->ID, "post_content" => "<p>CLIENT ENGLISH POLICY</p>" ) );
 $w = get_page_by_path( "wishlist" );
 foreach ( array( "_shevach_import_backup", "_shevach_imported", "_shevach_he_title" ) as $k ) { delete_post_meta( $w->ID, $k ); }
 wp_update_post( array( "ID" => $w->ID, "post_content" => "[woodmart_wishlist]" ) );
@@ -57,7 +66,7 @@ WISH=$(ev 'echo get_page_by_path("wishlist")->ID;')
 
 # --- Activate: the next load imports --------------------------------------------------
 $WP theme activate shevach-theme >/dev/null
-ev 'echo "";' >/dev/null
+landed
 check "import ran on activation"                 "$(ev '$o=get_option("shevach_theme_import"); echo (int)($o["version"]??0);')" "1"
 check "homepage filled"                          "$(ev '$h=(array)get_option("shevach_home"); $n=static fn($a)=>count(array_filter((array)$a, static fn($i)=>!empty($i["image"]))); echo $n($h["hero"]["items"]??array()), "/", $n($h["hechsher"]["items"]??array());')" "2/3"
 check "homepage images found"                    "$(ev '$h=(array)get_option("shevach_home"); echo $h["hero"]["items"][0]["image"]>0 ? "yes":"no";')" "yes"
@@ -76,6 +85,10 @@ check "about page shows the clean content"       "$(curl -s "$BASE/about-us/" | 
 check "about: Hebrew text filled"                "$(ev "echo get_post_meta($ABOUT,'_shevach_he_content',true)!==''?'yes':'no';")" "yes"
 A11Y=$(ev 'echo get_page_by_path("accessibility")->ID;')
 check "converted page edited by the client kept" "$(ev "echo get_post_field('post_content',$A11Y);")" "<p>CLIENT TEXT</p>"
+PP=$(ev 'echo get_page_by_path("privacy-policy")->ID;')
+check "client's English policy kept"             "$(ev "echo get_post_field('post_content',$PP);")" "<p>CLIENT ENGLISH POLICY</p>"
+check "kept policy keeps its language"           "$(ev "echo get_post_meta($PP,'_shevach_content_lang',true);")" ""
+check "kept policy not shown as Hebrew"          "$(curl -s "$BASE/privacy-policy/" | grep -c 'lang=\"he\" dir=\"rtl\"')" "0"
 check "wishlist: our shortcode, set in settings" "$(ev "echo get_post_field('post_content',$WISH), '|', get_option('shevach_core_settings')['wishlist_page'];")" "[shevach_wishlist]|$WISH"
 check "retired page redirects (/ch2/ 301)"       "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/ch2/")" "301"
 curl -s "$BASE/contact-us/" -o "${DEBUG_DIR:-$TMP}/contact.html"
@@ -99,11 +112,11 @@ check "away: no backups left"                    "$(ev 'global $wpdb; echo (int)
 
 # --- Back again: imported again -------------------------------------------------------
 $WP theme activate shevach-theme >/dev/null
-ev 'echo "";' >/dev/null
+landed
 check "back: page template as in this theme"    "$(ev "echo get_post_meta($CONTACT,'_wp_page_template',true);")" "page-templates/contact.php"
 check "back: client's edit after import kept"   "$(ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
-check "back: away again restores the original"  "$($WP theme activate twentytwentyfive >/dev/null; ev "echo get_post_field('post_content',$ABOUT);"; $WP theme activate shevach-theme >/dev/null; ev 'echo "";' >/dev/null)" '<div class="elementor-fallback">ELEMENTOR FALLBACK about-us</div>'
-check "back: a renamed page keeps its edit"     "$(ev "wp_update_post(array('ID'=>$ABOUT,'post_name'=>'about-renamed'));"; $WP theme activate twentytwentyfive >/dev/null; $WP theme activate shevach-theme >/dev/null; ev 'echo "";' >/dev/null; ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
+check "back: away again restores the original"  "$($WP theme activate twentytwentyfive >/dev/null; ev "echo get_post_field('post_content',$ABOUT);"; $WP theme activate shevach-theme >/dev/null; landed)" '<div class="elementor-fallback">ELEMENTOR FALLBACK about-us</div>'
+check "back: a renamed page keeps its edit"     "$(ev "wp_update_post(array('ID'=>$ABOUT,'post_name'=>'about-renamed'));"; $WP theme activate twentytwentyfive >/dev/null; $WP theme activate shevach-theme >/dev/null; landed; ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
 check "back again: the edit still kept"         "$(ev "echo get_post_field('post_content',$ABOUT);")" "<p>EDITED AFTER IMPORT</p>"
 check "back: home page 200"                      "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")" "200"
 
