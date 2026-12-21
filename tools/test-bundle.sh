@@ -20,6 +20,8 @@ check() { if [[ "$2" == "$3" ]]; then echo "PASS  $1"; pass=$((pass+1)); else ec
 restore() {
   $WP theme activate twentytwentyfive >/dev/null 2>&1
   $WP plugin deactivate shevach-core >/dev/null 2>&1
+  $WP option delete shevach_core_sync.lock >/dev/null 2>&1
+  $WP transient delete shevach_theme_core_error >/dev/null 2>&1
   rm -rf "$THEMES/shevach-theme" "$PLUGINS/shevach-core" "$PLUGINS/shevach-core-new" "$PLUGINS/shevach-core-old"
   mv "$THEMES/.shevach-theme.dev" "$THEMES/shevach-theme"
   mv "$PLUGINS/.shevach-core.dev" "$PLUGINS/shevach-core"
@@ -69,3 +71,28 @@ $WP plugin deactivate shevach-core >/dev/null
 $WP eval 'echo "";' >/dev/null
 check "deactivated plugin: activated again"       "$($WP plugin is-active shevach-core && echo yes)" "yes"
 check "wp shevach-theme core"                     "$($WP shevach-theme core 2>&1 | grep -c '^Success')" "1"
+
+# One sync at a time (the admin screen and its heartbeat both run admin_init).
+bump() { sed -i "s/^\( \* Version:[[:space:]]*\).*/\1$1/" "$THEMES/shevach-theme/bundled/shevach-core/shevach-core.php"; }
+LOCK=shevach_core_sync.lock
+$WP option add "$LOCK" "$(date +%s)" --autoload=off >/dev/null
+bump "$VER.100"
+$WP eval 'echo "";' >/dev/null
+check "lock held elsewhere: no update"            "$($WP plugin get shevach-core --field=version)" "$VER.99"
+check "lock held elsewhere: lock left alone"      "$($WP option get "$LOCK" >/dev/null 2>&1 && echo held)" "held"
+check "lock held elsewhere: no admin error"       "$($WP transient get shevach_theme_core_error 2>/dev/null)" ""
+check "lock held elsewhere: command says busy"    "$($WP shevach-theme core 2>&1 | grep -c 'Another request')" "1"
+# A request that died: its lock expires after 5 minutes.
+$WP option update "$LOCK" "$(( $(date +%s) - 600 ))" >/dev/null
+$WP eval 'echo "";' >/dev/null
+check "stale lock: update goes ahead"             "$($WP plugin get shevach-core --field=version)" "$VER.100"
+check "stale lock: released afterwards"           "$($WP option get "$LOCK" >/dev/null 2>&1 && echo held || echo free)" "free"
+# Four syncs at once: one installs, the rest wait or find it done. The result is whole.
+bump "$VER.101"
+for i in 1 2 3 4; do ($WP shevach-theme core >/dev/null 2>&1 &); done
+sleep 1; for i in $(seq 1 30); do pgrep -f 'shevach-theme core' >/dev/null || break; sleep 1; done
+check "parallel syncs: updated"                   "$($WP plugin get shevach-core --field=version)" "$VER.101"
+check "parallel syncs: every file there"          "$(cd "$PLUGINS/shevach-core" && find . -type f | sort | md5sum)" "$(cd "$THEMES/shevach-theme/bundled/shevach-core" && find . -type f | sort | md5sum)"
+check "parallel syncs: same content"              "$(diff -rq "$PLUGINS/shevach-core" "$THEMES/shevach-theme/bundled/shevach-core" | wc -l)" "0"
+check "parallel syncs: nothing left behind"       "$(ls -d "$PLUGINS"/shevach-core-* 2>/dev/null | wc -l)" "0"
+check "parallel syncs: lock released"             "$($WP option get "$LOCK" >/dev/null 2>&1 && echo held || echo free)" "free"

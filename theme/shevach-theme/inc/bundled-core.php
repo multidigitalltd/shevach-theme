@@ -49,16 +49,45 @@ function shevach_theme_core_pending(): bool {
 /**
  * Install or update the bundled plugin, then activate it.
  *
+ * One request at a time: an admin screen and its heartbeat (both run admin_init) could
+ * otherwise share the -new/-old folders and swap in a half-copied plugin. WordPress's own
+ * upgrader lock is atomic (INSERT IGNORE) and expires after 5 minutes if a request dies.
+ *
+ * @param bool|null $busy Set to true when another request holds the lock (nothing done).
  * @return string Empty on success, else what went wrong.
  */
-function shevach_theme_core_sync(): string {
-	$src     = SHEVACH_THEME_DIR . '/bundled/shevach-core';
-	$bundled = shevach_theme_core_version( $src . '/shevach-core.php' );
+function shevach_theme_core_sync( ?bool &$busy = null ): string {
+	$busy = false;
+	if ( '' === shevach_theme_core_version( SHEVACH_THEME_DIR . '/bundled/shevach-core/shevach-core.php' ) ) {
+		return '';
+	}
+	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+	if ( ! WP_Upgrader::create_lock( 'shevach_core_sync', 5 * MINUTE_IN_SECONDS ) ) {
+		$busy = true;
+		return '';
+	}
+	try {
+		return shevach_theme_core_sync_locked();
+	} finally {
+		WP_Upgrader::release_lock( 'shevach_core_sync' );
+	}
+}
+
+/**
+ * The sync itself; the caller holds the lock. Versions are read here, inside the lock, so a
+ * request that waited sees the copy the other one just installed and does nothing.
+ *
+ * @return string Empty on success, else what went wrong.
+ */
+function shevach_theme_core_sync_locked(): string {
+	clearstatcache();
+	$src       = SHEVACH_THEME_DIR . '/bundled/shevach-core';
+	$bundled   = shevach_theme_core_version( $src . '/shevach-core.php' );
+	$dest      = WP_PLUGIN_DIR . '/shevach-core';
+	$installed = shevach_theme_core_version( $dest . '/shevach-core.php' );
 	if ( '' === $bundled ) {
 		return '';
 	}
-	$dest      = WP_PLUGIN_DIR . '/shevach-core';
-	$installed = shevach_theme_core_version( $dest . '/shevach-core.php' );
 
 	if ( '' === $installed || version_compare( $bundled, $installed, '>' ) ) {
 		if ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
@@ -122,7 +151,10 @@ function shevach_theme_core_maybe_sync(): void {
 	if ( ! shevach_theme_core_pending() || ( ! $cli && ! current_user_can( 'install_plugins' ) ) ) {
 		return;
 	}
-	$error = shevach_theme_core_sync();
+	$error = shevach_theme_core_sync( $busy );
+	if ( $busy ) {
+		return; // Another request is installing it right now.
+	}
 	if ( '' !== $error ) {
 		set_transient( 'shevach_theme_core_error', $error, DAY_IN_SECONDS );
 	} else {
@@ -167,7 +199,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				WP_CLI::warning( 'Nothing bundled in this copy of the theme (a development checkout).' );
 				return;
 			}
-			$error = shevach_theme_core_sync();
+			$error = shevach_theme_core_sync( $busy );
+			if ( $busy ) {
+				WP_CLI::error( 'Another request is installing Shevach Core right now. Try again in a minute.' );
+			}
 			if ( '' !== $error ) {
 				WP_CLI::error( $error );
 			}
