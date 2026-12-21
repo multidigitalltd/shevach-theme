@@ -1,0 +1,420 @@
+<?php
+/**
+ * Checkout fields (replaces the "Checkout Field Editor for WooCommerce" plugin).
+ *
+ * The same fields as the plugin's set-up on the live site, under the same names, so the
+ * values on past orders and on customers' saved addresses keep showing:
+ *
+ * - Address: neighborhood (billing_state), street (billing_address_1), building number, apartment,
+ *   floor, entrance, elevator, and the recipient's phone, which the plugin kept in billing_city.
+ *   Country is Israel and hidden; the second address line, postcode and company are gone.
+ * - Contact: first and last name, phone, WhatsApp (optional), email.
+ * - Notes and a card / personal letter (optional).
+ *
+ * They are the address fields (woocommerce_default_address_fields), so WooCommerce's own
+ * country script labels and orders them, saves them on the order (_billing_*) and on the
+ * customer, and the "My account" address form has them too. Store pickup (Checkout) hides the
+ * address part. The order screen, the emails and the order page show the extra fields.
+ *
+ * Everything stands down while the plugin is active, so turning it off is the switch.
+ *
+ * @package Shevach\Core
+ */
+
+namespace Shevach\Core\Store;
+
+use WC_Order;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Checkout fields.
+ */
+final class Fields {
+
+	/**
+	 * Hook in.
+	 */
+	public static function register(): void {
+		add_action( 'woocommerce_init', array( self::class, 'hook' ) );
+	}
+
+	/**
+	 * Hook in once WooCommerce and the plugins are loaded.
+	 */
+	public static function hook(): void {
+		if ( self::plugin_active() ) {
+			return;
+		}
+		add_filter( 'woocommerce_default_address_fields', array( self::class, 'address_fields' ), 1000 );
+		add_filter( 'woocommerce_billing_fields', array( self::class, 'billing_fields' ), 1000 );
+		add_filter( 'woocommerce_shipping_fields', array( self::class, 'shipping_fields' ), 1000 );
+		add_filter( 'woocommerce_checkout_posted_data', array( self::class, 'posted' ), 5 );
+		add_filter( 'woocommerce_checkout_get_value', array( self::class, 'fresh' ), 10, 2 );
+		add_filter( 'default_checkout_billing_country', array( self::class, 'country' ) );
+		add_filter( 'default_checkout_shipping_country', array( self::class, 'country' ) );
+		add_filter( 'woocommerce_shipping_calculator_enable_city', '__return_false' );
+		add_filter( 'woocommerce_admin_billing_fields', array( self::class, 'admin_fields' ), 20, 2 );
+		add_filter( 'woocommerce_email_order_meta_fields', array( self::class, 'email_fields' ), 20, 3 );
+		add_action( 'woocommerce_order_details_after_customer_details', array( self::class, 'order_details' ) );
+	}
+
+	/**
+	 * Whether Checkout Field Editor for WooCommerce is active.
+	 */
+	public static function plugin_active(): bool {
+		return defined( 'THWCFD_VERSION' ) || class_exists( 'THWCFD', false );
+	}
+
+	/**
+	 * Whether the store sells in Israel (then the country is fixed and hidden).
+	 */
+	private static function israel(): bool {
+		return function_exists( 'WC' ) && WC()->countries && isset( WC()->countries->get_allowed_countries()['IL'] );
+	}
+
+	/**
+	 * The extra fields: key (without "billing_") => label, in order. Shown on the order screen,
+	 * in the emails and on the order page.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function extras(): array {
+		return array(
+			'whatsapp'      => __( 'WhatsApp number', 'shevach-core' ),
+			'street_number' => __( 'Building number', 'shevach-core' ),
+			'apt'           => __( 'Apartment', 'shevach-core' ),
+			'floor'         => __( 'Floor', 'shevach-core' ),
+			'entrance'      => __( 'Entrance', 'shevach-core' ),
+			'elevator'      => __( 'Elevator', 'shevach-core' ),
+			'city'          => __( 'Recipient’s phone number', 'shevach-core' ),
+			'notes'         => __( 'Notes', 'shevach-core' ),
+			'card'          => __( 'Card / personal letter', 'shevach-core' ),
+		);
+	}
+
+	/**
+	 * Elevator answers.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function elevator(): array {
+		return array(
+			'yes' => __( 'Yes', 'shevach-core' ),
+			'no'  => __( 'No', 'shevach-core' ),
+		);
+	}
+
+	/**
+	 * The address fields (checkout, "My account" and WooCommerce's country script).
+	 *
+	 * @param array $fields Default address fields.
+	 */
+	public static function address_fields( $fields ): array {
+		$fields = (array) $fields;
+		unset( $fields['company'], $fields['address_2'], $fields['postcode'] );
+		$labels  = self::extras();
+		$country = array( 'form-row-wide', 'address-field', 'update_totals_on_change' );
+		if ( self::israel() ) {
+			$country[] = 'shevach-fixed-country';
+		}
+		$fields['country'] = array_merge(
+			(array) ( $fields['country'] ?? array() ),
+			array(
+				'priority' => 60,
+				'class'    => $country,
+			)
+		);
+		// Recent WooCommerce versions count the phone as an address field too, and their country
+		// script re-labels and re-orders it from here.
+		if ( isset( $fields['phone'] ) ) {
+			$fields['phone'] = array_merge(
+				(array) $fields['phone'],
+				array(
+					'required' => true,
+					'priority' => 30,
+					'class'    => array( 'form-row-first' ),
+				)
+			);
+		}
+		$fields['state']         = array_merge(
+			(array) ( $fields['state'] ?? array() ),
+			array(
+				'priority' => 70,
+				'class'    => array( 'form-row-wide', 'address-field' ),
+			)
+		);
+		$fields['address_1']     = array_merge(
+			(array) ( $fields['address_1'] ?? array() ),
+			array(
+				'label'        => __( 'Street', 'shevach-core' ),
+				'placeholder'  => '',
+				'required'     => true,
+				'priority'     => 80,
+				'class'        => array( 'form-row-first', 'address-field' ),
+				'autocomplete' => 'address-line1',
+			)
+		);
+		$text                    = static fn( string $key, int $priority, string $side, string $auto = '' ): array => array(
+			'label'        => $labels[ $key ],
+			'required'     => true,
+			'priority'     => $priority,
+			'class'        => array( 'form-row-' . $side, 'address-field' ),
+			'autocomplete' => $auto, // None for apartment, floor, entrance: there is no such token.
+		);
+		$fields['street_number'] = $text( 'street_number', 90, 'last', 'address-line2' );
+		$fields['apt']           = $text( 'apt', 100, 'first' );
+		$fields['floor']         = $text( 'floor', 110, 'last' );
+		$fields['entrance']      = $text( 'entrance', 120, 'first' );
+		$fields['elevator']      = array(
+			'type'     => 'radio',
+			'label'    => $labels['elevator'],
+			'required' => true,
+			'priority' => 130,
+			'class'    => array( 'form-row-last', 'address-field', 'shevach-radio-row' ),
+			'options'  => self::elevator(),
+		);
+		$fields['city']          = array_merge(
+			(array) ( $fields['city'] ?? array() ),
+			array(
+				'type'         => 'tel',
+				'label'        => $labels['city'],
+				'placeholder'  => '05X-XXXXXXX',
+				'required'     => true,
+				'priority'     => 140,
+				'class'        => array( 'form-row-wide', 'address-field' ),
+				'validate'     => array( 'phone' ),
+				'autocomplete' => '', // Not the customer's own phone: nothing to fill in.
+			)
+		);
+		return $fields;
+	}
+
+	/**
+	 * Billing: contact details first, then the address, then notes and the card.
+	 *
+	 * @param array $fields Billing fields.
+	 */
+	public static function billing_fields( $fields ): array {
+		$fields = (array) $fields;
+		$labels = self::extras();
+		foreach ( array(
+			'billing_first_name' => 10,
+			'billing_last_name'  => 20,
+		) as $key => $priority ) {
+			if ( isset( $fields[ $key ] ) ) {
+				$fields[ $key ]['priority'] = $priority;
+			}
+		}
+		$fields['billing_phone']    = array_merge(
+			(array) ( $fields['billing_phone'] ?? array() ),
+			array(
+				'type'     => 'tel',
+				'required' => true,
+				'priority' => 30,
+				'class'    => array( 'form-row-first' ),
+				'validate' => array( 'phone' ),
+			)
+		);
+		$fields['billing_whatsapp'] = array(
+			'type'         => 'tel',
+			'label'        => $labels['whatsapp'],
+			'placeholder'  => '05X-XXXXXXX',
+			'required'     => false,
+			'priority'     => 40,
+			'class'        => array( 'form-row-last' ),
+			'validate'     => array( 'phone' ),
+			'autocomplete' => 'tel',
+		);
+		if ( isset( $fields['billing_email'] ) ) {
+			$fields['billing_email']['priority'] = 50;
+			$fields['billing_email']['class']    = array( 'form-row-wide' );
+		}
+		foreach ( array(
+			'notes' => 200,
+			'card'  => 210,
+		) as $key => $priority ) {
+			$fields[ 'billing_' . $key ] = array(
+				'type'     => 'textarea',
+				'label'    => $labels[ $key ],
+				'required' => false,
+				'priority' => $priority,
+				'class'    => array( 'form-row-wide' ),
+			);
+		}
+		return $fields;
+	}
+
+	/**
+	 * A different shipping address has the address part only: the notes and the recipient's
+	 * phone belong to the order (billing).
+	 *
+	 * @param array $fields Shipping fields.
+	 */
+	public static function shipping_fields( $fields ): array {
+		$fields = (array) $fields;
+		unset( $fields['shipping_city'] );
+		return $fields;
+	}
+
+	/**
+	 * Fixed values: Israel as the country.
+	 *
+	 * @param array $data Posted checkout data.
+	 */
+	public static function posted( $data ): array {
+		$data = (array) $data;
+		if ( self::israel() ) {
+			foreach ( array( 'billing_country', 'shipping_country' ) as $key ) {
+				if ( array_key_exists( $key, $data ) ) {
+					$data[ $key ] = 'IL';
+				}
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * The notes and the card are for one order: the next order starts with them empty.
+	 *
+	 * @param mixed  $value Value (null: WooCommerce's own).
+	 * @param string $input Field key.
+	 * @return mixed
+	 */
+	public static function fresh( $value, $input ) {
+		return in_array( $input, array( 'billing_notes', 'billing_card' ), true ) ? '' : $value;
+	}
+
+	/**
+	 * The checkout's country: Israel.
+	 *
+	 * @param mixed $country Default country.
+	 * @return mixed
+	 */
+	public static function country( $country ) {
+		return self::israel() ? 'IL' : $country;
+	}
+
+	/**
+	 * A field's value on an order: WooCommerce's own key (_billing_x), else the plugin's (billing_x).
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $key   Field key without "billing_".
+	 */
+	public static function value( WC_Order $order, string $key ): string {
+		if ( 'city' === $key ) {
+			return (string) $order->get_billing_city();
+		}
+		$value = (string) $order->get_meta( '_billing_' . $key );
+		if ( '' === $value ) {
+			$value = (string) $order->get_meta( 'billing_' . $key );
+		}
+		if ( 'elevator' === $key ) {
+			$value = self::elevator()[ strtolower( $value ) ] ?? $value;
+		}
+		return $value;
+	}
+
+	/**
+	 * The extra fields with a value: label => value.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return array<string, string>
+	 */
+	private static function filled( WC_Order $order ): array {
+		$out = array();
+		foreach ( self::extras() as $key => $label ) {
+			$value = trim( self::value( $order, $key ) );
+			if ( '' !== $value ) {
+				$out[ $label ] = $value;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The order screen: the extra fields under the billing address, editable there.
+	 *
+	 * @param array $fields Billing fields of the order screen.
+	 * @param mixed $order  Order (WooCommerce 8.6+).
+	 */
+	public static function admin_fields( $fields, $order = null ): array {
+		$fields = (array) $fields;
+		unset( $fields['company'], $fields['address_2'], $fields['postcode'] );
+		$labels = self::extras();
+		if ( isset( $fields['address_1'] ) ) {
+			$fields['address_1']['label'] = __( 'Street', 'shevach-core' );
+		}
+		if ( isset( $fields['city'] ) ) {
+			$fields['city']['label'] = $labels['city'];
+		}
+		$extra = array();
+		foreach ( $labels as $key => $label ) {
+			if ( 'city' === $key ) {
+				continue;
+			}
+			$field = array(
+				'label' => $label,
+				'show'  => true,
+			);
+			if ( 'elevator' === $key ) {
+				$field += array(
+					'type'    => 'select',
+					'options' => array( '' => '—' ) + self::elevator(),
+				);
+			} elseif ( in_array( $key, array( 'notes', 'card' ), true ) ) {
+				$field['type'] = 'textarea';
+			}
+			if ( $order instanceof WC_Order && '' === (string) $order->get_meta( '_billing_' . $key ) ) {
+				// Orders placed with the plugin may hold the value under its own key only.
+				$field['value'] = (string) $order->get_meta( 'billing_' . $key );
+			}
+			$extra[ $key ] = $field;
+		}
+		// After the address, before email and phone.
+		$at = array_search( 'email', array_keys( $fields ), true );
+		$at = false === $at ? count( $fields ) : (int) $at;
+		return array_slice( $fields, 0, $at, true ) + $extra + array_slice( $fields, $at, null, true );
+	}
+
+	/**
+	 * The emails: the extra fields after the order table.
+	 *
+	 * @param array $fields        Fields: key => [ label, value ].
+	 * @param bool  $sent_to_admin Sent to the store.
+	 * @param mixed $order         Order.
+	 */
+	public static function email_fields( $fields, $sent_to_admin = false, $order = null ): array {
+		$fields = (array) $fields;
+		if ( ! $order instanceof WC_Order ) {
+			return $fields;
+		}
+		foreach ( self::filled( $order ) as $label => $value ) {
+			$fields[ 'shevach_' . md5( $label ) ] = array(
+				'label' => $label,
+				'value' => $value,
+			);
+		}
+		return $fields;
+	}
+
+	/**
+	 * The order page ("Thank you" and My account): the extra fields after the addresses.
+	 *
+	 * @param mixed $order Order.
+	 */
+	public static function order_details( $order ): void {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+		$filled = self::filled( $order );
+		if ( ! $filled ) {
+			return;
+		}
+		echo '<section class="woocommerce-customer-details shevach-order-fields"><h2 class="woocommerce-column__title">' . esc_html__( 'Delivery details', 'shevach-core' ) . '</h2><dl>';
+		foreach ( $filled as $label => $value ) {
+			echo '<dt>' . esc_html( $label ) . '</dt><dd>' . nl2br( esc_html( $value ) ) . '</dd>';
+		}
+		echo '</dl></section>';
+	}
+}

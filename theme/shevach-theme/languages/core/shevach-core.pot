@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T15:39:50+00:00\n"
+"POT-Creation-Date: 2026-12-21T16:17:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -204,6 +204,14 @@ msgstr ""
 msgid "a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order."
 msgstr ""
 
+#: includes/class-settings.php:326
+msgid "Checkout fields"
+msgstr ""
+
+#: includes/class-settings.php:327
+msgid "the Checkout Field Editor plugin is still active, so the theme waits. Turn the plugin off, then check a full order (delivery and pickup)."
+msgstr ""
+
 #. translators: %s: site name
 #: includes/contact/class-form.php:167
 #, php-format
@@ -231,10 +239,12 @@ msgid "Agrees to receive promotional emails"
 msgstr ""
 
 #: includes/contact/class-form.php:175
+#: includes/store/class-fields.php:103
 msgid "Yes"
 msgstr ""
 
 #: includes/contact/class-form.php:175
+#: includes/store/class-fields.php:104
 msgid "No"
 msgstr ""
 
@@ -616,6 +626,51 @@ msgstr ""
 
 #: includes/store/class-checkout.php:343
 msgid "Choose a neighborhood we deliver to, to see the delivery options."
+msgstr ""
+
+#: includes/store/class-fields.php:84
+msgid "WhatsApp number"
+msgstr ""
+
+#: includes/store/class-fields.php:85
+msgid "Building number"
+msgstr ""
+
+#: includes/store/class-fields.php:86
+msgid "Apartment"
+msgstr ""
+
+#: includes/store/class-fields.php:87
+msgid "Floor"
+msgstr ""
+
+#: includes/store/class-fields.php:88
+msgid "Entrance"
+msgstr ""
+
+#: includes/store/class-fields.php:89
+msgid "Elevator"
+msgstr ""
+
+#: includes/store/class-fields.php:90
+msgid "Recipient’s phone number"
+msgstr ""
+
+#: includes/store/class-fields.php:91
+msgid "Notes"
+msgstr ""
+
+#: includes/store/class-fields.php:92
+msgid "Card / personal letter"
+msgstr ""
+
+#: includes/store/class-fields.php:150
+#: includes/store/class-fields.php:346
+msgid "Street"
+msgstr ""
+
+#: includes/store/class-fields.php:414
+msgid "Delivery details"
 msgstr ""
 
 #: includes/store/class-kashrut.php:145
