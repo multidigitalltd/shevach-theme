@@ -707,7 +707,10 @@ final class Lists {
 	 * @param string $id List ID.
 	 */
 	public static function url( string $id = '' ): string {
-		return wc_get_account_endpoint_url( self::ENDPOINT ) . ( '' !== $id ? $id . '/' : '' );
+		if ( '' === $id ) {
+			return wc_get_account_endpoint_url( self::ENDPOINT );
+		}
+		return wc_get_endpoint_url( self::ENDPOINT, $id, wc_get_page_permalink( 'myaccount' ) );
 	}
 
 	/**
