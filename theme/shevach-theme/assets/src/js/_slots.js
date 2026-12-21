@@ -52,10 +52,15 @@ export function initSlots() {
   var words = { delivery: legend.textContent, pickup: box.getAttribute('data-legend-pickup') || legend.textContent };
   var mode = (window.shevachSlotField || {}).mode;
   if (mode) {
-    document.addEventListener('change', function (event) {
-      if (event.target.name === mode && event.target.checked) {
-        legend.textContent = words[event.target.value === 'pickup' ? 'pickup' : 'delivery'];
-      }
+    // Read from the checked radio, not from one event: _pickup.js also sets the radios itself
+    // (a returning shopper, a changed shipping rate) without a change event of their own.
+    var sync = function () {
+      var checked = document.querySelector('input[name="' + mode + '"]:checked');
+      legend.textContent = words[checked && checked.value === 'pickup' ? 'pickup' : 'delivery'];
+    };
+    sync();
+    document.addEventListener('change', function () {
+      window.setTimeout(sync, 0); // After _pickup.js has handled the same change.
     });
   }
 }

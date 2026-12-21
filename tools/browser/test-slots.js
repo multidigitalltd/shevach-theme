@@ -86,6 +86,12 @@ const TEXT = {
         await pick.check();
         await p.waitForTimeout(300);
         ok(`${label}: pickup: "${t.pickup}"`, (await box.locator('legend').textContent()).trim() === t.pickup);
+        // Back to the checkout with pickup kept: the heading says pickup from the start.
+        await p.waitForTimeout(1500); // The shipping choice is saved with the checkout update.
+        await p.reload({ waitUntil: 'load' });
+        await p.waitForTimeout(800);
+        const kept = await p.locator('#shevach-pickup input[value=pickup]').isChecked().catch(() => false);
+        ok(`${label}: back with pickup chosen: "${t.pickup}"`, !kept || (await box.locator('legend').textContent()).trim() === t.pickup);
         await p.locator('#shevach-pickup input[value=delivery]').check();
         await p.waitForTimeout(300);
         ok(`${label}: delivery again: "${t.legend}"`, (await box.locator('legend').textContent()).trim() === t.legend);
