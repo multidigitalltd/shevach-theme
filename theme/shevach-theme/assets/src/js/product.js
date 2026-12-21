@@ -213,7 +213,14 @@ import { initQuantityButtons } from './_quantity.js';
     /* Options as buttons (inc/shop.php): each one sets the hidden select; pressed again, it clears it. */
     var groups = selects.map(function (select) {
       var group = form.querySelector('.variation-buttons[data-for="' + select.id + '"]');
-      return group ? { select: select, buttons: Array.prototype.slice.call(group.querySelectorAll('[data-value]')) } : null;
+      if (!group) {
+        return null;
+      }
+      // The buttons work now: the select leaves the keyboard and the accessibility tree
+      // (without JavaScript it keeps both, and shows; see the <noscript> style in inc/shop.php).
+      select.tabIndex = -1;
+      select.setAttribute('aria-hidden', 'true');
+      return { select: select, buttons: Array.prototype.slice.call(group.querySelectorAll('[data-value]')) };
     }).filter(Boolean);
     function syncButtons(values) {
       groups.forEach(function (group) {
@@ -354,9 +361,10 @@ import { initQuantityButtons } from './_quantity.js';
       var idInput = cartForm.querySelector('input.variation_id');
       if (idInput && !idInput.value) {
         cartForm.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-        var select = cartForm.querySelector('.variations select');
-        if (select) {
-          select.focus({ preventScroll: true });
+        // The first option the shopper can choose: a button, or the select where there are none.
+        var target = cartForm.querySelector('.variation-buttons__option:not(:disabled)') || cartForm.querySelector('.variations select');
+        if (target) {
+          target.focus({ preventScroll: true });
         }
         return;
       }

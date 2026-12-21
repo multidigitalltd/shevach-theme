@@ -68,6 +68,17 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
         });
         ok(`${label} variable: sold-out option marked in words, struck and dashed (${sold && sold.note})`, !!sold && sold.visible && sold.note.length > 0 && sold.strike.includes('line-through') && sold.border === 'dashed');
       }
+      ok(`${label} variable: with JavaScript the select leaves the keyboard and the a11y tree`, await p.evaluate(() => { const s = document.querySelector('select[data-has-buttons]'); return s.tabIndex === -1 && s.getAttribute('aria-hidden') === 'true'; }));
+      // The sticky bar with nothing chosen: focus on the first option button, not the hidden select.
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+      await p.waitForTimeout(400);
+      if (await p.evaluate(() => document.querySelector('[data-sticky-atc]').classList.contains('is-visible'))) {
+        await p.click('[data-sticky-button]');
+        await p.waitForTimeout(500);
+        ok(`${label} variable: sticky bar without a choice focuses an option button`, await p.evaluate(() => document.activeElement.matches('.variation-buttons__option')));
+      }
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.waitForTimeout(300);
       await p.click('.single_add_to_cart_button', { force: true });
       ok(`${label} variable: submit blocked without choice + message`, (await p.evaluate(() => document.querySelector('.reset_variations_alert').textContent.length > 0)) && p.url().indexOf('add-to-cart') === -1);
       ok(`${label} variable: focus moved to the first option button`, await p.evaluate(() => document.activeElement.matches('.variation-buttons__option')));
@@ -102,6 +113,14 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.keyboard.press('Escape');
       await p.waitForTimeout(300);
       ok(`${label} variable: cart count badge`, await p.evaluate(() => { const b = document.querySelector('[data-cart-count]'); return b && !b.hidden && +b.textContent > 0; }));
+
+      if (label.startsWith('EN 1440')) {
+        const nojs = await (await b.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } })).newPage();
+        await nojs.goto(urls[lang].variable, { waitUntil: 'load' });
+        const state = await nojs.evaluate(() => { const s = document.querySelector('select[data-has-buttons]'); const g = document.querySelector('.variation-buttons'); return s && { w: s.getBoundingClientRect().width, tab: s.tabIndex, hidden: s.getAttribute('aria-hidden'), buttons: g ? getComputedStyle(g).display : 'none' }; });
+        ok(`${label} variable without JavaScript: the select shows and is reachable, the buttons hide (${JSON.stringify(state)})`, !!state && state.w > 50 && state.tab === 0 && state.hidden === null && state.buttons === 'none');
+        await nojs.context().close();
+      }
 
       // ---- Simple product via sticky bar ----
       await p.goto(urls[lang].simple, { waitUntil: 'load' });

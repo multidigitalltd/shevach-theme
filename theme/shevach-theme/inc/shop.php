@@ -567,7 +567,7 @@ function shevach_theme_variation_buttons( $html, $args ): string {
 	if ( '' === $buttons ) {
 		return $html;
 	}
-	return str_replace( '<select ', '<select data-has-buttons tabindex="-1" aria-hidden="true" ', $html )
+	return str_replace( '<select ', '<select data-has-buttons ', $html )
 		. sprintf(
 			'<div class="variation-buttons" role="group" aria-label="%1$s" data-for="%2$s">%3$s</div>',
 			esc_attr( wc_attribute_label( $attribute, $product ) ),
