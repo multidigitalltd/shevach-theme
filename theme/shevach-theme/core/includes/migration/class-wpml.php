@@ -41,6 +41,13 @@ final class Wpml {
 	public const POST_LINK = '_shevach_wpml_he_id';
 
 	/**
+	 * Cached front_page().
+	 *
+	 * @var int|null
+	 */
+	private ?int $front = null;
+
+	/**
 	 * Options that name a page. If one names a Hebrew copy, cleanup would trash the store's
 	 * cart, checkout or front page: migrate points them at the English page first.
 	 */
@@ -897,7 +904,7 @@ final class Wpml {
 	 * @param int $he_id Hebrew copy ID.
 	 */
 	private function old_post_url( int $en_id, int $he_id ): string {
-		if ( (int) get_option( 'page_on_front' ) === $en_id && 'page' === get_option( 'show_on_front' ) ) {
+		if ( $this->front_page() === $en_id ) {
 			return Links::localize_url( home_url( '/' ), self::TARGET );
 		}
 		$url = Language::run_in( self::SOURCE, static fn() => get_permalink( $he_id ) );
@@ -910,7 +917,24 @@ final class Wpml {
 	 * @param int $en_id English post ID.
 	 */
 	private function new_post_url( int $en_id ): string {
+		if ( $this->front_page() === $en_id ) {
+			// Also before migrate points page_on_front from a Hebrew copy at this page.
+			return Links::localize_url( home_url( '/' ), self::TARGET );
+		}
 		return (string) Language::run_in( self::TARGET, static fn() => get_permalink( $en_id ) );
+	}
+
+	/**
+	 * The English page that is (or becomes, once migrate relinks the setting) the front page.
+	 *
+	 * @return int Page ID, 0 when the front page shows posts.
+	 */
+	private function front_page(): int {
+		if ( null === $this->front ) {
+			$id          = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+			$this->front = (int) ( $this->post_map()[ $id ] ?? $id );
+		}
+		return $this->front;
 	}
 
 	/**

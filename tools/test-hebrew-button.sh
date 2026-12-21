@@ -67,6 +67,11 @@ HE_CART=$(he_copy "$EN_CART"); HE_CHECKOUT=$(he_copy "$EN_CHECKOUT")
 check "fixture has Hebrew copies of cart and checkout" "[ '$HE_CART' -gt 0 ] && [ '$HE_CHECKOUT' -gt 0 ]"
 $WP option update woocommerce_cart_page_id "$HE_CART" --quiet
 $WP option update woocommerce_checkout_page_id "$HE_CHECKOUT" --quiet
+# And the front page setting names the Hebrew copy of the home page.
+$WP option update show_on_front page --quiet
+EN_FRONT=$($WP option get page_on_front); HE_FRONT=$(he_copy "$EN_FRONT")
+check "fixture has a Hebrew copy of the front page" "[ '$EN_FRONT' -gt 0 ] && [ '$HE_FRONT' -gt 0 ]"
+$WP option update page_on_front "$HE_FRONT" --quiet
 
 mapfile -t S < <($WP eval-file "$DIR/migration/admin-session.php" shevach_wpml_transfer)
 COOKIE="${S[0]}; ${S[1]}"
@@ -169,6 +174,7 @@ page >"$TMP/page.html"
 check "screen says the Hebrew site is open" "grep -A2 'notice-success' '$TMP/page.html' | grep -q 'The Hebrew site is open.'"
 check "screen offers no button now"     "! grep -q 'name=\"backup_taken\"' '$TMP/page.html'"
 check "cart and checkout settings now name the English pages" "[ \"\$($WP option get woocommerce_cart_page_id)\" = '$EN_CART' ] && [ \"\$($WP option get woocommerce_checkout_page_id)\" = '$EN_CHECKOUT' ]"
+check "front page setting names the English home page" "[ \"\$($WP option get page_on_front)\" = '$EN_FRONT' ]"
 check "cart and checkout pages not trashed" "[ \"\$($WP post get $EN_CART --field=post_status)\" = publish ] && [ \"\$($WP post get $EN_CHECKOUT --field=post_status)\" = publish ]"
 check "/he/ answers in Hebrew"          "curl -s '$BASE/he/' | grep -q 'lang=\"he-IL\"'"
 
