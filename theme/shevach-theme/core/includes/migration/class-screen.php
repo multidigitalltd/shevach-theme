@@ -293,8 +293,8 @@ final class Screen {
 		try {
 			$wpml->migrate( array(), array( 'orders' => true ) );
 			if ( function_exists( 'shevach_theme_import_run' ) ) {
-				// The pages' Hebrew text (only where the migration left it empty).
-				shevach_theme_import_run( true );
+				// Pages not imported yet; fills only what is empty, never replaces the client's text.
+				shevach_theme_import_run( false );
 			}
 			$wpml->verify( array(), array() );
 			self::$stage = true;

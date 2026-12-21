@@ -174,10 +174,10 @@ wp shevach wpml migrate --orders
 ```
 
 ```bash
-wp shevach-theme import --force
+wp shevach-theme import
 ```
 
-(אחרי `migrate`: מוסיף לעמודים את הטקסט העברי שהועבר.)
+(אחרי `migrate`: מייבא עמודים שעוד לא יובאו וממלא רק שדות ריקים. בלי `--force`, כדי לא להחליף טקסט שהלקוח ערך.)
 
 ```bash
 wp shevach wpml verify --save-urls=he-urls.csv
