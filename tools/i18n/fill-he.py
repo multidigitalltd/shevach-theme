@@ -330,6 +330,8 @@ HE = {
     "The transfer stopped unexpectedly (server error):": "ההעברה נעצרה באופן בלתי צפוי (שגיאת שרת):",
     # 1.3.0: checkout rules (snippets 15, 126, 128, 129).
     "Neighborhood": "שכונה",
+    "Kashrut": "כשרות",
+    "Under the supervision of %s": "בהשגחת %s",
     "The minimum order is %1$s (not including delivery). Your cart comes to %2$s: add %3$s more.": "מינימום הזמנה באתר הוא %1$s (לא כולל משלוח). בעגלה כרגע %2$s, חסרים עוד %3$s.",
     "Please choose an available delivery method again. For delivery, choose a neighborhood we deliver to.": "נא לבחור שוב שיטת אספקה זמינה. למשלוח יש לבחור שכונה באזור החלוקה.",
     "Delivery method": "שיטת אספקה",

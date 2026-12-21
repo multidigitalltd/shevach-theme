@@ -9,7 +9,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T15:10:51+00:00\n"
+"POT-Creation-Date: 2026-12-21T15:39:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -619,6 +619,17 @@ msgstr "איסוף עצמי"
 #: includes/store/class-checkout.php:343
 msgid "Choose a neighborhood we deliver to, to see the delivery options."
 msgstr "בחרו שכונה באזור החלוקה כדי להציג אפשרויות משלוח."
+
+#: includes/store/class-kashrut.php:145
+#: includes/store/class-kashrut.php:171
+msgid "Kashrut"
+msgstr "כשרות"
+
+#. translators: %s: name of the certifying body.
+#: includes/store/class-kashrut.php:173
+#, php-format
+msgid "Under the supervision of %s"
+msgstr "בהשגחת %s"
 
 #: includes/store/class-labels.php:45
 msgid "Green"

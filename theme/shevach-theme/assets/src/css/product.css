@@ -128,3 +128,11 @@ body.has-sticky-atc .floating-cart, body.has-sticky-atc .wa-float { inset-block-
   .sticky-atc__actions { flex: 1; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { .sticky-atc { transition: none; } }
+
+/* Kashrut certifications (core/includes/store/class-kashrut.php). */
+.kashrut { margin-block: var(--space-4); }
+.kashrut__title { margin: 0 0 var(--space-2); font-weight: var(--fw-semibold); }
+.kashrut__list { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.kashrut__item { display: flex; align-items: center; }
+.kashrut__logo { display: block; inline-size: auto; block-size: 56px; max-inline-size: 120px; object-fit: contain; }
+.kashrut__name { padding: 6px 12px; border: 1px solid var(--c-border); border-radius: var(--radius-pill); font-size: var(--fs-sm); }
