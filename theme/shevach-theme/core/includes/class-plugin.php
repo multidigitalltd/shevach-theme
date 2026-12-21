@@ -22,6 +22,7 @@ use Shevach\Core\I18n\Shipping;
 use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
 use Shevach\Core\Store\Checkout;
+use Shevach\Core\Store\Delivery_Abilities;
 use Shevach\Core\Store\Fields;
 use Shevach\Core\Store\Slots;
 use Shevach\Core\Store\Kashrut;
@@ -75,6 +76,7 @@ final class Plugin {
 		Checkout::register();
 		Fields::register();
 		Slots::register();
+		Delivery_Abilities::register();
 		Kashrut::register();
 		Labels::register();
 		Lists::register();
