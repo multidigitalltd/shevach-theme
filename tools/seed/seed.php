@@ -58,6 +58,8 @@ foreach ( $load( 'pages_en.json' ) as $p ) {
 }
 update_option( 'show_on_front', 'page' );
 update_option( 'page_on_front', $page_ids['home-vegetables-2'] ?? 0 );
+// As on the live site: "Blog" is the posts page (empty: the site has no posts).
+update_option( 'page_for_posts', $page_ids['ideas-for-breakfest'] ?? 0 );
 update_option( 'woocommerce_shop_page_id', $page_ids['shop'] ?? 0 );
 update_option( 'woocommerce_cart_page_id', $page_ids['cart-2'] ?? 0 );
 update_option( 'woocommerce_checkout_page_id', $page_ids['checkout'] ?? 0 );
