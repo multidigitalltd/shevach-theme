@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Shevach Core plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach Core 0.11.0\n"
+"Project-Id-Version: Shevach Core 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shevach-core\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T06:44:51+00:00\n"
+"POT-Creation-Date: 2026-12-20T21:49:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -367,7 +367,7 @@ msgid "This statement was last updated on %s."
 msgstr ""
 
 #. translators: %s: title of the page visitors are sent to.
-#: includes/content/class-redirects.php:75
+#: includes/content/class-redirects.php:118
 #, php-format
 msgid "Redirects to: %s"
 msgstr ""
@@ -434,7 +434,7 @@ msgstr ""
 msgid "Shown on the Hebrew site. Empty = the English name."
 msgstr ""
 
-#: includes/i18n/class-emails.php:202
+#: includes/i18n/class-emails.php:215
 msgid "Customer language:"
 msgstr ""
 

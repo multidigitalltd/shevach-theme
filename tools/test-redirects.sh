@@ -37,5 +37,23 @@ while read -r old new; do
   check "$old: noindex for Yoast"          "$(OLD="$old" $WP eval 'echo get_post_meta( get_page_by_path( getenv( "OLD" ), OBJECT, "page" )->ID, "_yoast_wpseo_meta-robots-noindex", true );')" "1"
 done <<<"$PAIRS"
 
+# Query vars that pick a page (?page_id=, ?pagename=) must not follow the redirect: that loops.
+hops() { curl -s -L --max-redirs 5 -o /dev/null -w '%{http_code} %{num_redirects}' "$1"; }
+SA=$($WP post list --post_type=page --name=search-adress --field=ID)
+BLOG=$($WP post list --post_type=page --name=ideas-for-breakfest --field=ID)
+check "?page_id= of a retired page: one hop, no loop"       "$(hops "$BASE/?page_id=$BLOG")" "200 1"
+check "?pagename= of a retired page: one hop, no loop"      "$(hops "$BASE/?pagename=home")" "200 1"
+check "?pagename= on the target page: no loop"              "$(hops "$BASE/delivery/?pagename=search-adress")" "200 1"
+check "?page_id= of a retired page: query var dropped"      "$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/?page_id=$SA&utm_source=t")" "$BASE/delivery/?utm_source=t"
+# "?preview=true" is public: it must not show the retired page to visitors.
+check "?preview=true: still redirects for visitors"         "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/search-adress/?preview=true")" "301"
+# A target that redirects too (A to B to C, or A to B to A): no redirect, preflight warns.
+DEL=$($WP post list --post_type=page --name=delivery --field=ID)
+$WP post meta update "$DEL" _shevach_redirect_to "$SA" >/dev/null
+check "target redirects too: no chain, no loop"             "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/search-adress/")/$(curl -s -o /dev/null -w '%{http_code}' "$BASE/delivery/")" "200/200"
+check "target redirects too: preflight warns"               "$($WP shevach preflight --format=csv 2>/dev/null | grep -c '^WARN,content,"Retired pages')" "1"
+$WP post meta delete "$DEL" _shevach_redirect_to >/dev/null
+check "chain removed: redirect back"                        "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/search-adress/")" "301"
+
 echo "== $pass passed, $fail failed"
 [[ $fail -eq 0 ]]

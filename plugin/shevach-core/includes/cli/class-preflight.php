@@ -198,7 +198,7 @@ final class Preflight {
 			)
 		);
 		$broken  = array_filter( $retired, static fn( $id ) => ! Redirects::target( (int) $id ) );
-		$this->add( $broken ? 'WARN' : 'PASS', 'content', 'Retired pages redirect to a published page (301)', $broken ? 'no target: #' . implode( ', #', $broken ) : count( $retired ) . ' redirects' );
+		$this->add( $broken ? 'WARN' : 'PASS', 'content', 'Retired pages redirect to a published page (301)', $broken ? 'no published target, or the target redirects too: #' . implode( ', #', $broken ) : count( $retired ) . ' redirects' );
 
 		$areas = count( Settings::lines( 'delivery_areas' ) );
 		$this->add( $areas ? 'PASS' : 'WARN', 'content', 'Delivery areas listed (Settings > Shevach)', $areas ? $areas . ' areas' : 'none: the delivery page shows no area list' );

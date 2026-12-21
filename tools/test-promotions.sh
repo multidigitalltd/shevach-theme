@@ -123,18 +123,30 @@ check "hidden product: page 1 still full, 50 in all" "$(echo "$hp1" | wc -l) $(p
 VIS="$HIDDEN_WAS" $WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_catalog_visibility( getenv( 'VIS' ) ); \$p->save();" >/dev/null
 HIDDEN_WAS=""
 
-# LiteSpeed Cache is asked to refresh the page when a product changes.
-got=$($WP eval "
-  \$seen = array();
-  add_action( 'litespeed_purge_post', static function ( \$id ) use ( &\$seen ) { \$seen[] = (int) \$id; } );
-  \$p = wc_get_product( $HIDDEN ); \$p->save();
-  do_action( 'wc_after_products_ending_sales', array( $HIDDEN ) );
-  echo implode( ',', array_unique( \$seen ) );
-")
-check "product save / sale end: page purge requested" "$got" "$PAGE"
+# LiteSpeed Cache is asked to refresh the page when a product on it changes, and only then
+# (every order saves its products for the stock). One process per case: one purge per request.
+purges() { # PHP run with the purge hook watched; prints the purged IDs
+  $WP eval "\$seen = array(); add_action( 'litespeed_purge_post', static function ( \$id ) use ( &\$seen ) { \$seen[] = (int) \$id; } ); $1 echo implode( ',', \$seen );"
+}
+check "sale product saved: page purge requested (once)" "$(purges "\$p = wc_get_product( $HIDDEN ); \$p->save(); \$p->save();")" "$PAGE"
+check "sale end: page purge requested"                  "$(purges "do_action( 'wc_after_products_ending_sales', array( $HIDDEN ) );")" "$PAGE"
+PLAIN=$($WP eval '$s = get_term_by( "slug", "sale", "product_cat" ); foreach ( wc_get_products( array( "status" => "publish", "type" => "simple", "limit" => 50 ) ) as $p ) { if ( ! $p->is_on_sale( "edit" ) && ( ! $s || ! has_term( $s->term_id, "product_cat", $p->get_id() ) ) ) { echo $p->get_id(); break; } }')
+check "product off the page saved (as an order does): no purge" "$(purges "\$p = wc_get_product( $PLAIN ); \$p->save();")" ""
+SALE_WAS=$($WP eval "echo wc_get_product( $HIDDEN )->get_sale_price( 'edit' );")
+check "sale price removed: page purge requested"        "$(purges "\$p = wc_get_product( $HIDDEN ); \$p->set_sale_price( '' ); \$p->save();")" "$PAGE"
+SALE="$SALE_WAS" $WP eval "\$p = wc_get_product( $HIDDEN ); \$p->set_sale_price( getenv( 'SALE' ) ); \$p->save();" >/dev/null
 
 # The promotions category (default "sale", as on the live site) adds its products, sale price or not.
 $WP theme mod remove shevach_promotions_category >/dev/null
+# A regular-priced product only in a sub-category of the promotions category is on the page too.
+SUBCAT=$($WP eval '$p = get_term_by( "slug", "sale", "product_cat" ); if ( $p ) { $t = wp_insert_term( "Sale test child", "product_cat", array( "parent" => $p->term_id, "slug" => "sale-test-child" ) ); echo is_wp_error( $t ) ? "" : $t["term_id"]; }')
+if [[ -n "$SUBCAT" ]]; then
+  CATS_WAS=$($WP eval "echo implode( ',', wc_get_product( $PLAIN )->get_category_ids() );")
+  $WP eval "\$p = wc_get_product( $PLAIN ); \$p->set_category_ids( array( $SUBCAT ) ); \$p->save();" >/dev/null
+  check "product in a sub-category of the promotions category saved: purge" "$(purges "\$p = wc_get_product( $PLAIN ); \$p->save();")" "$PAGE"
+  CATS="$CATS_WAS" $WP eval "\$p = wc_get_product( $PLAIN ); \$p->set_category_ids( array_filter( array_map( 'intval', explode( ',', getenv( 'CATS' ) ) ) ) ); \$p->save();" >/dev/null
+  $WP term delete product_cat "$SUBCAT" >/dev/null
+fi
 CAT=$($WP eval '$t = get_term_by( "slug", "sale", "product_cat" ); if ( $t ) { echo implode( "\n", wc_get_products( array( "status" => "publish", "visibility" => "catalog", "category" => array( "sale" ), "limit" => -1, "return" => "ids" ) ) ); }')
 if [[ -n "$CAT" ]]; then
   BOTH=$(printf '%s\n%s\n' "$WANT" "$CAT" | sort -nu)

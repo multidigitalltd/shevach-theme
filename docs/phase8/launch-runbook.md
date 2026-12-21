@@ -28,6 +28,8 @@
 - **לא לשמור ב-cache עמודים אישיים.** אסור ש-Cache Everything או Edge TTL ידרסו את `no-cache` בעמודים: עגלה, תשלום, החשבון שלי, רשימת משאלות (`/cart/`, `/checkout/`, `/my-account/`, `/wishlist/` והכתובות העבריות שלהם). התבנית שולחת `Cache-Control: no-cache, no-store` וגם `noindex` בעמודים האלה. כלל cache של Cloudflare צריך לכבד את זה, או לעקוף את הנתיבים במפורש.
 - **הגבלת קצב לחיפוש:** Security › WAF › Rate limiting rules. נתיב `/wp-json/shevach/v1/search` (וגם `/he/wp-json/shevach/v1/search`), למשל 60 בקשות לדקה ל-IP, פעולה Block לדקה. החיפוש עצמו כבר מוגבל ל-4 מילים ושמור ב-cache.
 - **Purge** אחרי העלייה (ראו שלב 3).
+- **אם Cloudflare שומר HTML** (‏Cache Everything או APO): התבנית מבקשת ניקוי רק מ-LiteSpeed. שינוי מחירי משלוח, מבצעים או הפניה יופיע ב-Cloudflare רק כשתוקף ה-cache פג, או אחרי Purge ידני. אם Cloudflare לא שומר HTML (ברירת המחדל), אין בעיה.
+- **ביטול הפניה של עמוד ישן** (מחיקת השדה `_shevach_redirect_to`): לנקות את ה-cache של העמוד הישן ב-LiteSpeed וב-Cloudflare. דפדפנים שומרים 301 לזמן רב, ולכן כדאי לבטל הפניה רק כשבאמת צריך.
 
 ### LiteSpeed Cache
 
@@ -72,15 +74,13 @@
 
 ### 3.1 לפני מצב תחזוקה
 
-להעלות את הקבצים בלי להפעיל:
+להעלות את התבנית בלי להפעיל. זה **קובץ אחד**: התוסף Shevach Core נמצא בתוכו (`bundled/shevach-core`), והתבנית מתקינה ומפעילה אותו בעצמה כשמפעילים אותה (סעיף 3.4):
 
 ```bash
-wp theme install shevach-theme-0.8.0.zip
+wp theme install shevach-theme-1.0.0.zip
 ```
 
-```bash
-wp plugin install shevach-core-0.8.0.zip
-```
+אפשר גם דרך הממשק: תצוגה › ערכות עיצוב › הוספה › העלאת ערכת עיצוב, **בלי** ללחוץ "הפעלה".
 
 להעתיק לשרת את `tools/content/` (עבור `apply-pages`).
 
@@ -135,8 +135,16 @@ wp plugin deactivate elementor elementor-pro woodmart-core
 השמות המדויקים מתוך `wp plugin list --status=active` (נבדק בחזרה על staging). **לא למחוק אותם** בשלב הזה.
 
 ```bash
-wp plugin activate shevach-core && wp theme activate shevach-theme
+wp theme activate shevach-theme
 ```
+
+```bash
+wp shevach-theme core
+```
+
+הפקודה השנייה מתקינה ומפעילה את Shevach Core מתוך התבנית, ומדפיסה `Success: Shevach Core 1.0.0 is installed and active.` (ההפעלה עצמה כבר עושה את זה בטעינה הבאה; הפקודה מוודאת). לבדוק עם `wp plugin list --name=shevach-core`: ‏active, 1.0.0. אם יש `DISALLOW_FILE_MODS` או שאין הרשאת כתיבה לתיקיית התוספים, הפקודה נכשלת עם הסבר. אז מתקינים את `shevach-core-1.0.0.zip` (נבנה לצד התבנית ב-`dist/`) עם `wp plugin install … --activate`.
+
+עדכון עתידי: מעלים גרסה חדשה של התבנית, והיא מעדכנת את התוסף בעצמה בכניסה הבאה של מנהל או בהרצת WP-CLI. היא לא מורידה גרסה.
 
 ### 3.5 העברת התוכן מ-WPML
 
@@ -185,6 +193,13 @@ wp shevach wpml verify && wp rewrite flush
 
 - **מראה › עמוד הבית** (האופציה `shevach_home`): אותו דבר. תמונות שהועלו רק ל-staging צריך להעלות קודם לאתר החי, ולעדכן את המזהים שלהן.
 - **תפריטים:** לשייך תפריט לכל מיקום, באנגלית ובעברית (`top`/`top_he`, `categories`/`categories_he`, `footer`/`footer_he`). `migrate` משייך אוטומטית תפריטים שהיו מתורגמים ב-WPML.
+- **תרגום WooCommerce ווורדפרס לעברית:** בלעדיו הטקסטים של WooCommerce (עגלה, קופה, מיילים) נשארים באנגלית ב-`/he/`. ‏preflight מתריע על זה. אם הוא כבר מותקן מתקופת WPML, אפשר לדלג.
+
+  ```bash
+  wp language core install he_IL && wp language plugin install woocommerce he_IL
+  ```
+
+- **עמוד תנאים (WooCommerce › הגדרות › מתקדם):** ‏preflight מתריע כשאין. כשיגיע הטקסט של מדיניות ההחזרים והביטול, לבחור אותו כאן, כדי שבקופה תופיע תיבת "קראתי ואני מסכים/ה".
 - **עברית:** לפתוח לפי החלטת הלקוח:
 
   ```bash

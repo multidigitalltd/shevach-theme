@@ -62,7 +62,7 @@ add_filter(
 );
 // Send every email now (no background queue), and make sure the ones we check are on.
 add_filter( 'woocommerce_defer_transactional_emails', '__return_false' );
-foreach ( array( 'new_order', 'customer_processing_order', 'customer_completed_order', 'customer_note' ) as $id ) {
+foreach ( array( 'new_order', 'customer_processing_order', 'customer_completed_order', 'customer_note', 'customer_review_request' ) as $id ) {
 	add_filter( "woocommerce_email_enabled_{$id}", '__return_true' );
 }
 
@@ -179,7 +179,40 @@ foreach ( array( 'he', 'en' ) as $page ) {
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $user_id );
 
-// 7. Everything is back to normal afterwards.
+// 7. A Hebrew checkout (switch_to stands in for the request to /he/): the customer's email in
+// Hebrew, the store's "New order" still in the site language (WooCommerce alone would use Hebrew).
+Language::switch_to( 'he' );
+$o    = $order( array( Emails::META => 'he' ) );
+$seen = array();
+$o->update_status( 'processing' );
+Language::restore();
+$cust  = $by_id( $seen, 'customer_processing_order' );
+$admin = $by_id( $seen, 'new_order' );
+$check( null !== $cust && 'he_IL' === $cust['locale'], 'Hebrew checkout: customer email in he_IL' );
+$check( null !== $admin && 'he_IL' !== $admin['locale'] && 'en' === $admin['lang'] && ! $admin['rtl'], 'Hebrew checkout: store email in the site language, left-to-right' );
+$check( null !== $admin && ! str_starts_with( (string) $admin['account'], $he_root ), 'Hebrew checkout: store email links stay English' );
+$check( 'en' === Language::current() && ! is_rtl(), 'Hebrew checkout: language restored after the emails' );
+
+// 8. The review request (WooCommerce sends it days later, from the scheduler): in the order's language.
+if ( isset( WC()->mailer()->get_emails()['WC_Email_Customer_Review_Request'] ) ) {
+	$o = $order( array( Emails::META => 'he' ) );
+	$o->update_status( 'completed' );
+	$seen = array();
+	do_action( 'woocommerce_send_review_request', $o->get_id() );
+	$item = $by_id( $seen, 'customer_review_request' );
+	$check( null !== $item && 'he_IL' === $item['locale'] && $item['rtl'], 'Hebrew order: review request email in he_IL' );
+} else {
+	WP_CLI::log( 'NOTE  no review request email in this WooCommerce version' );
+}
+
+// 9. Nested switches (Hebrew, then English inside it): back in Hebrew after the inner restore.
+Language::switch_to( 'he' );
+Language::switch_to( 'en' );
+Language::restore();
+$check( 'שפת הלקוח:' === __( 'Customer language:', 'shevach-core' ) && is_rtl(), 'nested switch: Hebrew strings and direction come back' );
+Language::restore();
+
+// 10. Everything is back to normal afterwards.
 $check( 'he_IL' !== get_locale() && ! is_locale_switched(), 'locale restored after the emails' );
 $check( 'en' === Language::current() && ! is_rtl(), 'language and direction restored after the emails' );
 $check( ! str_starts_with( wc_get_page_permalink( 'myaccount' ), $he_root ), 'links restored after the emails' );

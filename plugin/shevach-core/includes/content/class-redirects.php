@@ -43,6 +43,10 @@ final class Redirects {
 		if ( ! $target || $target === $page_id || 'publish' !== get_post_status( $target ) || 'page' !== get_post_type( $target ) ) {
 			return 0;
 		}
+		// A target that is itself retired would chain (A, B, C) or loop (A, B, A): no redirect.
+		if ( (int) get_post_meta( $target, self::META, true ) ) {
+			return 0;
+		}
 		return $target;
 	}
 
@@ -52,16 +56,51 @@ final class Redirects {
 	public static function redirect(): void {
 		// The posts page is the blog index: is_home() with the page as the queried object.
 		$posts_page = is_home() && ! is_front_page() && 'page' === get_option( 'show_on_front' );
-		if ( ( ! is_page() && ! $posts_page ) || is_preview() ) {
+		if ( ! is_page() && ! $posts_page ) {
 			return;
 		}
-		$target = self::target( (int) get_queried_object_id() );
+		$page_id = (int) get_queried_object_id();
+		// Editors previewing the retired page see it; "?preview=true" alone is a public query var.
+		if ( is_preview() && current_user_can( 'edit_post', $page_id ) ) {
+			return;
+		}
+		$target = self::target( $page_id );
 		$url    = $target ? get_permalink( $target ) : '';
 		if ( ! $url ) {
 			return;
 		}
-		wp_safe_redirect( Links::with_request_query( $url, true ), 301, 'Shevach' );
+		$url = self::strip_query_vars( Links::with_request_query( $url, true ) );
+		if ( self::is_current_request( $url ) ) {
+			return;
+		}
+		wp_safe_redirect( $url, 301, 'Shevach' );
 		exit;
+	}
+
+	/**
+	 * Drop WordPress's own query vars from a redirect URL. They pick the object to show
+	 * (?page_id=, ?pagename=, ?p=, ?preview=…): copied over, "/?page_id=<retired>" would
+	 * select the retired page again and redirect to itself forever.
+	 *
+	 * @param string $url URL with the request's query string.
+	 */
+	private static function strip_query_vars( string $url ): string {
+		global $wp;
+		$vars = $wp instanceof \WP ? (array) $wp->public_query_vars : array();
+		$vars = array_merge( $vars, array( 'p', 'page_id', 'pagename', 'name', 'preview', 'preview_id', 'preview_nonce', 'page', 'paged' ) );
+		return remove_query_arg( array_unique( $vars ), $url );
+	}
+
+	/**
+	 * Whether a URL is the page being requested (a redirect there would loop).
+	 *
+	 * @param string $url Absolute URL.
+	 */
+	private static function is_current_request( string $url ): bool {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared, never printed.
+		$uri    = isset( $_SERVER['REQUEST_URI'] ) ? rawurldecode( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$target = (string) wp_parse_url( $url, PHP_URL_PATH ) . ( wp_parse_url( $url, PHP_URL_QUERY ) ? '?' . wp_parse_url( $url, PHP_URL_QUERY ) : '' );
+		return '' !== $uri && untrailingslashit( rawurldecode( $target ) ) === untrailingslashit( $uri );
 	}
 
 	/**

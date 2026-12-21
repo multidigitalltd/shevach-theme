@@ -188,10 +188,16 @@ check "purge: method settings, area list, nothing else" "$got" "1 2 2 $PAGE"
 got=$($WP eval '$in = "<b>Bold</b> area - <script>x</script>Area\n\n" . str_repeat( "Line\n", 250 ); $s = \Shevach\Core\Settings::sanitize( array( "delivery_areas" => $in ) ); $l = explode( "\n", $s["delivery_areas"] ); echo count( $l ), "|", $l[0];')
 check "settings: tags stripped, 200 lines max" "$got" "200|Bold area - Area"
 
+# The search box is shown while the page is drawn (an inline script right after it), not later: no layout shift.
+check "search box revealed inline (no layout shift)" "$(curl -s "$URL" | tr -d '\n\t' | grep -c "</div><script>document.querySelector('\[data-delivery-check\]').hidden=false;</script><ul id=\"delivery-area-list\"")" "1"
+
 # No areas: the section goes, the page stays.
 $WP eval '$s = (array) get_option( "shevach_core_settings" ); $s["delivery_areas"] = ""; update_option( "shevach_core_settings", $s );' >/dev/null
 empty=$(curl -s "$URL")
 check "no areas: no area section, page still 200" "$(echo "$empty" | grep -c 'class="delivery-areas"')/$(curl -s -o /dev/null -w '%{http_code}' "$URL")" "0/200"
+
+# A method that is not WooCommerce's own (table rates, couriers) has no plain "cost": priced at checkout, never "Free".
+check "other method types: calculated at checkout" "$($WP eval 'class Shevach_Test_Courier extends WC_Shipping_Method { public function __construct() { $this->id = "test_courier"; $this->title = "Courier"; } } echo shevach_theme_delivery_method( new Shevach_Test_Courier() )["price"];')" "Calculated at checkout"
 
 echo "== $pass passed, $fail failed"
 [[ $fail -eq 0 ]]

@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.11.0\n"
+"Project-Id-Version: Shevach 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T06:44:51+00:00\n"
+"POT-Creation-Date: 2026-12-21T07:31:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -150,6 +150,30 @@ msgstr ""
 #: inc/admin/term-fields.php:42
 msgid "Rail icon"
 msgstr ""
+
+#: inc/bundled-core.php:65
+msgid "File changes are turned off (DISALLOW_FILE_MODS). Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand."
+msgstr "שינוי קבצים כבוי באתר (DISALLOW_FILE_MODS). יש להתקין ידנית את התוסף Shevach Core מתיקיית התבנית (bundled/shevach-core)."
+
+#: inc/bundled-core.php:72
+msgid "WordPress cannot write to the plugins folder. Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand."
+msgstr "וורדפרס לא יכולה לכתוב לתיקיית התוספים. יש להתקין ידנית את התוסף Shevach Core מתיקיית התבנית (bundled/shevach-core)."
+
+#: inc/bundled-core.php:82
+msgid "Could not create the Shevach Core plugin folder."
+msgstr "לא ניתן ליצור את תיקיית התוסף Shevach Core."
+
+#: inc/bundled-core.php:91
+msgid "Could not replace the old Shevach Core plugin folder."
+msgstr "לא ניתן להחליף את תיקיית התוסף Shevach Core הישנה."
+
+#: inc/bundled-core.php:97
+msgid "Could not install the Shevach Core plugin folder."
+msgstr "לא ניתן להתקין את תיקיית התוסף Shevach Core."
+
+#: inc/bundled-core.php:148
+msgid "Shevach theme:"
+msgstr "תבנית שבח:"
 
 #: inc/home-options.php:27
 #: inc/home-options.php:115
@@ -354,70 +378,70 @@ msgstr "דף הבית"
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: inc/shop.php:260
+#: inc/shop.php:320
 msgid "Other areas"
 msgstr "אזורים נוספים"
 
-#: inc/shop.php:278
-#: inc/shop.php:308
+#: inc/shop.php:338
+#: inc/shop.php:371
 msgid "Free"
 msgstr "חינם"
 
-#: inc/shop.php:283
+#: inc/shop.php:343
 msgid "With a free delivery coupon"
 msgstr "עם קופון למשלוח חינם"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:286
+#: inc/shop.php:346
 #, php-format
 msgid "On orders of %s or more"
 msgstr "בהזמנה מ-%s ומעלה"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:289
+#: inc/shop.php:349
 #, php-format
 msgid "On orders of %s or more, with a free delivery coupon"
 msgstr "בהזמנה מ-%s ומעלה, עם קופון למשלוח חינם"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:292
+#: inc/shop.php:352
 #, php-format
 msgid "On orders of %s or more, or with a free delivery coupon"
 msgstr "בהזמנה מ-%s ומעלה, או עם קופון למשלוח חינם"
 
-#: inc/shop.php:306
+#: inc/shop.php:369
 msgid "Calculated at checkout"
 msgstr "מחושב בקופה"
 
-#: inc/shop.php:386
+#: inc/shop.php:477
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:439
+#: inc/shop.php:530
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:439
+#: inc/shop.php:530
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:451
+#: inc/shop.php:542
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:452
+#: inc/shop.php:543
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:453
+#: inc/shop.php:544
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:454
+#: inc/shop.php:545
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:475
+#: inc/shop.php:566
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
@@ -536,29 +560,29 @@ msgstr "לא נמצא אזור מתאים. צרו איתנו קשר ונבדוק
 msgid "Check your neighborhood"
 msgstr "בדקו את השכונה שלכם"
 
-#: page-templates/delivery.php:55
+#: page-templates/delivery.php:60
 msgid "Not on the list?"
 msgstr "לא מופיע ברשימה?"
 
 #. translators: %s: phone number link
-#: page-templates/delivery.php:60
+#: page-templates/delivery.php:65
 #, php-format
 msgid "Call us at %s and we will check."
 msgstr "התקשרו אלינו ל-%s ונבדוק."
 
-#: page-templates/delivery.php:65
+#: page-templates/delivery.php:70
 msgid "Contact us and we will check."
 msgstr "צרו איתנו קשר ונבדוק."
 
-#: page-templates/delivery.php:73
+#: page-templates/delivery.php:78
 msgid "Delivery options and prices"
 msgstr "אפשרויות משלוח ומחירים"
 
-#: page-templates/delivery.php:90
+#: page-templates/delivery.php:95
 msgid "The final cost is shown at checkout, before you pay."
 msgstr "העלות הסופית מוצגת בקופה, לפני התשלום."
 
-#: page-templates/delivery.php:95
+#: page-templates/delivery.php:100
 msgid "How it works"
 msgstr "איך זה עובד"
 

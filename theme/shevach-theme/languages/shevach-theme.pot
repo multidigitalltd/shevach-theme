@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 0.11.0\n"
+"Project-Id-Version: Shevach 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T06:44:51+00:00\n"
+"POT-Creation-Date: 2026-12-21T07:31:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -147,6 +147,30 @@ msgstr ""
 #: inc/admin/term-fields.php:32
 #: inc/admin/term-fields.php:42
 msgid "Rail icon"
+msgstr ""
+
+#: inc/bundled-core.php:65
+msgid "File changes are turned off (DISALLOW_FILE_MODS). Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand."
+msgstr ""
+
+#: inc/bundled-core.php:72
+msgid "WordPress cannot write to the plugins folder. Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand."
+msgstr ""
+
+#: inc/bundled-core.php:82
+msgid "Could not create the Shevach Core plugin folder."
+msgstr ""
+
+#: inc/bundled-core.php:91
+msgid "Could not replace the old Shevach Core plugin folder."
+msgstr ""
+
+#: inc/bundled-core.php:97
+msgid "Could not install the Shevach Core plugin folder."
+msgstr ""
+
+#: inc/bundled-core.php:148
+msgid "Shevach theme:"
 msgstr ""
 
 #: inc/home-options.php:27
@@ -352,70 +376,70 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: inc/shop.php:260
+#: inc/shop.php:320
 msgid "Other areas"
 msgstr ""
 
-#: inc/shop.php:278
-#: inc/shop.php:308
+#: inc/shop.php:338
+#: inc/shop.php:371
 msgid "Free"
 msgstr ""
 
-#: inc/shop.php:283
+#: inc/shop.php:343
 msgid "With a free delivery coupon"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:286
+#: inc/shop.php:346
 #, php-format
 msgid "On orders of %s or more"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:289
+#: inc/shop.php:349
 #, php-format
 msgid "On orders of %s or more, with a free delivery coupon"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:292
+#: inc/shop.php:352
 #, php-format
 msgid "On orders of %s or more, or with a free delivery coupon"
 msgstr ""
 
-#: inc/shop.php:306
+#: inc/shop.php:369
 msgid "Calculated at checkout"
 msgstr ""
 
-#: inc/shop.php:386
+#: inc/shop.php:477
 msgid "Description"
 msgstr ""
 
-#: inc/shop.php:439
+#: inc/shop.php:530
 msgid "Clear options"
 msgstr ""
 
-#: inc/shop.php:439
+#: inc/shop.php:530
 msgid "Clear"
 msgstr ""
 
-#: inc/shop.php:451
+#: inc/shop.php:542
 msgid "Please choose an option before adding this product to your cart."
 msgstr ""
 
-#: inc/shop.php:452
+#: inc/shop.php:543
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr ""
 
-#: inc/shop.php:453
+#: inc/shop.php:544
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr ""
 
-#: inc/shop.php:454
+#: inc/shop.php:545
 msgid "Product options cleared."
 msgstr ""
 
-#: inc/shop.php:475
+#: inc/shop.php:566
 msgid "Sold out"
 msgstr ""
 
@@ -534,29 +558,29 @@ msgstr ""
 msgid "Check your neighborhood"
 msgstr ""
 
-#: page-templates/delivery.php:55
+#: page-templates/delivery.php:60
 msgid "Not on the list?"
 msgstr ""
 
 #. translators: %s: phone number link
-#: page-templates/delivery.php:60
+#: page-templates/delivery.php:65
 #, php-format
 msgid "Call us at %s and we will check."
 msgstr ""
 
-#: page-templates/delivery.php:65
+#: page-templates/delivery.php:70
 msgid "Contact us and we will check."
 msgstr ""
 
-#: page-templates/delivery.php:73
+#: page-templates/delivery.php:78
 msgid "Delivery options and prices"
 msgstr ""
 
-#: page-templates/delivery.php:90
+#: page-templates/delivery.php:95
 msgid "The final cost is shown at checkout, before you pay."
 msgstr ""
 
-#: page-templates/delivery.php:95
+#: page-templates/delivery.php:100
 msgid "How it works"
 msgstr ""
 

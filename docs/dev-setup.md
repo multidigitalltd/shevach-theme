@@ -8,7 +8,8 @@ Dev-only. Nothing here touches staging or the live site.
 composer install   # PHPCS + WPCS + PHPCompatibilityWP (registers standards via post-install)
 npm install        # esbuild + lightningcss
 npm run build      # assets/src -> assets/dist (minified)
-npm run zip        # dist/shevach-theme-x.y.z.zip + dist/shevach-core-x.y.z.zip
+npm run zip        # dist/shevach-theme-x.y.z.zip (installs; carries the plugin) + dist/shevach-core-x.y.z.zip (manual only)
+bash tools/test-bundle.sh   # installs that theme zip on the local site, checks it installs/updates the plugin
 vendor/bin/phpcs   # coding standard check (must be clean before delivery)
 ```
 

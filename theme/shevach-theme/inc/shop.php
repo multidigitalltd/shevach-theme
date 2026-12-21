@@ -220,14 +220,74 @@ function shevach_theme_promotions_page(): int {
  * (it lists products the page cache would not otherwise link to it). No-op without LiteSpeed.
  */
 function shevach_theme_purge_promotions(): void {
+	static $done = false; // Once per request: a bulk edit or an import saves many products.
+	if ( $done ) {
+		return;
+	}
 	$page = shevach_theme_promotions_page();
 	if ( $page ) {
+		$done = true;
 		do_action( 'litespeed_purge_post', $page ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache API.
 	}
 }
-add_action( 'woocommerce_update_product', 'shevach_theme_purge_promotions' );
 add_action( 'wc_after_products_starting_sales', 'shevach_theme_purge_promotions' );
 add_action( 'wc_after_products_ending_sales', 'shevach_theme_purge_promotions' );
+
+/**
+ * A product save matters to the promotions page only when the product is on it (on sale, or
+ * in the promotions category). Every order saves its products (stock): the others are skipped.
+ *
+ * @param int        $product_id Product ID.
+ * @param WC_Product $product    Product.
+ */
+function shevach_theme_purge_promotions_for_product( $product_id, $product = null ): void {
+	$product = $product instanceof WC_Product ? $product : wc_get_product( (int) $product_id );
+	if ( ! $product ) {
+		return;
+	}
+	if ( $product->is_on_sale( 'edit' ) ) {
+		shevach_theme_purge_promotions();
+		return;
+	}
+	// The page lists the promotions category with its sub-categories (the tax query default).
+	$slug = sanitize_title( (string) get_theme_mod( 'shevach_promotions_category', 'sale' ) );
+	$term = '' !== $slug ? get_term_by( 'slug', $slug, 'product_cat' ) : false;
+	if ( $term instanceof WP_Term ) {
+		$terms = array_merge( array( (int) $term->term_id ), array_map( 'intval', (array) get_term_children( (int) $term->term_id, 'product_cat' ) ) );
+		if ( has_term( $terms, 'product_cat', $product->get_id() ) ) {
+			shevach_theme_purge_promotions();
+		}
+	}
+}
+add_action( 'woocommerce_update_product', 'shevach_theme_purge_promotions_for_product', 10, 2 );
+
+/**
+ * A product leaving the page: its sale price or dates changed (it may no longer be on sale).
+ *
+ * @param WC_Product         $product Product.
+ * @param array<int, string> $props   Changed properties.
+ */
+function shevach_theme_purge_promotions_on_props( $product, $props ): void {
+	if ( array_intersect( array( 'sale_price', 'regular_price', 'date_on_sale_from', 'date_on_sale_to' ), (array) $props ) ) {
+		shevach_theme_purge_promotions();
+	}
+}
+add_action( 'woocommerce_product_object_updated_props', 'shevach_theme_purge_promotions_on_props', 10, 2 );
+
+/**
+ * A product leaving the page: it moved out of a category (the promotions category among them).
+ *
+ * @param int    $object_id Object ID.
+ * @param array  $terms     Terms.
+ * @param array  $tt_ids    Term taxonomy IDs.
+ * @param string $taxonomy  Taxonomy.
+ */
+function shevach_theme_purge_promotions_on_terms( $object_id, $terms, $tt_ids, $taxonomy ): void {
+	if ( 'product_cat' === $taxonomy && 'product' === get_post_type( (int) $object_id ) ) {
+		shevach_theme_purge_promotions();
+	}
+}
+add_action( 'set_object_terms', 'shevach_theme_purge_promotions_on_terms', 10, 4 );
 
 // ---------------------------------------------------------------------------
 // Delivery page.
@@ -293,8 +353,11 @@ function shevach_theme_delivery_method( WC_Shipping_Method $method ): array {
 		}
 	} else {
 		// A plain number only: wc_format_decimal() would turn "10 * [qty]" into 10.
-		$cost  = str_replace( ',', '.', trim( (string) $method->get_option( 'cost' ) ) );
-		$value = '' === $cost ? 0.0 : ( is_numeric( $cost ) ? (float) $cost : null );
+		$cost = str_replace( ',', '.', trim( (string) $method->get_option( 'cost' ) ) );
+		// An empty cost means free only for WooCommerce's own methods. Other methods (table rates,
+		// couriers) price at checkout and often have no "cost" setting at all.
+		$own   = in_array( $method->id, array( 'flat_rate', 'local_pickup' ), true );
+		$value = '' === $cost ? ( $own ? 0.0 : null ) : ( is_numeric( $cost ) ? (float) $cost : null );
 		// Shipping-class costs (flat rate) depend on the basket: no single price to show.
 		foreach ( (array) $method->instance_settings as $key => $setting ) {
 			if ( preg_match( '/^(class_cost_.+|no_class_cost)$/', (string) $key ) && '' !== trim( (string) $setting ) ) {

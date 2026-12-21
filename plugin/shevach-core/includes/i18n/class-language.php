@@ -127,6 +127,12 @@ final class Language {
 		self::$override = $last['override'];
 		if ( $last['locale'] ) {
 			restore_previous_locale();
+			// WordPress goes back to its own previous locale. If the switch around this one
+			// loaded its translations by hand (no core pack), load them again.
+			$outer = end( self::$switched );
+			if ( $outer && ! $outer['locale'] && null !== $outer['reloaded'] && null !== self::$override ) {
+				self::load_locale( self::LANGS[ self::$override ]['locale'] );
+			}
 		} elseif ( null !== $last['reloaded'] ) {
 			self::load_locale( $last['reloaded'] );
 		}
