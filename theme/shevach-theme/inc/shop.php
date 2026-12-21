@@ -559,7 +559,7 @@ function shevach_theme_variation_buttons( $html, $args ): string {
 		}
 		// Both parts were escaped by WooCommerce; decoded and escaped again here for the attribute context.
 		$buttons .= sprintf(
-			'<button type="button" class="variation-buttons__option" data-value="%1$s" aria-pressed="false"><span class="variation-buttons__name">%2$s</span></button>',
+			'<button type="button" class="variation-buttons__option" data-value="%1$s" aria-pressed="false"><span class="variation-buttons__name" dir="auto">%2$s</span></button>',
 			esc_attr( html_entity_decode( $option[1], ENT_QUOTES, 'UTF-8' ) ),
 			esc_html( html_entity_decode( wp_strip_all_tags( $option[2] ), ENT_QUOTES, 'UTF-8' ) )
 		);
