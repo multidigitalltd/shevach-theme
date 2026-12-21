@@ -99,7 +99,7 @@ wp search-replace '//shevachfruitstore.shop' '//shevachfruitstore.co.il' --all-t
   - לאן משמש `product_number` בקטגוריות?
   - הערכים של שני השדות האלה נשארים שמורים במסד הנתונים גם אחרי כיבוי JetEngine.
 
-## 1.5.0: חלונות משלוח (במקום WooCommerce Delivery Slots by Iconic)
+## 1.5.0: חלונות משלוח (במקום WooCommerce Delivery Slots by Iconic), נבנה: `docs/release/1.5.md`
 
 **שלב א, איסוף מידע מהלקוח** (צילומי מסך של ההגדרות של Iconic):
 

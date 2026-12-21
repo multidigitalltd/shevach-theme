@@ -142,7 +142,14 @@ final class Settings {
 	public static function get( string $key ) {
 		$saved = get_option( self::OPTION, array() );
 		$saved = is_array( $saved ) ? $saved : array();
-		return $saved[ $key ] ?? ( self::DEFAULTS[ $key ] ?? null );
+		if ( array_key_exists( $key, $saved ) ) {
+			return $saved[ $key ];
+		}
+		// Delivery times: the plugin's own settings until the theme's are saved.
+		if ( array_key_exists( $key, Store\Slots::DEFAULTS ) ) {
+			return Store\Slots::initial( $key );
+		}
+		return self::DEFAULTS[ $key ] ?? null;
 	}
 
 	/**
@@ -207,7 +214,25 @@ final class Settings {
 			'neighborhoods'  => $lines( $input['neighborhoods'] ?? self::get( 'neighborhoods' ), 300 ),
 			'min_order'      => max( 0, round( (float) str_replace( ',', '.', (string) ( $input['min_order'] ?? self::get( 'min_order' ) ) ), 2 ) ),
 			'store_email'    => in_array( $input['store_email'] ?? self::get( 'store_email' ), array( 'en', 'he' ), true ) ? ( $input['store_email'] ?? self::get( 'store_email' ) ) : 'he',
-		);
+		) + Store\Slots::sanitize( self::slot_input( $input ) );
+	}
+
+	/**
+	 * The delivery-time keys of the submitted settings; code that saves the option without them
+	 * (it was read before they existed) keeps their current values.
+	 *
+	 * @param array<string, mixed> $input Raw input.
+	 * @return array<string, mixed>
+	 */
+	private static function slot_input( array $input ): array {
+		// The form always sends the slot keys (a hidden empty value stands for "no day ticked").
+		if ( ! array_key_exists( 'slots_weekday', $input ) ) {
+			foreach ( array_keys( Store\Slots::DEFAULTS ) as $key ) {
+				$value         = self::get( $key );
+				$input[ $key ] = 'slot_days' === $key ? explode( ',', (string) $value ) : $value;
+			}
+		}
+		return $input;
 	}
 
 	/**
@@ -275,6 +300,15 @@ final class Settings {
 							<p class="description"><?php esc_html_e( 'New order and other emails to the store, with the products’ Hebrew names, whatever language the customer ordered in.', 'shevach-core' ); ?></p>
 						</td>
 					</tr>
+				</table>
+				<h2><?php esc_html_e( 'Delivery times', 'shevach-core' ); ?></h2>
+				<p><?php esc_html_e( 'At checkout the customer chooses a date and a time slot, for delivery and for store pickup.', 'shevach-core' ); ?></p>
+				<?php if ( Store\Slots::plugin_active() ) : ?>
+					<p class="notice notice-info inline"><strong><?php esc_html_e( 'Delivery times', 'shevach-core' ); ?>:</strong> <?php esc_html_e( 'the WooCommerce Delivery Slots plugin is still active, so the theme waits. Turn the plugin off, then place an order and check the date and time in the order and its email.', 'shevach-core' ); ?></p>
+				<?php endif; ?>
+				<input type="hidden" name="<?php echo esc_attr( self::OPTION . '[slot_days][]' ); ?>" value="" />
+				<table class="form-table" role="presentation">
+					<?php Store\Slots::render_settings( self::OPTION ); ?>
 				</table>
 				<h2><?php esc_html_e( 'Store features', 'shevach-core' ); ?></h2>
 				<table class="form-table" role="presentation">

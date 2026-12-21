@@ -93,6 +93,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       if (width === 1440) {
         await p.fill('#billing_first_name', 'Pickup'); await p.fill('#billing_last_name', 'Customer');
         await p.fill('#billing_phone', '0501234567'); await p.fill('#billing_email', 'pickup@example.com');
+        await p.selectOption('#shevach_slot_date', { index: 1 }); // Delivery date (Store\Slots); the time takes the day's first slot.
         await p.check('#payment_method_cod');
         await idle(p);
         await p.click('#place_order');

@@ -4,11 +4,13 @@
  * - quantity -/+ buttons in the cart,
  * - automatic cart update after a quantity change (the "Update cart" button stays for no-JS),
  * - the "Home delivery / Store pickup" choice on the checkout (see _pickup.js),
- * - names for WooCommerce's country and neighborhood lists (see _select-names.js).
+ * - names for WooCommerce's country and neighborhood lists (see _select-names.js),
+ * - the delivery date and time (see _slots.js).
  */
 import { initQuantityButtons } from './_quantity.js';
 import { initPickup } from './_pickup.js';
 import { initSelectNames } from './_select-names.js';
+import { initSlots } from './_slots.js';
 
 (function () {
   'use strict';
@@ -16,6 +18,7 @@ import { initSelectNames } from './_select-names.js';
   initQuantityButtons();
   initPickup();
   initSelectNames();
+  initSlots();
 
   if (!document.body.classList.contains('woocommerce-cart')) {
     return;

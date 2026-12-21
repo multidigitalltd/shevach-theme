@@ -23,6 +23,7 @@ use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
 use Shevach\Core\Store\Checkout;
 use Shevach\Core\Store\Fields;
+use Shevach\Core\Store\Slots;
 use Shevach\Core\Store\Kashrut;
 use Shevach\Core\Store\Labels;
 use Shevach\Core\Store\Whatsapp;
@@ -72,6 +73,7 @@ final class Plugin {
 		Wishlist::register();
 		Checkout::register();
 		Fields::register();
+		Slots::register();
 		Kashrut::register();
 		Labels::register();
 		Whatsapp::register();
