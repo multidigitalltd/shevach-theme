@@ -309,3 +309,26 @@ function shevach_theme_payment_card_notice( $description ): string {
 	return implode( '', (array) $lines );
 }
 add_filter( 'woocommerce_gateway_description', 'shevach_theme_payment_card_notice', 20 );
+
+/**
+ * The store sells nothing downloadable, so My Account has no "Downloads": the tab is gone
+ * from the menu and its address goes to the account's dashboard (301, an old bookmark too).
+ *
+ * @param array<string, string> $items Account menu items, endpoint => label.
+ * @return array<string, string>
+ */
+function shevach_theme_account_menu_items( $items ): array {
+	$items = (array) $items;
+	unset( $items['downloads'] );
+	return $items;
+}
+add_filter( 'woocommerce_account_menu_items', 'shevach_theme_account_menu_items', 20 );
+add_action(
+	'template_redirect',
+	static function (): void {
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_account_page() && is_wc_endpoint_url( 'downloads' ) ) {
+			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ), 301 );
+			exit;
+		}
+	}
+);
