@@ -322,10 +322,7 @@ final class Fields {
 		$types = in_array( $key, self::ADDRESS_EXTRAS, true ) ? array( 'shipping', 'billing' ) : array( 'billing' );
 		$value = '';
 		foreach ( $types as $type ) {
-			$value = (string) $order->get_meta( '_' . $type . '_' . $key );
-			if ( '' === $value ) {
-				$value = (string) $order->get_meta( $type . '_' . $key );
-			}
+			$value = self::stored( $order, $type . '_' . $key );
 			if ( '' !== $value ) {
 				break;
 			}
@@ -334,6 +331,18 @@ final class Fields {
 			$value = self::elevator()[ strtolower( $value ) ] ?? $value;
 		}
 		return $value;
+	}
+
+	/**
+	 * One stored value: WooCommerce's own key ("_billing_apt") when the order has it, even empty
+	 * (a value cleared on the order screen stays cleared), else the plugin's key ("billing_apt")
+	 * that orders placed with Checkout Field Editor may hold instead.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $name  Field name with its type, e.g. "billing_apt".
+	 */
+	private static function stored( WC_Order $order, string $name ): string {
+		return (string) ( $order->meta_exists( '_' . $name ) ? $order->get_meta( '_' . $name ) : $order->get_meta( $name ) );
 	}
 
 	/**
@@ -386,7 +395,7 @@ final class Fields {
 					'options' => array( '' => '—' ) + self::elevator(),
 				);
 			}
-			if ( $order instanceof WC_Order && '' === (string) $order->get_meta( '_billing_' . $key ) ) {
+			if ( $order instanceof WC_Order && ! $order->meta_exists( '_billing_' . $key ) ) {
 				// Orders placed with the plugin may hold the value under its own key only.
 				$field['value'] = (string) $order->get_meta( 'billing_' . $key );
 			}
