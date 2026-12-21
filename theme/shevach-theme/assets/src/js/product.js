@@ -3,7 +3,7 @@
  * (replaces WooCommerce's add-to-cart-variation script), sticky add-to-cart bar,
  * related products carousel.
  */
-import { initCarousels } from './_carousel.js';
+import { initCarousels, scrollBehavior } from './_carousel.js';
 import { initQuantityButtons } from './_quantity.js';
 
 (function () {
@@ -303,7 +303,7 @@ import { initQuantityButtons } from './_quantity.js';
       var mainButton = cartForm.querySelector('.single_add_to_cart_button');
       var idInput = cartForm.querySelector('input.variation_id');
       if (idInput && !idInput.value) {
-        cartForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        cartForm.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
         var select = cartForm.querySelector('.variations select');
         if (select) {
           select.focus({ preventScroll: true });

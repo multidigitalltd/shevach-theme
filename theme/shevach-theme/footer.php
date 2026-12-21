@@ -98,6 +98,9 @@ $shevach_info    = static function ( string $key ): string {
 			 * Floating buttons inside the footer landmark (Shevach Core's WhatsApp button).
 			 */
 			do_action( 'shevach_floating_buttons' );
+			if ( shevach_theme_a11y_toolbar_on() ) {
+				get_template_part( 'template-parts/a11y-toolbar' );
+			}
 			?>
 		</footer>
 	</div>

@@ -94,7 +94,7 @@
   display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0;
   border: 1px solid var(--c-border); border-radius: 50%; background: #fff; color: #000;
 }
-.marquee__toggle .is-play, .marquee.is-paused .marquee__toggle .is-pause { display: none; }
+.marquee__toggle[hidden], .marquee__toggle .is-play, .marquee.is-paused .marquee__toggle .is-pause { display: none; }
 .marquee.is-paused .marquee__toggle .is-play { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   .marquee__track { animation: none; inline-size: auto; }
