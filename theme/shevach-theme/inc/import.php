@@ -27,7 +27,10 @@ defined( 'ABSPATH' ) || exit;
 const SHEVACH_THEME_IMPORT_VERSION = 1;
 const SHEVACH_THEME_IMPORT_OPTION  = 'shevach_theme_import';
 const SHEVACH_THEME_IMPORT_BACKUP  = '_shevach_import_backup';
-const SHEVACH_THEME_IMPORTED       = '_shevach_imported';
+
+/** This theme's page values saved on the way out, put back on the way in. */
+const SHEVACH_THEME_IMPORT_OURS = '_shevach_import_ours';
+const SHEVACH_THEME_IMPORTED    = '_shevach_imported';
 
 /**
  * Attachment for a file in uploads (YYYY/MM/name), registered if the file is there but not
@@ -125,6 +128,30 @@ function shevach_theme_import_set( int $post_id, string $key, $value ): void {
 }
 
 /**
+ * Coming back after a theme switch: put back this theme's values as they were when it left.
+ *
+ * @param int $post_id Page ID.
+ * @return bool Whether there was anything to put back.
+ */
+function shevach_theme_import_reapply( int $post_id ): bool {
+	$ours = get_post_meta( $post_id, SHEVACH_THEME_IMPORT_OURS, true );
+	if ( ! is_array( $ours ) ) {
+		return false;
+	}
+	foreach ( $ours as $key => $value ) {
+		if ( null === $value ) {
+			shevach_theme_import_set( $post_id, $key, '' );
+			delete_post_meta( $post_id, $key );
+		} else {
+			shevach_theme_import_set( $post_id, $key, $value );
+		}
+	}
+	delete_post_meta( $post_id, SHEVACH_THEME_IMPORT_OURS );
+	update_post_meta( $post_id, SHEVACH_THEME_IMPORTED, SHEVACH_THEME_IMPORT_VERSION );
+	return true;
+}
+
+/**
  * Put back what the import changed in fields other themes read (theme switched away).
  */
 function shevach_theme_import_restore(): void {
@@ -139,7 +166,19 @@ function shevach_theme_import_restore(): void {
 	);
 	foreach ( $pages as $post_id ) {
 		$backup = get_post_meta( $post_id, SHEVACH_THEME_IMPORT_BACKUP, true );
-		foreach ( is_array( $backup ) ? $backup : array() as $key => $value ) {
+		$backup = is_array( $backup ) ? $backup : array();
+		// Keep this theme's values as they are now (the client may have edited them since the
+		// import): coming back puts them back instead of importing the bundled text again.
+		$ours = array();
+		foreach ( array_keys( $backup ) as $key ) {
+			if ( 'post_content' === $key ) {
+				$ours[ $key ] = (string) get_post_field( 'post_content', $post_id, 'raw' );
+			} else {
+				$ours[ $key ] = metadata_exists( 'post', $post_id, $key ) ? get_post_meta( $post_id, $key, true ) : null;
+			}
+		}
+		update_post_meta( $post_id, SHEVACH_THEME_IMPORT_OURS, wp_slash( $ours ) );
+		foreach ( $backup as $key => $value ) {
 			if ( 'post_content' === $key ) {
 				shevach_theme_import_write_content( $post_id, (string) $value );
 			} elseif ( null === $value ) {
@@ -328,6 +367,11 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 		if ( ! $force && get_post_meta( $post->ID, SHEVACH_THEME_IMPORTED, true ) ) {
 			continue;
 		}
+		if ( ! $force && shevach_theme_import_reapply( $post->ID ) ) {
+			$log[] = 'Page kept as it was in this theme: /' . $page['slug'] . '/';
+			continue;
+		}
+		delete_post_meta( $post->ID, SHEVACH_THEME_IMPORT_OURS );
 
 		if ( ! empty( $page['redirect_to'] ) ) {
 			$target = get_page_by_path( $page['redirect_to'], OBJECT, 'page' );
@@ -371,7 +415,10 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 	// The wishlist page (Woodmart's shortcode -> ours).
 	$settings = (array) get_option( 'shevach_core_settings', array() );
 	$wishlist = get_page_by_path( 'wishlist', OBJECT, 'page' );
-	if ( $wishlist && ( $force || ! get_post_meta( $wishlist->ID, SHEVACH_THEME_IMPORTED, true ) ) ) {
+	if ( $wishlist && ! $force && ! get_post_meta( $wishlist->ID, SHEVACH_THEME_IMPORTED, true ) && shevach_theme_import_reapply( $wishlist->ID ) ) {
+		$log[] = 'Page kept as it was in this theme: /wishlist/';
+	} elseif ( $wishlist && ( $force || ! get_post_meta( $wishlist->ID, SHEVACH_THEME_IMPORTED, true ) ) ) {
+		delete_post_meta( $wishlist->ID, SHEVACH_THEME_IMPORT_OURS );
 		if ( ! has_shortcode( $wishlist->post_content, 'shevach_wishlist' ) && ( $force || shevach_theme_import_is_builder_page( $wishlist ) || has_shortcode( $wishlist->post_content, 'woodmart_wishlist' ) ) ) {
 			shevach_theme_import_set( $wishlist->ID, 'post_content', '[shevach_wishlist]' );
 		}
