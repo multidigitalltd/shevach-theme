@@ -248,6 +248,8 @@ add_filter( 'get_post_metadata', 'shevach_theme_wc_pages_skip_builder', 10, 3 );
 
 /**
  * The same pages: run WooCommerce's shortcode when the stored content is the builder's.
+ * Priority 2: after the Hebrew content swap (priority 1, which can bring the Hebrew copy's
+ * builder layout), before blocks (9) and shortcodes (11) are rendered.
  *
  * @param string $content Content.
  */
@@ -263,4 +265,4 @@ function shevach_theme_wc_pages_content( $content ): string {
 	}
 	return '[' . $tag . ']';
 }
-add_filter( 'the_content', 'shevach_theme_wc_pages_content', 1 );
+add_filter( 'the_content', 'shevach_theme_wc_pages_content', 2 );

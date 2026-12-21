@@ -50,6 +50,22 @@ check "account: no builder layout"             "! grep -q 'WOODMART-LAYOUT' '$TM
 check "stored content unchanged"               "$WP eval 'echo get_post_field(\"post_content\", wc_get_page_id(\"checkout\"));' | grep -q WOODMART-LAYOUT"
 check "stored template unchanged (admin view)" "[ \"\$($WP eval 'set_current_screen(\"edit-page\"); echo get_post_meta( wc_get_page_id(\"checkout\"), \"_wp_page_template\", true );')\" = elementor_header_footer ]"
 
+# Hebrew: the copies' builder layout (moved into _shevach_he_content by the transfer) gives way too.
+$WP option patch update shevach_core_settings he_public true --format=json >/dev/null
+for page in checkout cart myaccount; do
+  $WP eval 'update_post_meta( wc_get_page_id("'$page'"), "_shevach_he_content", wp_slash( '"'$BUILDER'"' ) );'
+done
+HE_CHECKOUT=$($WP eval 'echo \Shevach\Core\I18n\Language::run_in( "he", fn() => get_permalink( wc_get_page_id("checkout") ) );')
+HE_CART=$($WP eval 'echo \Shevach\Core\I18n\Language::run_in( "he", fn() => get_permalink( wc_get_page_id("cart") ) );')
+curl -s -c "$J" -b "$J" "$HE_CART" -o "$TMP/he-cart.html"
+curl -s -c "$J" -b "$J" "$HE_CHECKOUT" -o "$TMP/he-checkout.html"
+check "he: cart URL under /he/"                "echo '$HE_CART' | grep -q '/he/'"
+check "he: WooCommerce's cart with the item"   "grep -q 'woocommerce-cart-form' '$TMP/he-cart.html'"
+check "he: cart without builder layout"        "! grep -q 'WOODMART-LAYOUT' '$TMP/he-cart.html'"
+check "he: checkout form"                      "grep -q 'name=\"checkout\"' '$TMP/he-checkout.html'"
+check "he: checkout without builder layout"    "! grep -q 'WOODMART-LAYOUT' '$TMP/he-checkout.html'"
+check "he: checkout without the old domain"    "! grep -q 'shevachfruitstore.shop' '$TMP/he-checkout.html'"
+
 echo
 echo "wc-pages: $pass passed, $fail failed"
 [ $fail = 0 ]
