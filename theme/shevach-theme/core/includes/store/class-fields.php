@@ -60,7 +60,7 @@ final class Fields {
 		add_filter( 'default_checkout_shipping_country', array( self::class, 'country' ) );
 		add_filter( 'woocommerce_shipping_calculator_enable_city', '__return_false' );
 		add_filter( 'woocommerce_admin_billing_fields', array( self::class, 'admin_fields' ), 20, 2 );
-		add_filter( 'woocommerce_admin_shipping_fields', array( self::class, 'admin_shipping_fields' ), 20 );
+		add_filter( 'woocommerce_admin_shipping_fields', array( self::class, 'admin_shipping_fields' ), 20, 2 );
 		add_action( 'woocommerce_admin_order_data_after_billing_address', array( self::class, 'admin_texts' ) );
 		add_action( 'woocommerce_process_shop_order_meta', array( self::class, 'admin_save_texts' ), 50 );
 		add_filter( 'woocommerce_email_order_meta_fields', array( self::class, 'email_fields' ), 20, 3 );
@@ -318,12 +318,13 @@ final class Fields {
 			return (string) $order->get_billing_city();
 		}
 		// The address part comes from the delivery address: the shipping one (WooCommerce copies
-		// the billing values into it unless the customer gave another address), else billing.
+		// the billing values into it unless the customer gave another address), else billing,
+		// only when the order has no shipping value at all (one left or made empty stays empty).
 		$types = in_array( $key, self::ADDRESS_EXTRAS, true ) ? array( 'shipping', 'billing' ) : array( 'billing' );
 		$value = '';
 		foreach ( $types as $type ) {
-			$value = self::stored( $order, $type . '_' . $key );
-			if ( '' !== $value ) {
+			if ( self::has( $order, $type . '_' . $key ) ) {
+				$value = self::stored( $order, $type . '_' . $key );
 				break;
 			}
 		}
@@ -343,6 +344,31 @@ final class Fields {
 	 */
 	private static function stored( WC_Order $order, string $name ): string {
 		return (string) ( $order->meta_exists( '_' . $name ) ? $order->get_meta( '_' . $name ) : $order->get_meta( $name ) );
+	}
+
+	/**
+	 * Whether the order holds a value for a field, under either key, even an empty one.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $name  Field name with its type, e.g. "shipping_apt".
+	 */
+	private static function has( WC_Order $order, string $name ): bool {
+		return $order->meta_exists( '_' . $name ) || $order->meta_exists( $name );
+	}
+
+	/**
+	 * A field's value for the order screen's edit form: the stored value under either key, with
+	 * the elevator answer as the select's own key ("Yes" saved by the plugin becomes "yes").
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $name  Field name with its type, e.g. "billing_elevator".
+	 */
+	private static function admin_value( WC_Order $order, string $name ): string {
+		$value = self::stored( $order, $name );
+		if ( str_ends_with( $name, '_elevator' ) && isset( self::elevator()[ strtolower( $value ) ] ) ) {
+			$value = strtolower( $value );
+		}
+		return $value;
 	}
 
 	/**
@@ -395,9 +421,9 @@ final class Fields {
 					'options' => array( '' => '—' ) + self::elevator(),
 				);
 			}
-			if ( $order instanceof WC_Order && ! $order->meta_exists( '_billing_' . $key ) ) {
+			if ( $order instanceof WC_Order ) {
 				// Orders placed with the plugin may hold the value under its own key only.
-				$field['value'] = (string) $order->get_meta( 'billing_' . $key );
+				$field['value'] = self::admin_value( $order, 'billing_' . $key );
 			}
 			$extra[ $key ] = $field;
 		}
@@ -462,8 +488,9 @@ final class Fields {
 	 * The order screen's shipping box: the address part of the extra fields, editable there.
 	 *
 	 * @param array $fields Shipping fields of the order screen.
+	 * @param mixed $order  Order.
 	 */
-	public static function admin_shipping_fields( $fields ): array {
+	public static function admin_shipping_fields( $fields, $order = null ): array {
 		$fields = (array) $fields;
 		unset( $fields['company'], $fields['address_2'], $fields['postcode'], $fields['city'] );
 		if ( isset( $fields['address_1'] ) ) {
@@ -480,6 +507,9 @@ final class Fields {
 					'type'    => 'select',
 					'options' => array( '' => '—' ) + self::elevator(),
 				);
+			}
+			if ( $order instanceof WC_Order ) {
+				$field['value'] = self::admin_value( $order, 'shipping_' . $key );
 			}
 			$fields[ $key ] = $field;
 		}

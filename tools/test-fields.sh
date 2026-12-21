@@ -123,6 +123,11 @@ check "past order: plugin's card shown"               "$(ev "echo \Shevach\Core\
 ev "wp_set_current_user( 1 ); \$_POST['_billing_card'] = ''; do_action( 'woocommerce_process_shop_order_meta', $OLD, get_post( $OLD ) );" >/dev/null
 ev "\$o = wc_get_order( $OLD ); \$o->update_meta_data( '_billing_apt', '' ); \$o->save();" >/dev/null
 check "past order: card and apartment cleared stay cleared" "$(ev "\$o = wc_get_order( $OLD ); echo '[' . \Shevach\Core\Store\Fields::value( \$o, 'card' ) . '|' . \Shevach\Core\Store\Fields::value( \$o, 'apt' ) . ']';")" "[|]"
+check "past order: plugin's Yes selected on the order screen" "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_billing_fields', array( 'email' => array( 'label' => 'Email' ) ), wc_get_order( $OLD ), 'edit' ); echo \$f['elevator']['value'];")" "yes"
+# Another address whose apartment was cleared: it stays empty, the billing apartment is not shown for it.
+ev "\$o = wc_get_order( $OLD ); \$o->update_meta_data( '_billing_apt', '3' ); \$o->update_meta_data( '_shipping_apt', '' ); \$o->update_meta_data( '_shipping_elevator', 'No' ); \$o->save();" >/dev/null
+check "cleared shipping apartment stays empty"      "$(ev "echo '[' . \Shevach\Core\Store\Fields::value( wc_get_order( $OLD ), 'apt' ) . ']';")" "[]"
+check "shipping box: elevator as the select's key"  "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_shipping_fields', array(), wc_get_order( $OLD ), 'edit' ); echo \$f['elevator']['value'];")" "no"
 
 # --- While the plugin is active, the theme stands aside --------------------------------------------
 mkdir -p "$(dirname "$MU")"
