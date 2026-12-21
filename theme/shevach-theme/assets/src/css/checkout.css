@@ -281,3 +281,6 @@ form.checkout_coupon .clear { display: none; }
 .delivery-slot__none { margin: 0 0 10px; color: var(--c-red); font-weight: var(--fw-semibold); }
 .woocommerce form .delivery-slot select:disabled { opacity: 0.6; cursor: not-allowed; }
 .shevach-order-slot p { margin: 0; }
+
+/* A payment method's Amex notice (inc/woocommerce.php): red and bold, so it is read. */
+#payment .payment-notice { color: #b3261e; font-weight: var(--fw-bold, 700); }

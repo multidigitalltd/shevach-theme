@@ -207,11 +207,70 @@ import { initQuantityButtons } from './_quantity.js';
       if (stickyButton && stickyButton.hasAttribute('data-label-add')) {
         stickyButton.textContent = stickyButton.getAttribute(current ? 'data-label-add' : 'data-label-choose');
       }
+      syncButtons(values);
     }
+
+    /* Options as buttons (inc/shop.php): each one sets the hidden select; pressed again, it clears it. */
+    var groups = selects.map(function (select) {
+      var group = form.querySelector('.variation-buttons[data-for="' + select.id + '"]');
+      if (!group) {
+        return null;
+      }
+      // The buttons work now: the select leaves the keyboard and the accessibility tree
+      // (without JavaScript it keeps both, and shows; see the <noscript> style in inc/shop.php).
+      select.tabIndex = -1;
+      select.setAttribute('aria-hidden', 'true');
+      return { select: select, buttons: Array.prototype.slice.call(group.querySelectorAll('[data-value]')) };
+    }).filter(Boolean);
+    function syncButtons(values) {
+      groups.forEach(function (group) {
+        group.buttons.forEach(function (option) {
+          var value = option.getAttribute('data-value');
+          var match = Array.prototype.filter.call(group.select.options, function (o) { return o.value === value; })[0];
+          var test = Object.assign({}, values);
+          test[group.select.name] = value;
+          var inStock = data.some(function (v) {
+            return v.variation_is_active && v.is_in_stock && matches(v, test);
+          });
+          option.setAttribute('aria-pressed', group.select.value === value ? 'true' : 'false');
+          option.disabled = !match || match.disabled;
+          option.classList.toggle('is-soldout', !option.disabled && !inStock);
+          // Sold out: said in words on the button itself, not only by its colour.
+          var note = option.querySelector('.variation-buttons__note');
+          if (!option.disabled && !inStock && text.soldOut) {
+            if (!note) {
+              note = document.createElement('span');
+              note.className = 'variation-buttons__note';
+              option.appendChild(note);
+            }
+            note.textContent = text.soldOut;
+          } else if (note) {
+            note.remove();
+          }
+        });
+      });
+    }
+    groups.forEach(function (group) {
+      group.buttons.forEach(function (option) {
+        option.addEventListener('click', function () {
+          var value = option.getAttribute('data-value');
+          group.select.value = group.select.value === value ? '' : value;
+          group.select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+    });
 
     selects.forEach(function (select) {
       select.addEventListener('change', update);
     });
+    function focusChoice(select) {
+      if (!select) {
+        return;
+      }
+      var group = groups.filter(function (g) { return g.select === select; })[0];
+      var target = group && group.buttons.filter(function (b) { return !b.disabled; })[0];
+      (target || select).focus();
+    }
     if (reset) {
       reset.addEventListener('click', function () {
         selects.forEach(function (select) { select.value = ''; });
@@ -220,9 +279,7 @@ import { initQuantityButtons } from './_quantity.js';
           alertBox.textContent = text.cleared;
           window.setTimeout(function () { alertBox.textContent = ''; }, 1000);
         }
-        if (selects[0]) {
-          selects[0].focus();
-        }
+        focusChoice(selects[0]);
       });
     }
     form.addEventListener('submit', function (event) {
@@ -233,7 +290,7 @@ import { initQuantityButtons } from './_quantity.js';
           alertBox.textContent = message;
         }
         var empty = selects.filter(function (select) { return !select.value; })[0];
-        (empty || selects[0]).focus();
+        focusChoice(empty || selects[0]);
       }
     });
     update();
@@ -304,9 +361,10 @@ import { initQuantityButtons } from './_quantity.js';
       var idInput = cartForm.querySelector('input.variation_id');
       if (idInput && !idInput.value) {
         cartForm.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-        var select = cartForm.querySelector('.variations select');
-        if (select) {
-          select.focus({ preventScroll: true });
+        // The first option the shopper can choose: a button, or the select where there are none.
+        var target = cartForm.querySelector('.variation-buttons__option:not(:disabled)') || cartForm.querySelector('.variations select');
+        if (target) {
+          target.focus({ preventScroll: true });
         }
         return;
       }

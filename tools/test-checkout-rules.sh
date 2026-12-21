@@ -123,5 +123,11 @@ check "snippet 128 on: no second pickup choice"        "$(curl -s -c "$J" -b "$J
 check "settings screen: says which snippets still run" "$(ev 'wp_set_current_user( 1 ); ob_start(); \Shevach\Core\Settings::render_page(); echo substr_count( ob_get_clean(), "still does this" );')" "3"
 rm -f "$MU"
 
+# --- The order button and the Amex notice ---------------------------------------------------
+check "order button: Continue to payment"           "$(ev 'echo apply_filters( "woocommerce_order_button_text", "Place order" );')" "Continue to payment"
+check "a gateway's own button text: the same"        "$(ev '$g = new WC_Gateway_COD(); $g->order_button_text = "Proceed to PayPlus"; $r = apply_filters( "woocommerce_available_payment_gateways", array( "cod" => $g ) ); echo $r["cod"]->order_button_text;')" "Continue to payment"
+check "Amex line marked, the other line not"         "$(ev 'echo apply_filters( "woocommerce_gateway_description", "Pay with Debit or Credit Card<br>Unfortunately, right now we can&#039;t accept American Express (Amex).", "payplus-payment-gateway" );')" "Pay with Debit or Credit Card<br><span class=\"payment-notice\">Unfortunately, right now we can&#039;t accept American Express (Amex).</span>"
+check "a description without Amex: unchanged"        "$(ev 'echo apply_filters( "woocommerce_gateway_description", "Pay on delivery", "cod" );')" "Pay on delivery"
+
 echo "== $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -11,7 +11,12 @@ $WP option patch update shevach_core_settings he_public true --format=json >/dev
 trap '$WP option patch update shevach_core_settings he_public false --format=json >/dev/null' EXIT
 status=0
 node tools/browser/test-home.js "$BASE" | grep -E "^FAIL|passed" || status=1
-node tools/browser/test-shop.js "$BASE" | grep -E "^FAIL|passed" || status=1
+# One option of the variable test product sold out for the run (the buttons mark it), then as it was.
+SOLD=$($WP eval '$p = get_page_by_path( "japanese-sweet-potato", OBJECT, "product" ); $c = $p ? wc_get_product( $p->ID )->get_children() : array(); echo (int) end( $c );')
+sold_before=$($WP eval "echo wc_get_product( $SOLD )->get_stock_status();" 2>/dev/null)
+[ "$SOLD" != "0" ] && $WP eval "\$v = wc_get_product( $SOLD ); \$v->set_stock_status( 'outofstock' ); \$v->save();" >/dev/null
+SHEVACH_SOLD_OUT="$SOLD" node tools/browser/test-shop.js "$BASE" | grep -E "^FAIL|passed" || status=1
+[ "$SOLD" != "0" ] && $WP eval "\$v = wc_get_product( $SOLD ); \$v->set_stock_status( '${sold_before:-instock}' ); \$v->save();" >/dev/null
 node tools/browser/test-features.js "$BASE" | grep -E "^FAIL|passed" || status=1
 # The content test sends the contact form four times: start with an empty rate limit.
 $WP transient delete --all >/dev/null

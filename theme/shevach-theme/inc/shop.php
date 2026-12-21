@@ -531,6 +531,63 @@ add_filter(
 	}
 );
 
+/**
+ * Variation options as buttons: one button per option, next to WooCommerce's own select.
+ *
+ * The select stays in the form (hidden), so the cart, the side cart and the sticky bar keep
+ * reading it; product.js keeps both in step. A product whose variations load over AJAX keeps
+ * WooCommerce's dropdown, since its script, not the theme's, drives the form then.
+ *
+ * @param string $html The select WooCommerce printed.
+ * @param array  $args Its arguments: attribute, product, id.
+ */
+function shevach_theme_variation_buttons( $html, $args ): string {
+	$html    = (string) $html;
+	$product = $args['product'] ?? null;
+	if ( ! $product instanceof WC_Product || shevach_theme_needs_wc_jquery() || ! preg_match_all( '/<option value="([^"]*)"[^>]*>(.*?)<\/option>/s', $html, $options, PREG_SET_ORDER ) ) {
+		return $html;
+	}
+	$attribute = (string) ( $args['attribute'] ?? '' );
+	$id        = (string) ( $args['id'] ?? '' );
+	if ( '' === $id ) {
+		$id = sanitize_title( $attribute ); // As WooCommerce names the select when no id is given.
+	}
+	$buttons = '';
+	foreach ( $options as $option ) {
+		if ( '' === $option[1] ) {
+			continue; // "Choose an option".
+		}
+		// Both parts were escaped by WooCommerce; decoded and escaped again here for the attribute context.
+		$buttons .= sprintf(
+			'<button type="button" class="variation-buttons__option" data-value="%1$s" aria-pressed="false"><span class="variation-buttons__name" dir="auto">%2$s</span></button>',
+			esc_attr( html_entity_decode( $option[1], ENT_QUOTES, 'UTF-8' ) ),
+			esc_html( html_entity_decode( wp_strip_all_tags( $option[2] ), ENT_QUOTES, 'UTF-8' ) )
+		);
+	}
+	if ( '' === $buttons ) {
+		return $html;
+	}
+	return str_replace( '<select ', '<select data-has-buttons ', $html )
+		. sprintf(
+			'<div class="variation-buttons" role="group" aria-label="%1$s" data-for="%2$s">%3$s</div>',
+			esc_attr( wc_attribute_label( $attribute, $product ) ),
+			esc_attr( $id ),
+			$buttons
+		);
+}
+add_filter( 'woocommerce_dropdown_variation_attribute_options_html', 'shevach_theme_variation_buttons', 10, 2 );
+
+// Without JavaScript the buttons cannot fill the select: show the select instead.
+add_action(
+	'wp_head',
+	static function () {
+		if ( is_product() ) {
+			echo '<noscript><style>.variation-buttons{display:none!important}select[data-has-buttons]{position:static!important;inline-size:auto!important;block-size:auto!important;clip-path:none!important;margin:0!important}</style></noscript>' . "\n";
+		}
+	},
+	30
+);
+
 // Messages for the theme's variation script (product.js), which replaces WooCommerce's.
 add_action(
 	'wp_enqueue_scripts',
@@ -543,6 +600,7 @@ add_action(
 			'unavailable'   => esc_html__( 'Sorry, this option is unavailable. Please choose another one.', 'shevach-theme' ),
 			'noMatch'       => esc_html__( 'Sorry, no product matches your choice. Please choose another option.', 'shevach-theme' ),
 			'cleared'       => esc_html__( 'Product options cleared.', 'shevach-theme' ),
+			'soldOut'       => esc_html__( 'Sold out', 'shevach-theme' ),
 		);
 		wp_add_inline_script( 'shevach-product', 'window.shevachProduct=' . wp_json_encode( $messages ) . ';', 'before' );
 	},

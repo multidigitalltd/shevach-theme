@@ -48,6 +48,25 @@ table.variations select {
   font-size: 0.9375rem;
 }
 [dir="rtl"] table.variations select { background-position: left 16px center; }
+/* Options as buttons (inc/shop.php): the select stays in the form, out of sight. */
+table.variations select[data-has-buttons] { position: absolute; inline-size: 1px; min-inline-size: 0; block-size: 1px; min-block-size: 0; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.variation-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.variation-buttons__option {
+  min-block-size: 44px; min-inline-size: 44px; padding: 8px 18px;
+  border: 2px solid #8c8c8c; border-radius: 999px; background: var(--c-surface); color: var(--c-text);
+  font: inherit; font-size: 0.9375rem; font-weight: var(--fw-semibold); line-height: 1.2; cursor: pointer;
+}
+.variation-buttons__option:hover { border-color: var(--c-primary-strong); }
+.variation-buttons__option:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.variation-buttons__option[aria-pressed="true"] { border-color: var(--c-primary-strong); background: var(--c-primary-strong); color: #fff; }
+.variation-buttons__option { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+/* Sold out: grey, struck through, dashed, and "Sold out" written under the name. */
+.variation-buttons__option.is-soldout { border-style: dashed; border-color: #8c8c8c; background: #ececec; color: #4d4d4d; }
+.variation-buttons__option.is-soldout .variation-buttons__name, .variation-buttons__option:disabled .variation-buttons__name { text-decoration: line-through; text-decoration-thickness: 2px; }
+.variation-buttons__note { display: block; margin-block-start: 2px; color: #b3261e; font-size: 0.75rem; font-weight: var(--fw-bold, 700); text-transform: none; }
+.variation-buttons__option.is-soldout[aria-pressed="true"] { border-style: solid; border-color: #4d4d4d; background: #4d4d4d; color: #fff; }
+.variation-buttons__option.is-soldout[aria-pressed="true"] .variation-buttons__note { color: #fff; }
+.variation-buttons__option:disabled { border-style: dashed; color: #767676; cursor: not-allowed; }
 .reset_variations { display: none; align-items: center; gap: 6px; padding: 4px; border: 0; background: none; font-size: 1.125rem; }
 .js .reset_variations:not([hidden]) { display: inline-flex; }
 .reset_variations span { font-size: 1.5rem; line-height: 1; }

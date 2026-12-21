@@ -199,6 +199,7 @@ HE = {
     "Show subcategories of %s": "הצגת תתי־קטגוריות של %s",
     "Skip to content": "דילוג לתוכן",
     "Sold out": "אזל מהמלאי",
+    "Continue to payment": "המשך לתשלום",
     "Something went wrong. Please call us or try again later.": "משהו השתבש. נא להתקשר אלינו או לנסות שוב מאוחר יותר.",
     "Thank you! We will get back to you soon.": "תודה! נחזור אליכם בהקדם.",
     "The form expired. Please send it again.": "תוקף הטופס פג. נא לשלוח שוב.",

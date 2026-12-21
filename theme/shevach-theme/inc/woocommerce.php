@@ -266,3 +266,69 @@ function shevach_theme_wc_pages_content( $content ): string {
 	return '[' . $tag . ']';
 }
 add_filter( 'the_content', 'shevach_theme_wc_pages_content', 2 );
+
+/**
+ * The checkout's order button says what it does: it takes the customer to the payment page
+ * (PayPlus), so "Continue to payment" rather than "Place order". Payment gateways that set a
+ * text of their own (WooCommerce swaps it in when the gateway is chosen) get the same one.
+ */
+function shevach_theme_order_button_text(): string {
+	return __( 'Continue to payment', 'shevach-theme' );
+}
+add_filter( 'woocommerce_order_button_text', 'shevach_theme_order_button_text', 20 );
+add_filter(
+	'woocommerce_available_payment_gateways',
+	static function ( $gateways ) {
+		foreach ( (array) $gateways as $gateway ) {
+			if ( is_object( $gateway ) && property_exists( $gateway, 'order_button_text' ) && '' !== (string) $gateway->order_button_text ) {
+				$gateway->order_button_text = shevach_theme_order_button_text();
+			}
+		}
+		return $gateways;
+	},
+	20
+);
+
+/**
+ * A payment method's notice about American Express (Amex), as the store writes it in the
+ * method's description, stands out in red: each line that mentions it gets its own class.
+ *
+ * @param string $description Gateway description (HTML).
+ */
+function shevach_theme_payment_card_notice( $description ): string {
+	$description = (string) $description;
+	if ( ! preg_match( '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu', $description ) ) {
+		return $description;
+	}
+	$lines = preg_split( '/(<br\s*\/?>|\R)/i', $description, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( (array) $lines as $i => $line ) {
+		if ( preg_match( '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu', (string) $line ) ) {
+			$lines[ $i ] = '<span class="payment-notice">' . $line . '</span>';
+		}
+	}
+	return implode( '', (array) $lines );
+}
+add_filter( 'woocommerce_gateway_description', 'shevach_theme_payment_card_notice', 20 );
+
+/**
+ * The store sells nothing downloadable, so My Account has no "Downloads": the tab is gone
+ * from the menu and its address goes to the account's dashboard (301, an old bookmark too).
+ *
+ * @param array<string, string> $items Account menu items, endpoint => label.
+ * @return array<string, string>
+ */
+function shevach_theme_account_menu_items( $items ): array {
+	$items = (array) $items;
+	unset( $items['downloads'] );
+	return $items;
+}
+add_filter( 'woocommerce_account_menu_items', 'shevach_theme_account_menu_items', 20 );
+add_action(
+	'template_redirect',
+	static function (): void {
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_account_page() && is_wc_endpoint_url( 'downloads' ) ) {
+			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ), 301 );
+			exit;
+		}
+	}
+);
