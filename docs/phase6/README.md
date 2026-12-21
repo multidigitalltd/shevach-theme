@@ -116,7 +116,7 @@
 ## ב-staging (רשימת בדיקה)
 
 - **פריסה:**
-  1. להחיל את התוכן: `wp eval-file tools/content/apply-pages.php --dry-run`, ואחר כך בלי `--dry-run`.
+  1. להחיל את התוכן: `wp eval-file tools/content/apply-pages.php dry-run`, ואחר כך בלי `dry-run`.
   2. לעבור על ארבעת העמודים בשתי השפות.
 - **"הגדרות > Shevach":**
   - למלא שעות פתיחה וטלפון נייד.
