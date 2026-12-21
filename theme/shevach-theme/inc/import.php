@@ -342,7 +342,17 @@ function shevach_theme_import_is_builder_page( WP_Post $post ): bool {
 		return true;
 	}
 	$content = trim( (string) $post->post_content );
-	return '' === $content || (bool) preg_match( '/\[(vc_|woodmart_|html_block)/', $content );
+	return '' === $content || shevach_theme_import_is_builder_text( $content );
+}
+
+/**
+ * Whether a text is page-builder output (WPBakery/Woodmart shortcodes or Elementor's HTML), as
+ * the Hebrew copies moved from WPML can be.
+ *
+ * @param string $content Text.
+ */
+function shevach_theme_import_is_builder_text( string $content ): bool {
+	return (bool) preg_match( '/\[(vc_|woodmart_|html_block)|class="[^"]*\belementor/', $content );
 }
 
 /**
@@ -403,8 +413,15 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 			continue;
 		}
 
+		$he = $read( $page['he'] ?? '' );
 		if ( $force || shevach_theme_import_is_builder_page( $post ) ) {
 			shevach_theme_import_set( $post->ID, 'post_content', $read( $page['en'] ?? '' ) );
+			// Hebrew builder content (moved from WPML) goes with the English it belonged to: the
+			// bundled Hebrew text takes its place, or none, so the new content shows in Hebrew too
+			// (its shortcodes speak the page's language). Hebrew written by the client stays.
+			if ( shevach_theme_import_is_builder_text( (string) get_post_meta( $post->ID, '_shevach_he_content', true ) ) ) {
+				shevach_theme_import_set( $post->ID, '_shevach_he_content', $he );
+			}
 			if ( ! empty( $page['template'] ) ) {
 				shevach_theme_import_set( $post->ID, '_wp_page_template', $page['template'] );
 			}
@@ -418,7 +435,6 @@ function shevach_theme_import_pages( array &$log, bool $force ): void {
 		if ( ! empty( $page['he_title'] ) && ! get_post_meta( $post->ID, '_shevach_he_title', true ) ) {
 			update_post_meta( $post->ID, '_shevach_he_title', $page['he_title'] );
 		}
-		$he = $read( $page['he'] ?? '' );
 		if ( '' !== $he && ! get_post_meta( $post->ID, '_shevach_he_content', true ) ) {
 			update_post_meta( $post->ID, '_shevach_he_content', wp_slash( $he ) );
 		}
