@@ -46,6 +46,10 @@ $pp = get_page_by_path( "privacy-policy" );
 delete_post_meta( $pp->ID, "_elementor_edit_mode" );
 delete_post_meta( $pp->ID, "_shevach_content_lang" );
 wp_update_post( array( "ID" => $pp->ID, "post_content" => "<p>CLIENT ENGLISH POLICY</p>" ) );
+// Hebrew moved from WPML: builder content on about-us (replaced with the English), and the
+// Hebrew the client wrote on contact-us (kept).
+update_post_meta( get_page_by_path( "about-us" )->ID, "_shevach_he_content", "<div class=\"elementor elementor-12\">OLD HEBREW BUILDER</div>" );
+update_post_meta( get_page_by_path( "contact-us" )->ID, "_shevach_he_content", "<p>CLIENT HEBREW</p>" );
 $w = get_page_by_path( "wishlist" );
 foreach ( array( "_shevach_import_backup", "_shevach_imported", "_shevach_he_title" ) as $k ) { delete_post_meta( $w->ID, $k ); }
 wp_update_post( array( "ID" => $w->ID, "post_content" => "[woodmart_wishlist]" ) );
@@ -83,6 +87,8 @@ check "Elementor data untouched"                 "$(ev "echo get_post_meta($ABOU
 check "Elementor mode kept for the editor"       "$(ev "global \$wpdb; echo \$wpdb->get_var(\$wpdb->prepare(\"SELECT meta_value FROM \$wpdb->postmeta WHERE post_id=%d AND meta_key='_elementor_edit_mode'\", $ABOUT));")" "builder"
 check "about page shows the clean content"       "$(curl -s "$BASE/about-us/" | grep -c 'ELEMENTOR FALLBACK')" "0"
 check "about: Hebrew text filled"                "$(ev "echo get_post_meta($ABOUT,'_shevach_he_content',true)!==''?'yes':'no';")" "yes"
+check "about: Hebrew builder content replaced"   "$(ev "echo str_contains(get_post_meta($ABOUT,'_shevach_he_content',true),'OLD HEBREW')?'old':'new';")" "new"
+check "contact: client's Hebrew kept"            "$(ev "echo get_post_meta($CONTACT,'_shevach_he_content',true);")" "<p>CLIENT HEBREW</p>"
 A11Y=$(ev 'echo get_page_by_path("accessibility")->ID;')
 check "converted page edited by the client kept" "$(ev "echo get_post_field('post_content',$A11Y);")" "<p>CLIENT TEXT</p>"
 PP=$(ev 'echo get_page_by_path("privacy-policy")->ID;')
@@ -98,6 +104,12 @@ check "contact page shows the address"          "$(grep -q 'HaMitla' "${DEBUG_DI
 ev '$h=get_option("shevach_home"); $h["popular"]["title_en"]="Client title"; update_option("shevach_home",$h);' >/dev/null
 check "second run: nothing to import"            "$($WP shevach-theme import 2>&1 | grep -c 'Nothing to import')" "1"
 check "client's homepage edit kept"              "$(ev 'echo get_option("shevach_home")["popular"]["title_en"];')" "Client title"
+
+# --- import --force: Hebrew builder content on a page with no bundled Hebrew is cleared ---
+A11Y_HE="$(ev "update_post_meta($A11Y,'_shevach_he_content','[vc_row]OLD HEBREW[/vc_row]'); update_post_meta($PP,'_shevach_he_content','<p>CLIENT HEBREW POLICY</p>');" >/dev/null; $WP shevach-theme import --force >/dev/null 2>&1; ev "echo get_post_meta($A11Y,'_shevach_he_content',true);")"
+check "force: builder Hebrew cleared (statement)" "$A11Y_HE" ""
+check "force: the statement shows in Hebrew"     "$(curl -s "$(ev "echo \\Shevach\\Core\\I18n\\Language::run_in('he', fn() => get_permalink($A11Y));")" | grep -c 'OLD HEBREW')" "0"
+check "force: client's Hebrew policy kept"       "$(ev "echo get_post_meta($PP,'_shevach_he_content',true);")" "<p>CLIENT HEBREW POLICY</p>"
 
 # --- Switch away: every shared field back as it was -----------------------------------
 ev "global \$wpdb; \$wpdb->update(\$wpdb->posts, array('post_content'=>'<p>EDITED AFTER IMPORT</p>'), array('ID'=>$ABOUT)); clean_post_cache($ABOUT);" >/dev/null
