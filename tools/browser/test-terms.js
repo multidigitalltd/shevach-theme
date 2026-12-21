@@ -50,8 +50,11 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
     await audit(p, label);
 
     await p.fill('#billing_first_name', 'Test'); await p.fill('#billing_last_name', 'Customer');
-    await p.fill('#billing_address_1', 'Ma\'avor HaMitla 5'); await p.fill('#billing_city', 'Jerusalem');
-    await p.fill('#billing_postcode', '9461501'); await p.fill('#billing_phone', '0501234567');
+    await p.fill('#billing_address_1', 'Ma\'avor HaMitla'); await p.fill('#billing_street_number', '5');
+    await p.fill('#billing_phone', '0501234567');
+    // The delivery fields (Store\Fields): apartment, floor, entrance, elevator, the recipient's phone.
+    await p.fill('#billing_apt', '3'); await p.fill('#billing_floor', '2'); await p.fill('#billing_entrance', 'A');
+    await p.check('#billing_elevator_yes'); await p.fill('#billing_city', '0527654321');
     await p.selectOption('#billing_state', 'IL_CUSTOM23'); // Neighborhood: required for delivery.
     await p.fill('#billing_email', 'test@example.com');
     await idle(p);

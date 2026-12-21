@@ -115,3 +115,12 @@
 .cart_totals > h2, #order_review_heading {
   margin: 0 0 16px; font-size: var(--fs-lg); font-weight: var(--fw-bold);
 }
+
+/* Checkout fields (Shevach Core, Store\Fields): Israel is the only country, so its row is hidden. */
+.woocommerce form .shevach-fixed-country { display: none !important; }
+/* Yes / No answers side by side, as tall as a text field. */
+.woocommerce form .shevach-radio-row .woocommerce-input-wrapper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; min-block-size: 44px; }
+.woocommerce form .shevach-radio-row .woocommerce-input-wrapper label { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+.woocommerce form .shevach-radio-row .input-radio { inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--c-primary-strong); }
+/* WooCommerce marks every answer as required: the question's label already says so. */
+.woocommerce form .shevach-radio-row .woocommerce-input-wrapper .required { display: none; }

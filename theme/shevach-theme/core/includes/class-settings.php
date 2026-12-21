@@ -320,6 +320,13 @@ final class Settings {
 				);
 			}
 		}
+		if ( Store\Fields::plugin_active() ) {
+			printf(
+				'<p class="notice notice-info inline"><strong>%s:</strong> %s</p>',
+				esc_html__( 'Checkout fields', 'shevach-core' ),
+				esc_html__( 'the Checkout Field Editor plugin is still active, so the theme waits. Turn the plugin off, then check a full order (delivery and pickup).', 'shevach-core' )
+			);
+		}
 	}
 
 	/**

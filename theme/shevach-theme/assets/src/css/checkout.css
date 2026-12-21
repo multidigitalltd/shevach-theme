@@ -267,3 +267,8 @@ form.checkout_coupon .clear { display: none; }
 .delivery-choice__option:focus-within { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .delivery-choice__option small { display: block; color: var(--c-text-muted); font-size: var(--fs-sm); }
 .delivery-choice__hint { inline-size: 100%; margin: 0; font-size: var(--fs-sm); }
+
+/* Delivery details on the order page (Store\Fields). */
+.shevach-order-fields dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.shevach-order-fields dt { font-weight: var(--fw-semibold); }
+.shevach-order-fields dd { margin: 0; }

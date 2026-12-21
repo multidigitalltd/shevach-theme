@@ -96,7 +96,8 @@ check "\"delivery\" with the pickup rate: refused" "$(echo "$r" | grep -c '^fail
 r=$(order "$CHECKOUT" --data-urlencode "shipping_method[0]=$DELIVERY" --data-urlencode "shevach_delivery_mode=delivery" | result)
 check "delivery without an address: refused"      "$(echo "$r" | grep -c '^failure|.*Neighborhood')" "1"
 r=$(order "$CHECKOUT" --data-urlencode "shipping_method[0]=$DELIVERY" --data-urlencode "shevach_delivery_mode=delivery" \
-  --data-urlencode "billing_state=IL_CUSTOM23" --data-urlencode "billing_address_1=Test 1" --data-urlencode "billing_city=Jerusalem" | result)
+  --data-urlencode "billing_state=IL_CUSTOM23" --data-urlencode "billing_address_1=Test" --data-urlencode "billing_street_number=1" \
+  --data-urlencode "billing_apt=3" --data-urlencode "billing_floor=2" --data-urlencode "billing_entrance=A" --data-urlencode "billing_elevator=yes" --data-urlencode "billing_city=0527654321" | result)
 check "delivery with a neighborhood, no postcode: placed" "${r%%|*}" "success"
 id=$(last_order)
 check "delivery order: the neighborhood's code"   "$(ev "echo wc_get_order( $id )->get_billing_state();")" "IL_CUSTOM23"
