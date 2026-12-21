@@ -46,3 +46,18 @@ function shevach_theme_icon( string $name, int $size = 24, string $extra = '' ):
 		absint( $size )
 	);
 }
+
+/**
+ * The lang/dir attributes for content written in another language than the page
+ * (e.g. a Hebrew-only legal text on the English site), or ''.
+ *
+ * @param int $post_id Post ID.
+ */
+function shevach_theme_content_lang( int $post_id ): string {
+	$lang = sanitize_key( (string) get_post_meta( $post_id, '_shevach_content_lang', true ) );
+	if ( '' === $lang || shevach_theme_lang() === $lang ) {
+		return '';
+	}
+	$rtl = in_array( $lang, array( 'he', 'ar' ), true );
+	return ' lang="' . esc_attr( $lang ) . '" dir="' . ( $rtl ? 'rtl' : 'ltr' ) . '"';
+}

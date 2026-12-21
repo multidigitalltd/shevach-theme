@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Browser checks (Playwright + axe) for the homepage, shop pages, store features and
-# cart/checkout/account, EN and HE. Opens the Hebrew site for the run and closes it again.
+# Browser checks (Playwright + axe) for the homepage, shop pages, store features, content
+# pages and cart/checkout/account, EN and HE. Opens the Hebrew site for the run and closes it again.
 # Local sites only: resets the password of the test customer "customer-test" and places orders.
 # Usage: tools/test-browser.sh [base]
 set -uo pipefail
@@ -13,6 +13,9 @@ status=0
 node tools/browser/test-home.js "$BASE" | grep -E "^FAIL|passed" || status=1
 node tools/browser/test-shop.js "$BASE" | grep -E "^FAIL|passed" || status=1
 node tools/browser/test-features.js "$BASE" | grep -E "^FAIL|passed" || status=1
+# The content test sends the contact form four times: start with an empty rate limit.
+$WP transient delete --all >/dev/null
+node tools/browser/test-content.js "$BASE" | grep -E "^FAIL|^   |passed" || status=1
 # Test customer with a fresh random password, handed over in the environment only.
 SHEVACH_TEST_USER=customer-test
 SHEVACH_TEST_PASS=$(openssl rand -hex 16)

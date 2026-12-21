@@ -51,6 +51,19 @@ for PayPlus, and the test coupon `test10`:
 wp eval-file tools/seed/seed-checkout.php
 ```
 
+Content pages (phase 6): business details for the contact page and the accessibility statement (opening
+hours, mobile, store accessibility arrangements, from the live site's public pages), category images and the About
+artwork (fetched with curl, since local WordPress blocks outside HTTP), then the clean page content:
+
+```bash
+wp eval-file tools/seed/seed-content.php
+```
+
+The clean content itself lives in `tools/content/` (`pages.json` + `pages/*.html`) and is applied by
+`tools/content/apply-pages.php`, which also runs on staging in phase 7 (it refuses production). It replaces the
+Elementor content of About, Contact, Accessibility and Privacy Policy, sets the Contact page template and the
+About artwork, and stores the Hebrew text in the Shevach Core fields. `--dry-run` lists what would change.
+
 `tools/seed/he-map.json` maps English slugs to today's Hebrew slugs (categories and pages). It is also the
 cross-check for the WPML migration in phase 7.
 
@@ -67,9 +80,9 @@ tools/i18n/build.sh   # .pot -> .po (dictionary in tools/i18n/fill-he.py) -> .mo
 ## Tests
 
 ```bash
-tools/test-i18n.sh http://localhost:8080      # language engine (31 checks)
-tools/test-contact.sh http://localhost:8080   # contact form: nonce, honeypot, rate limit, no-JS fallback
+tools/test-i18n.sh http://localhost:8080      # language engine (37 checks)
+tools/test-contact.sh http://localhost:8080   # contact form: nonce, honeypot, rate limit, message + opt-in, no-JS fallback
 tools/test-features.sh http://localhost:8080  # wishlist caching and cookie, WhatsApp link, label saving rules
-tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop pages, side cart, wishlist, cart/checkout/account (places local orders, resets the customer-test password); EN/HE, desktop/mobile
+tools/test-browser.sh http://localhost:8080   # Playwright + axe: homepage, shop pages, side cart, wishlist, content pages and 404, cart/checkout/account (places local orders, resets the customer-test password); EN/HE, desktop/mobile
                                               # (uses the preinstalled Playwright; npm install adds axe-core)
 ```

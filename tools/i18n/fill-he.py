@@ -7,6 +7,59 @@ import re
 from pathlib import Path
 
 HE = {
+    # Phase 6: content pages, contact page, 404, accessibility statement.
+    "Opening hours": "שעות פתיחה",
+    "Address": "כתובת",
+    "Oops!": "אופס!",
+    "We can’t find what you’re looking for.": "לא מצאנו את העמוד המבוקש.",
+    "The page may have moved. Search for a product, or pick a category below.": "ייתכן שהעמוד הועבר. אפשר לחפש מוצר או לבחור קטגוריה מהרשימה שלמטה.",
+    "Search again": "חיפוש חוזר",
+    "Previous categories": "הקטגוריות הקודמות",
+    "Next categories": "הקטגוריות הבאות",
+    "Message": "הודעה",
+    "I agree to receive promotional emails": "מאשר/ת לקבל דיוור פרסומי במייל",
+    "Agrees to receive promotional emails": "מאשר/ת קבלת דיוור פרסומי",
+    "Yes": "כן",
+    "No": "לא",
+    "Mobile phone (contact page)": "טלפון נייד (עמוד צרו קשר)",
+    "Opening hours (English, one line per row)": "שעות פתיחה (אנגלית, שורה לכל שורה בטבלה)",
+    "Opening hours (Hebrew, one line per row)": "שעות פתיחה (עברית, שורה לכל שורה בטבלה)",
+    "Accessibility statement": "הצהרת נגישות",
+    "Shown by the [shevach_accessibility_statement] shortcode, in the page language.": "מוצג על ידי הקוד המקוצר [shevach_accessibility_statement], בשפת העמוד.",
+    "Accessibility coordinator name": "שם רכז/ת הנגישות",
+    "Coordinator phone (empty = business phone)": "טלפון רכז/ת הנגישות (ריק = טלפון העסק)",
+    "Coordinator email (empty = public email)": "דוא\"ל רכז/ת הנגישות (ריק = הדוא\"ל הציבורי)",
+    "Statement last reviewed": "תאריך העדכון האחרון של ההצהרה",
+    "Store accessibility arrangements (English, one per line)": "הסדרי נגישות בחנות (אנגלית, אחד בכל שורה)",
+    "Store accessibility arrangements (Hebrew, one per line)": "הסדרי נגישות בחנות (עברית, אחד בכל שורה)",
+    "Known limitations on the website (English, one per line)": "רכיבים באתר שאינם נגישים במלואם (אנגלית, אחד בכל שורה)",
+    "Known limitations on the website (Hebrew, one per line)": "רכיבים באתר שאינם נגישים במלואם (עברית, אחד בכל שורה)",
+    "We see accessibility as part of good service. We want everyone, including people with disabilities, to be able to browse the site, find products and order independently, with dignity and with ease.": "אנו רואים בנגישות חלק משירות טוב. אנו רוצים שכל אחד ואחת, כולל אנשים עם מוגבלות, יוכלו לגלוש באתר, למצוא מוצרים ולהזמין באופן עצמאי, בכבוד ובנוחות.",
+    "Accessibility level": "רמת הנגישות",
+    "The site was built to conform to Israeli Standard SI 5568, which is based on the Web Content Accessibility Guidelines (WCAG) 2.0, at level AA, as required by the Equal Rights for Persons with Disabilities (Service Accessibility Adjustments) Regulations, 2013. The site also follows the newer WCAG 2.2 guidelines at level AA.": "האתר נבנה בהתאם לתקן הישראלי ת\"י 5568, המבוסס על הנחיות הנגישות לתוכן אינטרנט (WCAG) 2.0, ברמה AA, כנדרש בתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע\"ג-2013. בנוסף, האתר עומד בהנחיות WCAG 2.2 החדשות יותר ברמה AA.",
+    "The site works with current versions of the common browsers (Chrome, Safari, Edge and Firefox) on computers and mobile phones, and with the screen readers built into them.": "האתר פועל בגרסאות העדכניות של הדפדפנים הנפוצים (Chrome,‏ Safari,‏ Edge ו-Firefox) במחשבים ובטלפונים ניידים, ועם קוראי המסך המובנים בהם.",
+    "What we did to make the site accessible": "מה עשינו כדי להנגיש את האתר",
+    "The whole site can be used with the keyboard alone. A “Skip to content” link is the first item on every page, and the focused element always has a visible outline.": "אפשר להשתמש בכל האתר באמצעות המקלדת בלבד. קישור \"דילוג לתוכן\" הוא הפריט הראשון בכל עמוד, והרכיב שבפוקוס מסומן תמיד במסגרת בולטת.",
+    "Pages are built with semantic HTML: one main heading per page, ordered sub-headings, landmarks (header, navigation, main content, footer) and named buttons and links, so screen readers can follow them.": "העמודים בנויים ב-HTML סמנטי: כותרת ראשית אחת בכל עמוד, כותרות משנה לפי סדר, אזורי ניווט מוגדרים (כותרת עליונה, תפריט, תוכן ראשי, כותרת תחתונה) וכפתורים וקישורים עם שמות ברורים, כך שקוראי מסך יכולים לעקוב אחריהם.",
+    "Text and controls meet the AA colour-contrast ratios.": "הטקסטים והפקדים עומדים ביחסי הניגודיות של רמה AA.",
+    "Zoom is never blocked. Pages can be enlarged to 200% and are fully usable on mobile phones and tablets.": "ההגדלה (זום) אינה חסומה. אפשר להגדיל את העמודים עד 200%, והם שמישים במלואם בטלפונים ניידים ובטאבלטים.",
+    "Images that carry information have a text alternative; decorative images are hidden from screen readers.": "לתמונות שמעבירות מידע יש חלופה טקסטואלית; תמונות קישוטיות מוסתרות מקוראי מסך.",
+    "Form fields have accessible names, required fields are marked, and errors and confirmations are announced to screen readers.": "לשדות הטפסים יש שמות נגישים, שדות חובה מסומנים, והודעות שגיאה ואישור מוקראות לקוראי מסך.",
+    "Nothing moves or plays on its own. Carousels move only when asked, and animations are turned off when the device is set to reduce motion.": "שום דבר לא זז או מתנגן מעצמו. הקרוסלות זזות רק לפי בקשה, והאנימציות כבויות כשהמכשיר מוגדר להפחתת תנועה.",
+    "Dialogs such as the cart and the menu keep the keyboard focus inside them, close with the Escape key and return the focus to the button that opened them.": "חלונות כמו סל הקניות והתפריט שומרים את פוקוס המקלדת בתוכם, נסגרים במקש Escape ומחזירים את הפוקוס לכפתור שפתח אותם.",
+    "The site is available in English and in Hebrew, and every page declares its language and text direction.": "האתר זמין באנגלית ובעברית, וכל עמוד מגדיר את השפה ואת כיוון הטקסט שלו.",
+    "The site is checked with automated tools (axe and Lighthouse) and by hand: keyboard-only use, 200% zoom and small screens. We repeat these checks whenever the site changes.": "האתר נבדק בכלים אוטומטיים (axe ו-Lighthouse) ובבדיקה ידנית: שימוש במקלדת בלבד, הגדלה ל-200% ומסכים קטנים. אנו חוזרים על הבדיקות בכל שינוי באתר.",
+    "Parts that are not fully accessible": "רכיבים שאינם נגישים במלואם",
+    "Despite our efforts, these parts may not yet be fully accessible. We are working on them; until then, our team will gladly help by phone, email or WhatsApp:": "למרות מאמצינו, ייתכן שהרכיבים הבאים עדיין אינם נגישים במלואם. אנו עובדים עליהם, ועד אז הצוות שלנו ישמח לעזור בטלפון, בדוא\"ל או בוואטסאפ:",
+    "We do not know of parts of the site that are not accessible. If you find one, please tell us and we will fix it.": "לא ידוע לנו על רכיבים באתר שאינם נגישים. אם נתקלתם ברכיב כזה, נשמח שתעדכנו אותנו ונתקן אותו.",
+    "Accessibility at our store": "נגישות בחנות שלנו",
+    "Contact the accessibility coordinator": "פנייה לרכז/ת הנגישות",
+    "Found an accessibility problem, or need help ordering? Contact us. To help us fix it quickly, please tell us which page it was on, what happened, and which device, browser and assistive technology you used. We will get back to you as soon as we can.": "נתקלתם בבעיית נגישות או שאתם צריכים עזרה בהזמנה? פנו אלינו. כדי שנוכל לטפל במהירות, נשמח לדעת באיזה עמוד זה קרה, מה קרה, ובאיזה מכשיר, דפדפן וטכנולוגיה מסייעת השתמשתם. נחזור אליכם בהקדם האפשרי.",
+    "Accessibility coordinator:": "רכז/ת הנגישות:",
+    "Phone:": "טלפון:",
+    "Email:": "דוא\"ל:",
+    "Address:": "כתובת:",
+    "This statement was last updated on %s.": "ההצהרה עודכנה לאחרונה בתאריך %s.",
     # Phase 5: cart / checkout / account.
     "Your cart is currently empty.": "סל הקניות ריק כרגע.",
     "Before you proceed to checkout, add some products to your cart. You will find plenty of fresh products in our shop.": "לפני המעבר לתשלום יש להוסיף מוצרים לסל. בחנות יש מגוון גדול של מוצרים טריים.",
@@ -133,11 +186,12 @@ for pot in [root / "theme/shevach-theme/languages/shevach-theme.pot", root / "pl
         header = header.replace('"Content-Type:', '"Language: he_IL\\n"\n"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n"Content-Type:', 1)
     out = []
     for block in body.split('\n\n'):
-        m = re.search(r'^msgid "(.*)"$', block, re.M)
+        # msgid may wrap over several lines: msgid "" then "part" lines.
+        m = re.search(r'^msgid ((?:".*"\n?)+)', block, re.M)
         if m:
-            src = m.group(1).replace('\\"', '"')
+            src = ''.join(re.findall(r'"(.*)"', m.group(1))).replace('\\"', '"')
             if src in HE:
-                block = re.sub(r'^msgstr ""$', 'msgstr "' + esc(HE[src]) + '"', block, flags=re.M)
+                block = re.sub(r'^msgstr ""$', lambda _: 'msgstr "' + esc(HE[src]) + '"', block, flags=re.M)
         out.append(block)
     # Themes load "{locale}.mo" from their languages folder; plugins load "{domain}-{locale}.mo".
     po = pot.with_name("he_IL.po" if "theme" in pot.stem else pot.stem + "-he_IL.po")

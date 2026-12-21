@@ -1,0 +1,8 @@
+/* Content pages, blog, search results without products. */
+@import "_content.css";
+@import "_contact-page.css";
+
+.entry-summary + .entry-summary { margin-block-start: var(--space-6); }
+.entry-summary .entry-title { font-size: var(--fs-lg); }
+.entry-summary .entry-title a { color: #000; text-decoration: none; }
+.entry-summary .entry-title a:hover { text-decoration: underline; }
