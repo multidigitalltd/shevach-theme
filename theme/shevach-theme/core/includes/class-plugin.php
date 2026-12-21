@@ -26,6 +26,7 @@ use Shevach\Core\Store\Fields;
 use Shevach\Core\Store\Slots;
 use Shevach\Core\Store\Kashrut;
 use Shevach\Core\Store\Labels;
+use Shevach\Core\Store\Lists;
 use Shevach\Core\Store\Whatsapp;
 use Shevach\Core\Wishlist\Wishlist;
 
@@ -76,6 +77,7 @@ final class Plugin {
 		Slots::register();
 		Kashrut::register();
 		Labels::register();
+		Lists::register();
 		Whatsapp::register();
 
 		if ( is_admin() ) {
@@ -90,6 +92,7 @@ final class Plugin {
 		}
 
 		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+		add_action( 'init', array( self::class, 'refresh_rules' ), 99 );
 	}
 
 	/**
@@ -97,6 +100,18 @@ final class Plugin {
 	 */
 	public function load_textdomain(): void {
 		load_theme_textdomain( 'shevach-core', SHEVACH_THEME_DIR . '/languages/core' );
+	}
+
+	/**
+	 * The rewrite rules follow the theme's version: an update uploaded as a zip never runs
+	 * the activation hook, and a version may bring an address of its own (My lists, 1.7.0).
+	 */
+	public static function refresh_rules(): void {
+		if ( get_option( 'shevach_rules_version' ) === SHEVACH_THEME_VERSION ) {
+			return;
+		}
+		update_option( 'shevach_rules_version', SHEVACH_THEME_VERSION, true );
+		flush_rewrite_rules( false );
 	}
 
 	/**

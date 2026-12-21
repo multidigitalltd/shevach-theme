@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T19:54:08+00:00\n"
+"POT-Creation-Date: 2026-12-21T22:30:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -756,6 +756,261 @@ msgstr ""
 #. translators: %d: discount percentage
 #: includes/store/class-labels.php:149
 msgid "Sale"
+msgstr ""
+
+#: includes/store/class-lists.php:142
+msgid "My lists"
+msgstr ""
+
+#: includes/store/class-lists.php:333
+msgid "My list"
+msgstr ""
+
+#: includes/store/class-lists.php:475
+msgid "A product that is no longer sold"
+msgstr ""
+
+#: includes/store/class-lists.php:518
+msgid "This page has expired. Please try again."
+msgstr ""
+
+#: includes/store/class-lists.php:536
+msgid "Your cart is empty."
+msgstr ""
+
+#. translators: %s: date
+#: includes/store/class-lists.php:541
+#, php-format
+msgid "My cart, %s"
+msgstr ""
+
+#: includes/store/class-lists.php:552
+msgid "None of the products in this order are sold any more."
+msgstr ""
+
+#. translators: %s: order number
+#: includes/store/class-lists.php:556
+#, php-format
+msgid "Order #%s"
+msgstr ""
+
+#: includes/store/class-lists.php:575
+msgid "This product cannot be added to the list."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/store/class-lists.php:581
+#, php-format
+msgid "%s was added to the list."
+msgstr ""
+
+#. translators: %s: product name
+#: includes/store/class-lists.php:598
+#, php-format
+msgid "%s was removed from the list."
+msgstr ""
+
+#: includes/store/class-lists.php:599
+msgid "The list was saved."
+msgstr ""
+
+#. translators: %s: list name
+#: includes/store/class-lists.php:616
+#, php-format
+msgid "The list “%s” was deleted."
+msgstr ""
+
+#. translators: %d: most lists
+#: includes/store/class-lists.php:632
+#, php-format
+msgid "You can keep up to %d lists. Delete one to save a new one."
+msgstr ""
+
+#: includes/store/class-lists.php:635
+msgid "The list was created. Search below for products to add."
+msgstr ""
+
+#: includes/store/class-lists.php:635
+msgid "The list was saved. You can change it here and order it again any time."
+msgstr ""
+
+#. translators: %s: product names
+#: includes/store/class-lists.php:649
+#, php-format
+msgid "Not available now, so not added: %s."
+msgstr ""
+
+#: includes/store/class-lists.php:652
+msgid "Nothing from this list can be ordered right now."
+msgstr ""
+
+#. translators: %d: number of products
+#: includes/store/class-lists.php:656
+#, php-format
+msgid "%d product from your list is in the cart."
+msgid_plural "%d products from your list are in the cart."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/store/class-lists.php:745
+msgid "This list was not found."
+msgstr ""
+
+#: includes/store/class-lists.php:758
+msgid "Save the products you order often as a list, and order them again in one tap. Save your cart (on the cart page) or a previous order (in Orders), or start a new list here."
+msgstr ""
+
+#. translators: 1: number of products, 2: date
+#: includes/store/class-lists.php:769
+#, php-format
+msgid "%1$d product · updated %2$s"
+msgid_plural "%1$d products · updated %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/store/class-lists.php:777
+msgid "Add to cart"
+msgstr ""
+
+#: includes/store/class-lists.php:784
+msgid "Edit"
+msgstr ""
+
+#: includes/store/class-lists.php:796
+msgid "New list name"
+msgstr ""
+
+#: includes/store/class-lists.php:798
+msgid "Create a list"
+msgstr ""
+
+#: includes/store/class-lists.php:812
+msgid "← All lists"
+msgstr ""
+
+#: includes/store/class-lists.php:816
+#: includes/store/class-lists.php:864
+msgid "Save changes"
+msgstr ""
+
+#: includes/store/class-lists.php:819
+msgid "List name"
+msgstr ""
+
+#: includes/store/class-lists.php:825
+msgid "The list is empty. Search below for products to add."
+msgstr ""
+
+#: includes/store/class-lists.php:827
+msgid "Products in the list"
+msgstr ""
+
+#: includes/store/class-lists.php:828
+msgid "Product"
+msgstr ""
+
+#: includes/store/class-lists.php:828
+msgid "Price"
+msgstr ""
+
+#: includes/store/class-lists.php:828
+msgid "Quantity"
+msgstr ""
+
+#: includes/store/class-lists.php:828
+msgid "Remove"
+msgstr ""
+
+#: includes/store/class-lists.php:839
+msgid "Not available now"
+msgstr ""
+
+#. translators: %s: product name
+#: includes/store/class-lists.php:846
+#, php-format
+msgid "Quantity of %s"
+msgstr ""
+
+#. translators: %s: product name
+#: includes/store/class-lists.php:854
+#, php-format
+msgid "Remove %s from the list"
+msgstr ""
+
+#: includes/store/class-lists.php:862
+msgid "Add the list to the cart"
+msgstr ""
+
+#: includes/store/class-lists.php:873
+msgid "Delete this list"
+msgstr ""
+
+#: includes/store/class-lists.php:889
+msgid "Add products"
+msgstr ""
+
+#. translators: %d: most products
+#: includes/store/class-lists.php:892
+#, php-format
+msgid "A list holds up to %d products."
+msgstr ""
+
+#: includes/store/class-lists.php:898
+msgid "Product name"
+msgstr ""
+
+#: includes/store/class-lists.php:900
+msgid "Search"
+msgstr ""
+
+#: includes/store/class-lists.php:901
+msgid "Find products for the list"
+msgstr ""
+
+#: includes/store/class-lists.php:909
+msgid "No products were found."
+msgstr ""
+
+#. translators: %d: number of results
+#: includes/store/class-lists.php:913
+#, php-format
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/store/class-lists.php:924
+msgid "Add"
+msgstr ""
+
+#: includes/store/class-lists.php:1022
+msgid "Order again"
+msgstr ""
+
+#: includes/store/class-lists.php:1034
+#: includes/store/class-lists.php:1053
+#: includes/store/class-lists.php:1082
+msgid "Save as list"
+msgstr ""
+
+#: includes/store/class-lists.php:1065
+msgid "Order this often?"
+msgstr ""
+
+#: includes/store/class-lists.php:1069
+msgid "Save your cart as a list and order it again in one tap."
+msgstr ""
+
+#: includes/store/class-lists.php:1071
+msgid "Log in to save it"
+msgstr ""
+
+#: includes/store/class-lists.php:1079
+msgid "List name (optional)"
+msgstr ""
+
+#: includes/store/class-lists.php:1081
+msgid "For example: weekly fruit"
 msgstr ""
 
 #: includes/store/class-slots.php:252

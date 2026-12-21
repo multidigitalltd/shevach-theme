@@ -284,3 +284,59 @@ form.checkout_coupon .clear { display: none; }
 
 /* A payment method's Amex notice (inc/woocommerce.php): red and bold, so it is read. */
 #payment .payment-notice { color: #b3261e; font-weight: var(--fw-bold, 700); }
+
+/* ================= My lists (My Account → My lists; "Save as list" on the cart and orders) ================= */
+.shevach-lists { display: grid; gap: 24px; }
+.shevach-lists__intro { margin: 0; color: var(--c-text-muted); }
+.shevach-lists__all { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.shevach-lists__card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+  padding: 14px 18px; border: 1px solid var(--c-border); border-radius: var(--radius-lg);
+}
+.shevach-lists__name { margin: 0; font-size: 1.0625rem; }
+.shevach-lists__meta { flex-basis: 100%; order: 1; margin: -6px 0 0; color: var(--c-text-muted); font-size: 0.875rem; }
+.shevach-lists__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shevach-lists__actions form { margin: 0; }
+.shevach-lists__new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.shevach-lists__new .form-row { flex: 1 1 220px; margin: 0; }
+.shevach-lists__new p:last-child { margin: 0; }
+
+.shevach-list__items td { padding-block: 10px; vertical-align: middle; border-block-end: 1px solid var(--c-border); }
+.shevach-list__product { display: flex; align-items: center; gap: 12px; }
+.shevach-list__product img { inline-size: 56px; block-size: 56px; object-fit: cover; border-radius: var(--radius); }
+.shevach-list__product > span { display: grid; gap: 2px; }
+.shevach-list__qty .qty { inline-size: 72px; min-block-size: 40px; text-align: center; }
+.woocommerce form .shevach-list__qty .qty { inline-size: 72px; padding: 6px; border: 1px solid #ccc; border-radius: var(--radius); background: #fff; }
+.shevach-list__remove-btn {
+  display: grid; place-items: center; inline-size: 36px; block-size: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--c-text-muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.shevach-list__remove-btn:hover { background: var(--c-bg); color: var(--c-text); }
+.shevach-list .is-unavailable .shevach-list__product { opacity: 0.75; }
+.shevach-list__badge { inline-size: fit-content; padding: 1px 8px; border-radius: 999px; background: #fde7e3; color: #a3240c; font-size: 0.8125rem; font-weight: var(--fw-semibold); }
+.shevach-list__buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.shevach-list__find { padding-block-start: 20px; border-block-start: 1px solid var(--c-border); }
+.shevach-list__find h2 { margin: 0 0 12px; font-size: var(--fs-lg); }
+.shevach-list__search label { display: block; margin-block-end: 6px; font-weight: var(--fw-semibold); }
+.shevach-list__search-row { display: flex; gap: 8px; }
+.shevach-list__search-row .input-text { flex: 1 1 auto; min-inline-size: 0; }
+.shevach-list__results { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.shevach-list__results li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--c-border); border-radius: var(--radius); }
+.shevach-list__result-name { flex: 1 1 200px; }
+.shevach-list__results form { margin: 0; }
+.shevach-list__delete { margin: 0; }
+.shevach-list__delete-btn { padding: 6px 0; border: 0; background: none; color: #a3240c; text-decoration: underline; cursor: pointer; }
+@media (max-width: 599px) {
+  .shevach-list__items thead { display: none; }
+  .shevach-list__items tr { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px 10px; padding-block: 10px; border-block-end: 1px solid var(--c-border); }
+  .shevach-list__items td { padding: 0; border: 0; }
+  .shevach-list__product { grid-column: 1 / -1; }
+  .shevach-list__price { grid-column: 1; }
+}
+
+.shevach-list-save { margin-block-start: 16px; }
+.shevach-list-save--cart { padding: clamp(14px, 2vw, 22px); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow); }
+.shevach-list-save--cart h2 { margin: 0 0 10px; font-size: var(--fs-lg); }
+.shevach-list-save--cart p { margin: 0; }
+.woocommerce-order-details .order-again, .woocommerce-order-details .shevach-list-save { display: inline-block; margin-inline-end: 10px; }
+.shevach-list__results .button { min-block-size: 36px; padding: 6px 16px; font-size: 0.875rem; }

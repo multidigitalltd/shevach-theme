@@ -433,6 +433,61 @@ HE = {
     "Store pickup before the address": "איסוף עצמי לפני הכתובת",
     "Minimum order": "מינימום הזמנה",
     "a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order.": "snippet ב-Code Snippets עדיין עושה את זה, ולכן התבנית ממתינה. יש לכבות אותו שם, ואז לבדוק הזמנה מלאה.",
+    # 1.7.0: My lists and "Order again".
+    "My lists": "הרשימות שלי",
+    "My list": "הרשימה שלי",
+    "A product that is no longer sold": "מוצר שכבר לא נמכר",
+    "This page has expired. Please try again.": "פג תוקף העמוד. נא לנסות שוב.",
+    "My cart, %s": "הסל שלי, %s",
+    "None of the products in this order are sold any more.": "אף אחד מהמוצרים בהזמנה הזו כבר לא נמכר.",
+    "Order #%s": "הזמנה #%s",
+    "This product cannot be added to the list.": "אי אפשר להוסיף את המוצר הזה לרשימה.",
+    "%s was added to the list.": "%s נוסף לרשימה.",
+    "%s was removed from the list.": "%s הוסר מהרשימה.",
+    "The list was saved.": "הרשימה נשמרה.",
+    "The list “%s” was deleted.": "הרשימה \"%s\" נמחקה.",
+    "You can keep up to %d lists. Delete one to save a new one.": "אפשר לשמור עד %d רשימות. כדי לשמור רשימה חדשה צריך למחוק אחת.",
+    "The list was created. Search below for products to add.": "הרשימה נוצרה. אפשר לחפש למטה מוצרים ולהוסיף אותם.",
+    "The list was saved. You can change it here and order it again any time.": "הרשימה נשמרה. אפשר לשנות אותה כאן ולהזמין אותה שוב בכל פעם.",
+    "Not available now, so not added: %s.": "לא זמינים כרגע ולכן לא נוספו: %s.",
+    "Nothing from this list can be ordered right now.": "כרגע אי אפשר להזמין אף מוצר מהרשימה הזו.",
+    "This list was not found.": "הרשימה לא נמצאה.",
+    "Save the products you order often as a list, and order them again in one tap. Save your cart (on the cart page) or a previous order (in Orders), or start a new list here.": "אפשר לשמור את המוצרים שמזמינים לעתים קרובות כרשימה, ולהזמין אותם שוב בלחיצה אחת. שומרים את הסל (בעמוד הסל) או הזמנה קודמת (בהזמנות), או פותחים כאן רשימה חדשה.",
+    "Edit": "עריכה",
+    "New list name": "שם לרשימה חדשה",
+    "Create a list": "יצירת רשימה",
+    "← All lists": "→ כל הרשימות",
+    "Save changes": "שמירת השינויים",
+    "List name": "שם הרשימה",
+    "List name (optional)": "שם לרשימה (לא חובה)",
+    "The list is empty. Search below for products to add.": "הרשימה ריקה. אפשר לחפש למטה מוצרים ולהוסיף אותם.",
+    "Products in the list": "המוצרים ברשימה",
+    "Product": "מוצר",
+    "Price": "מחיר",
+    "Quantity": "כמות",
+    "Not available now": "לא זמין כרגע",
+    "Remove %s from the list": "הסרת %s מהרשימה",
+    "Add the list to the cart": "הוספת הרשימה לסל",
+    "Add products": "הוספת מוצרים",
+    "A list holds up to %d products.": "ברשימה אפשר לשמור עד %d מוצרים.",
+    "Product name": "שם המוצר",
+    "Find products for the list": "חיפוש מוצרים לרשימה",
+    "No products were found.": "לא נמצאו מוצרים.",
+    "Add": "הוספה",
+    "Order again": "להזמין שוב",
+    "Save as list": "שמירה כרשימה",
+    "Order this often?": "מזמינים את זה הרבה?",
+    "Save your cart as a list and order it again in one tap.": "אפשר לשמור את הסל כרשימה ולהזמין אותו שוב בלחיצה אחת.",
+    "Log in to save it": "התחברות כדי לשמור",
+    "For example: weekly fruit": "לדוגמה: פירות לשבוע",
+    "Delete this list": "מחיקת הרשימה",
+}
+
+# Plural strings: singular msgid -> (Hebrew for one, Hebrew for many).
+HE_PLURAL = {
+    "%d product from your list is in the cart.": ("מוצר אחד מהרשימה נמצא עכשיו בסל.", "%d מוצרים מהרשימה נמצאים עכשיו בסל."),
+    "%1$d product · updated %2$s": ("מוצר אחד · עודכנה %2$s", "%1$d מוצרים · עודכנה %2$s"),
+    "%d result": ("תוצאה אחת", "%d תוצאות"),
 }
 
 def esc(s):
@@ -453,8 +508,12 @@ for pot in [root / "theme/shevach-theme/languages/shevach-theme.pot", root / "th
             src = ''.join(re.findall(r'"(.*)"', m.group(1))).replace('\\"', '"')
             if src in HE:
                 block = re.sub(r'^msgstr ""$', lambda _: 'msgstr "' + esc(HE[src]) + '"', block, flags=re.M)
+            elif src in HE_PLURAL:
+                one, many = HE_PLURAL[src]
+                block = re.sub(r'^msgstr\[0\] ""$', lambda _: 'msgstr[0] "' + esc(one) + '"', block, flags=re.M)
+                block = re.sub(r'^msgstr\[1\] ""$', lambda _: 'msgstr[1] "' + esc(many) + '"', block, flags=re.M)
         out.append(block)
     # load_theme_textdomain() reads "{locale}.mo" from each domain's folder.
     po = pot.with_name("he_IL.po")
     po.write_text(header + '\n\n' + '\n\n'.join(out), encoding="utf-8")
-    print(po.relative_to(root), sum(1 for b in out if re.search(r'^msgstr "[^"]', b, re.M)), "translated")
+    print(po.relative_to(root), sum(1 for b in out if re.search(r'^msgstr(\[0\])? "[^"]', b, re.M)), "translated")
