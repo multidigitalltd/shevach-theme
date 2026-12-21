@@ -5,7 +5,7 @@
 # the LiteSpeed purge.
 # Adds one temporary shipping zone (deleted at the end, also on interruption), opens the Hebrew
 # site for the run and closes it, and puts the area list back if it changed it.
-# Needs the delivery page (tools/content/apply-pages.php) and the area list (tools/seed/seed-content.php).
+# Needs the delivery page (wp shevach-theme import) and the area list (tools/seed/seed-content.php).
 # Usage: tools/test-delivery.sh [BASE_URL]
 set -uo pipefail
 cd "$(dirname "$0")/.."

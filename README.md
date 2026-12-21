@@ -7,8 +7,9 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 
 | Path | What |
 |---|---|
-| `theme/shevach-theme/` | The WordPress theme (presentation only) |
-| `plugin/shevach-core/` | Companion plugin: bilingual EN/HE engine, side cart, product labels, WhatsApp button, WPML migration. Shipped inside the theme zip (`bundled/shevach-core`); the theme installs and activates it |
+| `theme/shevach-theme/` | The WordPress theme: everything, no companion plugin |
+| `theme/shevach-theme/core/` | Shevach Core, built in: bilingual EN/HE engine, side cart data, labels, wishlist, WhatsApp, contact form, redirects, emails, WPML migration, preflight (until 1.0.0 a separate plugin) |
+| `theme/shevach-theme/import/` | The live site's content, imported on activation (`inc/import.php`): homepage, business details, clean pages |
 | `docs/` | Plans, phase reports, reference screenshots of the live site |
 | `tools/` | Dev scripts (inventory fetch, reference screenshots, perf/a11y checks) |
 
@@ -27,4 +28,5 @@ Built to the Multi Digital development standard (see `docs/standard.md`).
 10. Promotions page: products with a sale price and the "Sale" category, in the shop layout — `docs/phase10/`
 11. Delivery page: area search, options and prices from the shipping settings, Hebrew shipping method titles — `docs/phase11/`
 12. Woodmart leftover pages (ch2, menu, all-products, home, 404-2, the empty blog) 301 to their replacements — `docs/phase12/`
-13. Release candidate 1.0.0: second security review (phases 9–12) and its fixes, checkout terms checkbox test, launch-day steps, full test run, one install zip (the theme carries and installs the plugin) — `docs/release/`
+13. Release candidate 1.0.0: second security review (phases 9–12) and its fixes, checkout terms checkbox test, launch-day steps, full test run, one install zip — `docs/release/`
+14. 1.1.0: Shevach Core built into the theme (no plugin; the 1.0.0 plugin is retired by itself), first-run import of the live content, non-destructive (switching back restores every shared field) — `docs/release/1.1.0.md`

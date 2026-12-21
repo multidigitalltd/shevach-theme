@@ -211,20 +211,17 @@ HE = {
     "Wishlist": "רשימת משאלות",
     "in %s": "ב%s",
     "slide": "שקופית",
-    # 1.0.0: the theme installs its bundled Shevach Core plugin (admin notices).
-    "File changes are turned off (DISALLOW_FILE_MODS). Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand.": "שינוי קבצים כבוי באתר (DISALLOW_FILE_MODS). יש להתקין ידנית את התוסף Shevach Core מתיקיית התבנית (bundled/shevach-core).",
-    "WordPress cannot write to the plugins folder. Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand.": "וורדפרס לא יכולה לכתוב לתיקיית התוספים. יש להתקין ידנית את התוסף Shevach Core מתיקיית התבנית (bundled/shevach-core).",
-    "Could not create the Shevach Core plugin folder.": "לא ניתן ליצור את תיקיית התוסף Shevach Core.",
-    "Could not replace the old Shevach Core plugin folder.": "לא ניתן להחליף את תיקיית התוסף Shevach Core הישנה.",
-    "Could not install the Shevach Core plugin folder.": "לא ניתן להתקין את תיקיית התוסף Shevach Core.",
+    # 1.1.0: first-run import notice.
     "Shevach theme:": "תבנית שבח:",
+    "the site content was brought over from the previous theme. Nothing was deleted; switching back to the previous theme shows the site as it was.": "תוכן האתר הועבר מהתבנית הקודמת. שום דבר לא נמחק: החזרה לתבנית הקודמת מציגה את האתר כמו שהיה.",
+    "Edit the homepage": "עריכת עמוד הבית",
 }
 
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
 root = Path(__file__).resolve().parents[2]
-for pot in [root / "theme/shevach-theme/languages/shevach-theme.pot", root / "plugin/shevach-core/languages/shevach-core.pot"]:
+for pot in [root / "theme/shevach-theme/languages/shevach-theme.pot", root / "theme/shevach-theme/languages/core/shevach-core.pot"]:
     text = pot.read_text(encoding="utf-8")
     header, _, body = text.partition('\n\n')
     header = header.replace('"Language: \\n"', '"Language: he_IL\\n"')
@@ -239,7 +236,7 @@ for pot in [root / "theme/shevach-theme/languages/shevach-theme.pot", root / "pl
             if src in HE:
                 block = re.sub(r'^msgstr ""$', lambda _: 'msgstr "' + esc(HE[src]) + '"', block, flags=re.M)
         out.append(block)
-    # Themes load "{locale}.mo" from their languages folder; plugins load "{domain}-{locale}.mo".
-    po = pot.with_name("he_IL.po" if "theme" in pot.stem else pot.stem + "-he_IL.po")
+    # load_theme_textdomain() reads "{locale}.mo" from each domain's folder.
+    po = pot.with_name("he_IL.po")
     po.write_text(header + '\n\n' + '\n\n'.join(out), encoding="utf-8")
     print(po.relative_to(root), sum(1 for b in out if re.search(r'^msgstr "[^"]', b, re.M)), "translated")

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Retired pages (tools/content/pages.json "redirect_to") against a LOCAL site: each one 301s to
+# Retired pages (theme/shevach-theme/import/pages.json "redirect_to") against a LOCAL site: each one 301s to
 # its replacement in English and in Hebrew, with the query string, and the target answers 200.
-# Opens the Hebrew site for the run and closes it. Needs tools/content/apply-pages.php.
+# Opens the Hebrew site for the run and closes it. Needs wp shevach-theme import.
 # Usage: tools/test-redirects.sh [BASE_URL]
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -15,7 +15,7 @@ lower() { tr 'A-F' 'a-f'; }
 $WP option patch update shevach_core_settings he_public true --format=json >/dev/null
 trap '$WP option patch update shevach_core_settings he_public false --format=json >/dev/null' EXIT
 
-PAIRS=$(php -r '$c = json_decode( file_get_contents( "tools/content/pages.json" ), true ); foreach ( $c["pages"] as $p ) { if ( ! empty( $p["redirect_to"] ) ) { echo $p["slug"], " ", $p["redirect_to"], "\n"; } }')
+PAIRS=$(php -r '$c = json_decode( file_get_contents( "theme/shevach-theme/import/pages.json" ), true ); foreach ( $c["pages"] as $p ) { if ( ! empty( $p["redirect_to"] ) ) { echo $p["slug"], " ", $p["redirect_to"], "\n"; } }')
 check "pages.json lists retired pages" "$([[ -n "$PAIRS" ]] && echo yes)" "yes"
 # The posts page is served as the blog index, not as a page: it must redirect too (as on the live site, "Blog").
 check "the retired Blog page is the posts page" "$($WP eval 'echo (int) get_option( "page_for_posts" ) === (int) get_page_by_path( "ideas-for-breakfest", OBJECT, "page" )?->ID ? "yes" : "no";')" "yes"

@@ -6,7 +6,7 @@
 # price) and takes the sale prices off again; opens the Hebrew site for the run and closes it.
 # Most checks run with the promotions category turned off (theme setting
 # shevach_promotions_category), so the counts are exact; the setting is put back at the end.
-# Needs the promotions page (tools/content/apply-pages.php). Usage: tools/test-promotions.sh [BASE_URL]
+# Needs the promotions page (wp shevach-theme import). Usage: tools/test-promotions.sh [BASE_URL]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 BASE="${1:-http://localhost:8080}"

@@ -93,7 +93,7 @@ for (const r of results) {
 }
 
 console.log('== Server (probe: queries, PHP errors)');
-const ours = (e) => /themes\/shevach-theme|plugins\/shevach-core/.test(e.file);
+const ours = (e) => /themes\/shevach-theme/.test(e.file);
 const byUri = {};
 for (const p of probe) {
   if (p.method !== 'GET') continue;
