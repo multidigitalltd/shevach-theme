@@ -33,6 +33,11 @@ defined( 'ABSPATH' ) || exit;
 final class Fields {
 
 	/**
+	 * The extra fields that are part of the address (also on a separate shipping address).
+	 */
+	private const ADDRESS_EXTRAS = array( 'street_number', 'apt', 'floor', 'entrance', 'elevator' );
+
+	/**
 	 * Hook in.
 	 */
 	public static function register(): void {
@@ -55,6 +60,7 @@ final class Fields {
 		add_filter( 'default_checkout_shipping_country', array( self::class, 'country' ) );
 		add_filter( 'woocommerce_shipping_calculator_enable_city', '__return_false' );
 		add_filter( 'woocommerce_admin_billing_fields', array( self::class, 'admin_fields' ), 20, 2 );
+		add_filter( 'woocommerce_admin_shipping_fields', array( self::class, 'admin_shipping_fields' ), 20 );
 		add_filter( 'woocommerce_email_order_meta_fields', array( self::class, 'email_fields' ), 20, 3 );
 		add_action( 'woocommerce_order_details_after_customer_details', array( self::class, 'order_details' ) );
 	}
@@ -254,6 +260,10 @@ final class Fields {
 	public static function shipping_fields( $fields ): array {
 		$fields = (array) $fields;
 		unset( $fields['shipping_city'] );
+		// The phone is required for the customer (billing), not again for another address.
+		if ( isset( $fields['shipping_phone'] ) ) {
+			$fields['shipping_phone']['required'] = false;
+		}
 		return $fields;
 	}
 
@@ -305,9 +315,18 @@ final class Fields {
 		if ( 'city' === $key ) {
 			return (string) $order->get_billing_city();
 		}
-		$value = (string) $order->get_meta( '_billing_' . $key );
-		if ( '' === $value ) {
-			$value = (string) $order->get_meta( 'billing_' . $key );
+		// The address part comes from the delivery address: the shipping one (WooCommerce copies
+		// the billing values into it unless the customer gave another address), else billing.
+		$types = in_array( $key, self::ADDRESS_EXTRAS, true ) ? array( 'shipping', 'billing' ) : array( 'billing' );
+		$value = '';
+		foreach ( $types as $type ) {
+			$value = (string) $order->get_meta( '_' . $type . '_' . $key );
+			if ( '' === $value ) {
+				$value = (string) $order->get_meta( $type . '_' . $key );
+			}
+			if ( '' !== $value ) {
+				break;
+			}
 		}
 		if ( 'elevator' === $key ) {
 			$value = self::elevator()[ strtolower( $value ) ] ?? $value;
@@ -375,6 +394,34 @@ final class Fields {
 		$at = array_search( 'email', array_keys( $fields ), true );
 		$at = false === $at ? count( $fields ) : (int) $at;
 		return array_slice( $fields, 0, $at, true ) + $extra + array_slice( $fields, $at, null, true );
+	}
+
+	/**
+	 * The order screen's shipping box: the address part of the extra fields, editable there.
+	 *
+	 * @param array $fields Shipping fields of the order screen.
+	 */
+	public static function admin_shipping_fields( $fields ): array {
+		$fields = (array) $fields;
+		unset( $fields['company'], $fields['address_2'], $fields['postcode'], $fields['city'] );
+		if ( isset( $fields['address_1'] ) ) {
+			$fields['address_1']['label'] = __( 'Street', 'shevach-core' );
+		}
+		$labels = self::extras();
+		foreach ( self::ADDRESS_EXTRAS as $key ) {
+			$field = array(
+				'label' => $labels[ $key ],
+				'show'  => true,
+			);
+			if ( 'elevator' === $key ) {
+				$field += array(
+					'type'    => 'select',
+					'options' => array( '' => '—' ) + self::elevator(),
+				);
+			}
+			$fields[ $key ] = $field;
+		}
+		return $fields;
 	}
 
 	/**

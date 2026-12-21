@@ -85,6 +85,17 @@ check "pickup order without any address: placed"    "${r%%|*}" "success"
 PID=$(last_order)
 check "pickup order: notes kept, no address"        "$(ev "\$o = wc_get_order( $PID ); echo \$o->get_meta( '_billing_notes' ), '|', \$o->get_billing_address_1(), \$o->get_meta( '_billing_apt' ), \$o->get_billing_city();")" "Pickup at 5|"
 
+# Another delivery address ("Ship to a different address?"): its own building, apartment...
+cart
+r=$(order "${ADDR[@]}" --data-urlencode "billing_apt=3" --data-urlencode "billing_city=0527654321" --data-urlencode "ship_to_different_address=1" \
+  --data-urlencode "shipping_first_name=Other" --data-urlencode "shipping_last_name=Person" --data-urlencode "shipping_country=IL" \
+  --data-urlencode "shipping_state=IL_CUSTOM23" --data-urlencode "shipping_address_1=Panim Meirot" --data-urlencode "shipping_street_number=9" \
+  --data-urlencode "shipping_apt=11" --data-urlencode "shipping_floor=4" --data-urlencode "shipping_entrance=B" --data-urlencode "shipping_elevator=yes" | result)
+check "order to another address (no 2nd phone): placed"            "${r%%|*}" "success"
+SID=$(last_order)
+check "another address: its own details shown"      "$(ev "echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $SID ) ) ) );" | cut -d'|' -f2-6)" "Building number=9|Apartment=11|Floor=4|Entrance=B|Elevator=Yes"
+check "another address: order screen shipping box"  "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$m = new ReflectionMethod( 'WC_Meta_Box_Order_Data', 'get_shipping_fields' ); \$m->setAccessible( true ); \$f = \$m->invoke( null, wc_get_order( $SID ), 'view' ); echo implode( ',', array_intersect( array_keys( \$f ), array( 'street_number', 'apt', 'floor', 'entrance', 'elevator', 'city', 'postcode' ) ) );")" "street_number,apt,floor,entrance,elevator"
+
 # --- Where the values show ------------------------------------------------------------------------
 # WooCommerce's own list for the order screen (a protected method), with the filter applied.
 ADMIN="include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$m = new ReflectionMethod( 'WC_Meta_Box_Order_Data', 'get_billing_fields' ); \$m->setAccessible( true ); \$f = \$m->invoke( null, wc_get_order( $ID ), 'view' );"
