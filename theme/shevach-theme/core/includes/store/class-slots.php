@@ -184,8 +184,12 @@ final class Slots {
 	public static function sanitize( array $input ): array {
 		$days = array();
 		foreach ( (array) ( $input['slot_days'] ?? array() ) as $day ) {
+			// The form's empty sentinel ('') is not a day: (int) '' would be Sunday.
+			if ( ! is_scalar( $day ) || ! ctype_digit( (string) $day ) ) {
+				continue;
+			}
 			$day = (int) $day;
-			if ( $day >= 0 && $day <= 5 ) {
+			if ( $day <= 5 ) {
 				$days[] = $day;
 			}
 		}

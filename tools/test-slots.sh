@@ -47,6 +47,8 @@ $WP option delete jckwds_settings >/dev/null
 # --- The settings form ------------------------------------------------------------------------
 SAN="\Shevach\Core\Settings::sanitize( array( 'slot_days' => array( '', '0', '5', '6', 'x' ), 'slots_weekday' => \"9:00 - 15:00\n16:00–20:00\nnoon\n20:00-18:00\n09:00-15:00\", 'slots_friday' => '', 'slot_open_dates' => \"2027-01-03\n31/12/2026\nnot a date\", 'slot_closed' => \"2027-04-21 | 2027-04-29 | Passover\n2027-05-02\n2027-06-10 | 2027-06-01\nbad\", 'slot_days_ahead' => '900' ) )"
 check "form: days (Saturday and junk dropped)"    "$(ev "echo $SAN['slot_days'];")" "0,5"
+check "form: the hidden empty value is not Sunday" "$(ev "echo \\Shevach\\Core\\Settings::sanitize( array( 'slot_days' => array( '', '1', '2', '3', '4', '5' ), 'slots_weekday' => '09:00-20:00' ) )['slot_days'];")" "1,2,3,4,5"
+check "form: every day unchecked stays closed"    "$(ev "echo '[', \\Shevach\\Core\\Settings::sanitize( array( 'slot_days' => array( '' ), 'slots_weekday' => '09:00-20:00' ) )['slot_days'], ']';")" "[]"
 check "form: slots cleaned, sorted, no repeats"   "$(ev "echo str_replace( \"\n\", ',', $SAN['slots_weekday'] );")" "09:00-15:00,16:00-20:00"
 check "form: extra dates as Y-m-d"                "$(ev "echo str_replace( \"\n\", ',', $SAN['slot_open_dates'] );")" "2027-01-03,2026-12-31"
 check "form: closed dates"                        "$(ev "echo str_replace( \"\n\", ',', $SAN['slot_closed'] );")" "2027-04-21 | 2027-04-29 | Passover,2027-05-02,2027-06-10"
