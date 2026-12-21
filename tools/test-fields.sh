@@ -117,6 +117,12 @@ check "order page: delivery details"                 "$(ev "do_action( 'woocomme
 OLD=$(ev '$o = wc_create_order(); $o->set_billing_first_name( "Old" ); $o->set_billing_city( "0541234567" ); $o->update_meta_data( "billing_apt", "7" ); $o->update_meta_data( "billing_elevator", "Yes" ); $o->save(); echo $o->get_id();')
 check "past order: plugin's keys read"               "$(ev "echo implode( '|', array_map( fn( \$x ) => \$x['label'] . '=' . \$x['value'], apply_filters( 'woocommerce_email_order_meta_fields', array(), true, wc_get_order( $OLD ) ) ) );")" "Apartment=7|Elevator=Yes|Recipient’s phone number=0541234567"
 check "past order: order screen shows them"          "$(ev "include_once WC()->plugin_path() . '/includes/admin/meta-boxes/class-wc-meta-box-order-data.php'; \$f = apply_filters( 'woocommerce_admin_billing_fields', array( 'first_name' => array( 'label' => 'First name' ), 'email' => array( 'label' => 'Email' ) ), wc_get_order( $OLD ), 'view' ); echo \$f['apt']['value'];")" "7"
+# Cleared on the order screen: stays cleared, the plugin's old value does not come back.
+ev "\$o = wc_get_order( $OLD ); \$o->update_meta_data( 'billing_card', 'Old card' ); \$o->save();" >/dev/null
+check "past order: plugin's card shown"               "$(ev "echo \Shevach\Core\Store\Fields::value( wc_get_order( $OLD ), 'card' );")" "Old card"
+ev "wp_set_current_user( 1 ); \$_POST['_billing_card'] = ''; do_action( 'woocommerce_process_shop_order_meta', $OLD, get_post( $OLD ) );" >/dev/null
+ev "\$o = wc_get_order( $OLD ); \$o->update_meta_data( '_billing_apt', '' ); \$o->save();" >/dev/null
+check "past order: card and apartment cleared stay cleared" "$(ev "\$o = wc_get_order( $OLD ); echo '[' . \Shevach\Core\Store\Fields::value( \$o, 'card' ) . '|' . \Shevach\Core\Store\Fields::value( \$o, 'apt' ) . ']';")" "[|]"
 
 # --- While the plugin is active, the theme stands aside --------------------------------------------
 mkdir -p "$(dirname "$MU")"
