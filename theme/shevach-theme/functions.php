@@ -2,18 +2,20 @@
 /**
  * Theme bootstrap.
  *
- * Presentation only. Site features (languages, side cart, labels...) live in the
- * Shevach Core plugin, so they survive a theme change. The theme zip carries the plugin
- * and installs it (inc/bundled-core.php): one zip to upload.
+ * Everything is in the theme: the store features and the English/Hebrew engine (Shevach
+ * Core, core/), then presentation (inc/). No companion plugin.
  *
  * @package Shevach\Theme
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHEVACH_THEME_VERSION', '1.0.0' );
+define( 'SHEVACH_THEME_VERSION', '1.1.0' );
 define( 'SHEVACH_THEME_DIR', get_template_directory() );
 define( 'SHEVACH_THEME_URI', get_template_directory_uri() );
+
+// First: the language engine must be running before anything is translated.
+require SHEVACH_THEME_DIR . '/core/boot.php';
 
 require SHEVACH_THEME_DIR . '/inc/helpers.php';
 require SHEVACH_THEME_DIR . '/inc/setup.php';
@@ -21,7 +23,7 @@ require SHEVACH_THEME_DIR . '/inc/assets.php';
 require SHEVACH_THEME_DIR . '/inc/template-tags.php';
 require SHEVACH_THEME_DIR . '/inc/home-options.php';
 require SHEVACH_THEME_DIR . '/inc/navigation.php';
-require SHEVACH_THEME_DIR . '/inc/bundled-core.php';
+require SHEVACH_THEME_DIR . '/inc/import.php';
 
 if ( is_admin() ) {
 	require SHEVACH_THEME_DIR . '/inc/admin/home-page.php';

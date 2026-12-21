@@ -161,6 +161,25 @@ final class Language {
 	}
 
 	/**
+	 * Take on the request's language right after the engine registers.
+	 *
+	 * The engine loads with the theme, after WordPress has set up the locale without its
+	 * filter (en_US). Load the request's locale now the way WordPress would have, and make a
+	 * fresh locale switcher whose original locale is this one, so restore_previous_locale()
+	 * (after an email in another language) comes back to Hebrew on a Hebrew request.
+	 */
+	public static function adopt_request_locale(): void {
+		$locale = determine_locale();
+		if ( \WP_Translation_Controller::get_instance()->get_locale() === $locale ) {
+			return;
+		}
+		self::load_locale( $locale );
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress's own global, set up as wp-settings.php does.
+		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+	}
+
+	/**
 	 * Hook locale and direction.
 	 */
 	public static function register(): void {

@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.0.0\n"
+"Project-Id-Version: Shevach 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T07:31:32+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:18:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -147,30 +147,6 @@ msgstr ""
 #: inc/admin/term-fields.php:32
 #: inc/admin/term-fields.php:42
 msgid "Rail icon"
-msgstr ""
-
-#: inc/bundled-core.php:65
-msgid "File changes are turned off (DISALLOW_FILE_MODS). Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand."
-msgstr ""
-
-#: inc/bundled-core.php:72
-msgid "WordPress cannot write to the plugins folder. Install the Shevach Core plugin from the theme folder (bundled/shevach-core) by hand."
-msgstr ""
-
-#: inc/bundled-core.php:82
-msgid "Could not create the Shevach Core plugin folder."
-msgstr ""
-
-#: inc/bundled-core.php:91
-msgid "Could not replace the old Shevach Core plugin folder."
-msgstr ""
-
-#: inc/bundled-core.php:97
-msgid "Could not install the Shevach Core plugin folder."
-msgstr ""
-
-#: inc/bundled-core.php:148
-msgid "Shevach theme:"
 msgstr ""
 
 #: inc/home-options.php:27
@@ -341,6 +317,18 @@ msgstr ""
 
 #: inc/home-options.php:147
 msgid "Logo name (alt text)"
+msgstr ""
+
+#: inc/import.php:452
+msgid "Shevach theme:"
+msgstr ""
+
+#: inc/import.php:453
+msgid "the site content was brought over from the previous theme. Nothing was deleted; switching back to the previous theme shows the site as it was."
+msgstr ""
+
+#: inc/import.php:456
+msgid "Edit the homepage"
 msgstr ""
 
 #: inc/setup.php:49

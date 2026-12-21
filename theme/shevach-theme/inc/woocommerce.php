@@ -201,3 +201,68 @@ add_action(
 	},
 	2
 );
+
+/**
+ * WooCommerce's own pages (cart, checkout, my account): the shortcode each one runs.
+ *
+ * @return array<int, string> Page ID => shortcode tag.
+ */
+function shevach_theme_wc_core_pages(): array {
+	$pages = array();
+	foreach (
+		array(
+			'cart'      => 'woocommerce_cart',
+			'checkout'  => 'woocommerce_checkout',
+			'myaccount' => 'woocommerce_my_account',
+		) as $page => $tag
+	) {
+		$id = (int) wc_get_page_id( $page );
+		if ( $id > 0 ) {
+			$pages[ $id ] = $tag;
+		}
+	}
+	return $pages;
+}
+
+/**
+ * Cart, checkout and my account built with a page builder (the old theme's Elementor pages
+ * with Woodmart widgets) show WooCommerce's own form here, styled by this theme: the builder's
+ * layout needs the old theme's CSS and breaks without it. Nothing is written: the stored page
+ * stays as it is, for the editor and for the old theme.
+ *
+ * @param mixed  $value    Meta value (null = not filtered).
+ * @param int    $post_id  Post ID.
+ * @param string $meta_key Meta key.
+ * @return mixed
+ */
+function shevach_theme_wc_pages_skip_builder( $value, $post_id, $meta_key ) {
+	if ( is_admin() || ! $post_id || ! in_array( $meta_key, array( '_elementor_edit_mode', '_wp_page_template' ), true ) ) {
+		return $value;
+	}
+	if ( ! isset( shevach_theme_wc_core_pages()[ (int) $post_id ] ) ) {
+		return $value;
+	}
+	return '_wp_page_template' === $meta_key ? array( 'default' ) : array( '' );
+}
+add_filter( 'get_post_metadata', 'shevach_theme_wc_pages_skip_builder', 10, 3 );
+
+/**
+ * The same pages: run WooCommerce's shortcode when the stored content is the builder's.
+ * Priority 2: after the Hebrew content swap (priority 1, which can bring the Hebrew copy's
+ * builder layout), before blocks (9) and shortcodes (11) are rendered.
+ *
+ * @param string $content Content.
+ */
+function shevach_theme_wc_pages_content( $content ): string {
+	$content = (string) $content;
+	$id      = (int) get_the_ID();
+	$tag     = shevach_theme_wc_core_pages()[ $id ] ?? '';
+	if ( '' === $tag || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	if ( has_shortcode( $content, $tag ) || has_block( 'woocommerce/' . str_replace( array( 'woocommerce_', '_' ), array( '', '-' ), $tag ), $content ) ) {
+		return $content;
+	}
+	return '[' . $tag . ']';
+}
+add_filter( 'the_content', 'shevach_theme_wc_pages_content', 2 );

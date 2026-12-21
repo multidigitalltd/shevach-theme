@@ -71,4 +71,4 @@ if ( function_exists( 'shevach_theme_flush_category_tree' ) ) {
 	shevach_theme_flush_category_tree();
 }
 
-WP_CLI::runcommand( 'eval-file ' . escapeshellarg( dirname( __DIR__ ) . '/content/apply-pages.php' ), array( 'launch' => false ) );
+WP_CLI::runcommand( 'shevach-theme import --force', array( 'launch' => false ) );

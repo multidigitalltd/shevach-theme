@@ -190,7 +190,7 @@ final class Wpml {
 			wp_cache_flush();
 		}
 
-		$this->report( $this->dry ? 'Dry run: nothing was changed.' : 'Migration done. Next: tools/content/apply-pages.php, then wp shevach wpml verify.' );
+		$this->report( $this->dry ? 'Dry run: nothing was changed.' : 'Migration done. Next: wp shevach-theme import, then wp shevach wpml verify.' );
 	}
 
 	/**

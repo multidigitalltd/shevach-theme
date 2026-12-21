@@ -5,7 +5,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT" || exit 1
-SRC=(theme/shevach-theme plugin/shevach-core)
+SRC=(theme/shevach-theme)
 EXCL=(--exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=languages)
 pass=0; fail=0; warn=0
 ok()   { pass=$((pass+1)); echo "PASS  $1"; }
@@ -53,7 +53,7 @@ done
 echo "== Code quality (standard §3)"
 none "no var_dump/print_r/error_log/debug_print_backtrace" '\b(var_dump|print_r|error_log|debug_print_backtrace|debug_zval_dump)[[:space:]]*\(' '*.php'
 none "no console.* or debugger in JS sources" '\bconsole\.(log|debug|info|warn|trace)|\bdebugger\b' '*.js'
-dist_debug=$(grep -rnE 'console\.(log|debug|info|trace)|\bdebugger\b' theme/shevach-theme/assets/dist plugin/shevach-core/assets/dist 2>/dev/null)
+dist_debug=$(grep -rnE 'console\.(log|debug|info|trace)|\bdebugger\b' theme/shevach-theme/assets/dist 2>/dev/null)
 [ -z "$dist_debug" ] && ok "no console.* or debugger in built JS" || bad "debug code in built JS" "$dist_debug"
 jq=$(hits '\bjQuery\b|\$\(' '*.js' | grep -vE ':[0-9]+:[[:space:]]*(\*|//)')
 [ -z "$jq" ] && ok "no jQuery in theme/plugin JS (WooCommerce's own checkout scripts aside)" || bad "jQuery in theme/plugin JS" "$jq"

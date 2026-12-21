@@ -4,7 +4,7 @@
  * same language and with the query string. The old page stays published, so its English and
  * Hebrew addresses keep resolving and both redirect.
  *
- * Set by tools/content/apply-pages.php ("redirect_to" in pages.json); shown in the page list
+ * Set by the theme's import ("redirect_to" in import/pages.json); shown in the page list
  * as "Redirects to: …". Remove the redirect by deleting the _shevach_redirect_to custom field.
  * Also works for the posts page (Settings > Reading), which WordPress serves as the blog
  * index rather than as a page.

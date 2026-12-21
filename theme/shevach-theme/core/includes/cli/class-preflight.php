@@ -102,8 +102,8 @@ final class Preflight {
 	private function plugins(): void {
 		$theme = wp_get_theme();
 		$this->add( 'shevach-theme' === $theme->get_stylesheet() ? 'PASS' : 'FAIL', 'plugins', 'Active theme is shevach-theme', $theme->get_stylesheet() );
-		$theme_version = (string) $theme->get( 'Version' );
-		$this->add( SHEVACH_CORE_VERSION === $theme_version ? 'PASS' : 'WARN', 'plugins', 'Theme and plugin versions match', "theme {$theme_version}, plugin " . SHEVACH_CORE_VERSION );
+		$old_plugin = is_dir( WP_PLUGIN_DIR . '/shevach-core' );
+		$this->add( $old_plugin ? 'WARN' : 'PASS', 'plugins', 'No separate Shevach Core plugin (it is built into the theme)', $old_plugin ? 'wp-content/plugins/shevach-core is still there: an admin screen removes it' : '' );
 
 		/**
 		 * Plugins replaced by the theme and Shevach Core: must be inactive (slug prefixes).
@@ -184,7 +184,7 @@ final class Preflight {
 					'no_found_rows'  => true,
 				)
 			);
-			$this->add( $page ? 'PASS' : 'WARN', 'content', $check, $page ? '#' . $page[0] : 'none (tools/content/apply-pages.php)' );
+			$this->add( $page ? 'PASS' : 'WARN', 'content', $check, $page ? '#' . $page[0] : 'none (wp shevach-theme import)' );
 		}
 
 		$retired = get_posts(
@@ -227,7 +227,7 @@ final class Preflight {
 		$this->add( $missing ? 'WARN' : 'PASS', 'content', 'Menus assigned to every location', $missing ? 'missing: ' . implode( ', ', $missing ) : count( $locations ) . ' locations' );
 
 		$builder = $this->pages_with( 'elementor-' );
-		$this->add( $builder ? 'WARN' : 'PASS', 'content', 'No page-builder markup left in published pages', $builder ? 'pages #' . implode( ', #', $builder ) . ' (run tools/content/apply-pages.php or rewrite)' : 'none' );
+		$this->add( $builder ? 'WARN' : 'PASS', 'content', 'No page-builder markup left in published pages', $builder ? 'pages #' . implode( ', #', $builder ) . ' (wp shevach-theme import, or rewrite)' : 'none' );
 	}
 
 	/**

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin bootstrap.
+ * Shevach Core bootstrap (built into the theme, see core/boot.php).
  *
  * @package Shevach\Core
  */
@@ -50,7 +50,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Register all hooks. Runs at plugin load time.
+	 * Register all hooks. Runs when the theme loads (core/boot.php).
 	 */
 	public function boot(): void {
 		Language::register();
@@ -84,21 +84,21 @@ final class Plugin {
 	}
 
 	/**
-	 * Load plugin translations.
+	 * Load the engine's translations (languages/core/{locale}.mo in the theme).
 	 */
 	public function load_textdomain(): void {
-		load_plugin_textdomain( 'shevach-core', false, dirname( plugin_basename( SHEVACH_CORE_FILE ) ) . '/languages' );
+		load_theme_textdomain( 'shevach-core', SHEVACH_THEME_DIR . '/languages/core' );
 	}
 
 	/**
-	 * Activation: add the language rewrite rules.
+	 * Theme activated: add the language rewrite rules.
 	 */
 	public static function activate(): void {
 		flush_rewrite_rules();
 	}
 
 	/**
-	 * Deactivation: remove the language rewrite rules.
+	 * Theme switched away: remove the language rewrite rules.
 	 */
 	public static function deactivate(): void {
 		remove_filter( 'rewrite_rules_array', array( Router::class, 'add_language_rules' ) );
