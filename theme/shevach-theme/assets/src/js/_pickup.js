@@ -62,10 +62,17 @@ export function initPickup() {
   hint.setAttribute('role', 'status');
   box.appendChild(hint);
 
-  // After the live site's "delivery method" field when it has one, else before the neighborhood.
+  // In place of the live site's "Delivery method" heading (Checkout Field Editor) when it has
+  // one, else before the neighborhood. WooCommerce re-sorts the rows by data-priority when the
+  // country loads (rows without one go to the top), so the choice takes its neighbour's
+  // priority: the sort is stable and keeps it next to that row.
   var anchor = form.querySelector('#billing_delivery_method_field');
+  var next = anchor || state;
+  box.classList.add('form-row');
+  box.setAttribute('data-priority', next.getAttribute('data-priority') || '');
   if (anchor) {
     anchor.after(box);
+    anchor.hidden = true;
   } else {
     state.before(box);
   }
