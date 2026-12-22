@@ -127,6 +127,11 @@ process.on('unhandledRejection', (e) => { console.log(out.join('\n')); console.l
     await p.goto(account[lang] + 'orders/', { waitUntil: 'load' });
     await go(p, () => p.locator(`tr:has(a[href*="view-order/${order}"]) a.order-again`).click());
     ok(`${label} order again: added to the cart (${await cartQty(p, simple)})`, (await cartQty(p, simple)) === '8' && (await cartQty(p, find)) === '2' && (await p.locator('.woocommerce-cart-form__cart-item').count()) === 3);
+    ok(`${label} order again: no "unavailable" error for a line already in the cart, and the cart-filled message`, (await p.locator('.woocommerce-error').count()) === 0 && (await p.locator('.woocommerce-message').count()) >= 1);
+    // Again: every line is already in the cart now.
+    await p.goto(account[lang] + 'orders/', { waitUntil: 'load' });
+    await go(p, () => p.locator(`tr:has(a[href*="view-order/${order}"]) a.order-again`).click());
+    ok(`${label} order again, all lines in the cart: added, no error, the message (${await cartQty(p, simple)})`, (await cartQty(p, simple)) === '10' && (await cartQty(p, find)) === '2' && (await p.locator('.woocommerce-error').count()) === 0 && (await p.locator('.woocommerce-message').count()) >= 1);
 
     // The order page: "Order again" and "Save as list".
     await p.goto(account[lang] + `view-order/${order}/`, { waitUntil: 'load' });
