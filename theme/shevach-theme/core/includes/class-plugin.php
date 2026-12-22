@@ -31,6 +31,7 @@ use Shevach\Core\Store\Kashrut;
 use Shevach\Core\Store\Labels;
 use Shevach\Core\Store\Lists;
 use Shevach\Core\Store\Order_Abilities;
+use Shevach\Core\Store\Product_Abilities;
 use Shevach\Core\Store\Order_Tools;
 use Shevach\Core\Store\Whatsapp;
 use Shevach\Core\Wishlist\Wishlist;
@@ -87,6 +88,7 @@ final class Plugin {
 		Lists::register();
 		Order_Tools::register();
 		Order_Abilities::register();
+		Product_Abilities::register();
 		Whatsapp::register();
 		Google_Login::register();
 

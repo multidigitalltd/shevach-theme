@@ -9,7 +9,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T06:56:16+00:00\n"
+"POT-Creation-Date: 2026-12-22T07:40:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -139,8 +139,8 @@ msgid "Contact form recipient (empty = site admin email)"
 msgstr "נמען טופס יצירת הקשר (ריק = דוא\"ל מנהל האתר)"
 
 #: includes/class-settings.php:69
-msgid "WhatsApp opening message (English; {url} = the page address)"
-msgstr "הודעת פתיחה בוואטסאפ (אנגלית; {url} = כתובת העמוד)"
+msgid "WhatsApp opening message (English; {title} = the product or page name, {url} = its address; empty = the default)"
+msgstr "הודעת פתיחה בוואטסאפ (אנגלית; {title} = שם המוצר או העמוד, {url} = הכתובת שלו; ריק = ברירת המחדל)"
 
 #: includes/class-settings.php:70
 msgid "WhatsApp opening message (Hebrew)"
@@ -317,8 +317,9 @@ msgid "the Checkout Field Editor plugin is still active, so the theme waits. Tur
 msgstr "התוסף Checkout Field Editor עדיין פעיל, ולכן התבנית ממתינה. יש לכבות את התוסף, ואז לבדוק הזמנה מלאה (משלוח ואיסוף עצמי)."
 
 #: includes/class-settings.php:401
-#: includes/store/class-kashrut.php:145
-#: includes/store/class-kashrut.php:171
+#: includes/store/class-kashrut.php:147
+#: includes/store/class-kashrut.php:191
+#: includes/store/class-kashrut.php:217
 msgid "Kashrut"
 msgstr "כשרות"
 
@@ -848,7 +849,7 @@ msgid "Delivery details"
 msgstr "פרטי המשלוח"
 
 #. translators: %s: name of the certifying body.
-#: includes/store/class-kashrut.php:173
+#: includes/store/class-kashrut.php:219
 #, php-format
 msgid "Under the supervision of %s"
 msgstr "בהשגחת %s"
@@ -1360,12 +1361,16 @@ msgstr "— ללא —"
 msgid "Delivery"
 msgstr "משלוח"
 
-#. translators: {url} is replaced with the page address; keep it as is.
-#: includes/store/class-whatsapp.php:52
-msgid "Hi *Shevach*! I need more info about Shevach {url}"
-msgstr "היי *שבח*! אשמח לקבל מידע נוסף {url}"
+#. translators: {title} is replaced with the product or page name and {url} with its address; keep both as they are.
+#: includes/store/class-whatsapp.php:54
+msgid "Hello, I am contacting you from the website about {title}"
+msgstr "שלום, אני פונה מהאתר בקשר ל{title}"
 
-#: includes/store/class-whatsapp.php:90
+#: includes/store/class-whatsapp.php:55
+msgid "Hello, I am contacting you from the website"
+msgstr "שלום, אני פונה מהאתר"
+
+#: includes/store/class-whatsapp.php:115
 msgid "Chat on WhatsApp (opens in a new tab)"
 msgstr "שיחה בוואטסאפ (נפתח בכרטיסייה חדשה)"
 

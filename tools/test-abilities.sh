@@ -28,7 +28,8 @@ echo is_wp_error( $r ) ? "error:" . $r->get_error_code() : wp_json_encode( $r );
 q() { python3 -c "import json,sys; d=json.loads(sys.stdin.read()); print($1)"; }
 day() { $WP eval "echo ( new DateTimeImmutable( 'now', wp_timezone() ) )->modify( '$1' )->format( 'Y-m-d' );"; }
 
-check "seven delivery abilities in their category (and seven of orders)" "$($WP eval '$n = array(); foreach ( wp_get_abilities() as $a ) { if ( 0 === strpos( $a->get_name(), "shevach/" ) ) { $n[] = $a->get_name() . ":" . $a->get_category(); } } sort( $n ); echo count( array_filter( $n, fn( $x ) => str_ends_with( $x, ":shevach-delivery" ) ) ), " ", count( array_filter( $n, fn( $x ) => str_ends_with( $x, ":shevach-orders" ) ) ), " ", count( $n );')" "7 7 14"
+check "abilities by category: delivery 7, orders 7, products 5" "$($WP eval '$n = array(); foreach ( wp_get_abilities() as $a ) { if ( 0 === strpos( $a->get_name(), "shevach/" ) ) { $n[] = $a->get_name() . ":" . $a->get_category(); } } sort( $n ); foreach ( array( "delivery", "orders", "products" ) as $c ) { echo count( array_filter( $n, fn( $x ) => str_ends_with( $x, ":shevach-$c" ) ) ), " "; } echo count( $n );')" "7 7 5 19"
+check "no blocked word in an ability name (user, option, setting, plugin, theme, file, config, permission, account, profile, site)" "$($WP eval 'foreach ( wp_get_abilities() as $a ) { if ( 0 === strpos( $a->get_name(), "shevach/" ) && preg_match( "/user|option|setting|plugin|theme|file|config|permission|account|profile|site/", $a->get_name() ) ) { echo $a->get_name(), " "; } }')" ""
 check "the read is marked read-only" "$($WP eval 'var_export( wp_get_ability( "shevach/get-delivery-times" )->get_meta()["annotations"]["readonly"] );')" "true"
 check "a customer may not read" "$(run "$CUSTOMER" shevach/get-delivery-times)" "error:ability_invalid_permissions"
 check "read with {} as input too" "$(run "$ADMIN" shevach/get-delivery-times '{}' | q 'd["in_use"]')" "True"
@@ -91,6 +92,44 @@ STORED=$($WP option get shevach_core_settings --format=json | md5sum)
 check "Iconic active: read says not in use" "$(run "$ADMIN" shevach/get-delivery-times | q 'd["in_use"]')" "False"
 check "Iconic active: a change is refused" "$(run "$ADMIN" shevach/add-delivery-date "{\"date\":\"$SUNDAY\"}")" "error:shevach_plugin_active"
 check "Iconic active: settings untouched" "$($WP option get shevach_core_settings --format=json | md5sum)" "$STORED"
+
+# --- Products: label, kashrut, promotions ------------------------------------------------------
+P=$($WP eval 'echo get_page_by_path( "jacquet-burger-buns", OBJECT, "product" )->ID;')
+SALE_ID=$($WP eval '$t = get_term_by( "slug", "sale", "product_cat" ); echo $t ? $t->term_id : 0;')
+check "products: a customer may not read" "$(run "$CUSTOMER" shevach/get-product-extras "{\"product_id\":$P}")" "error:ability_invalid_permissions"
+$WP eval "foreach ( array( '_shevach_label_en', '_shevach_label_he', '_shevach_label_color', '_edah-hachareidis', '_shearit-israel', '_ou' ) as \$k ) { delete_post_meta( $P, \$k ); }" >/dev/null
+check "products: read, nothing set" "$(run "$ADMIN" shevach/get-product-extras "{\"product_id\":$P}" | q 'd["label"]["text_en"] == "", any(d["kashrut"].values()), d["promotions"]["in_category"], sorted(d["kashrut"])')" "True False False ['edah_hachareidis', 'ou', 'shearit_israel']"
+check "products: no such product" "$(run "$ADMIN" shevach/get-product-extras '{"product_id":999999}')" "error:shevach_no_product"
+OUT=$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P,\"text_en\":\"Fresh today\",\"text_he\":\"טרי מהיום\",\"color\":\"orange\"}")
+check "label: set in both languages, a colour" "$(echo "$OUT" | q 'd["label"]["text_en"], d["label"]["text_he"], d["label"]["color"]')" "Fresh today טרי מהיום orange"
+check "label: on the product's card" "$(curl -s "$($WP eval "echo get_permalink( $P );")" | grep -o 'product-label--custom[^>]*>[^<]*' | grep -c 'Fresh today')" "1"
+check "label: only the colour changes" "$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P,\"color\":\"dark\"}" | q 'd["label"]["text_en"], d["label"]["color"]')" "Fresh today dark"
+check "label: longer than 24 characters is refused" "$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P,\"text_en\":\"This label is far too long to fit\"}")" "error:ability_invalid_input"
+check "label: an unknown colour is refused" "$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P,\"color\":\"pink\"}")" "error:ability_invalid_input"
+check "label: only the product is refused" "$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P}")" "error:ability_invalid_input"
+check "label: markup is stripped" "$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P,\"text_en\":\"<b>New</b>\"}" | q 'd["label"]["text_en"]')" "New"
+check "label: both empty, no label" "$(run "$ADMIN" shevach/set-product-label "{\"product_id\":$P,\"text_en\":\"\",\"text_he\":\"\"}" | q 'd["label"]["text_en"], d["label"]["text_he"]') $($WP eval "echo count( \Shevach\Core\Store\Labels::for_product( wc_get_product( $P ) ) );")" "  0"
+OUT=$(run "$ADMIN" shevach/set-product-kashrut "{\"product_id\":$P,\"edah_hachareidis\":true,\"ou\":true}")
+check "kashrut: two set" "$(echo "$OUT" | q 'd["kashrut"]["edah_hachareidis"], d["kashrut"]["shearit_israel"], d["kashrut"]["ou"]')" "True False True"
+check "kashrut: saved as JetEngine does" "$($WP eval "echo get_post_meta( $P, '_edah-hachareidis', true ), ',', get_post_meta( $P, '_ou', true );")" "true,true"
+check "kashrut: the logos on the product page" "$(curl -s "$($WP eval "echo get_permalink( $P );")" | grep -o '<div class="kashrut">.*</ul></div>' | grep -o 'alt="[^"]*"' | wc -l)" "2"
+check "kashrut: only the one given changes" "$(run "$ADMIN" shevach/set-product-kashrut "{\"product_id\":$P,\"ou\":false}" | q 'd["kashrut"]["edah_hachareidis"], d["kashrut"]["ou"]')" "True False"
+check "kashrut: an unknown certification is refused" "$(run "$ADMIN" shevach/set-product-kashrut "{\"product_id\":$P,\"star_k\":true}")" "error:ability_invalid_input"
+VP=$($WP eval '$p = wc_get_products( array( "type" => "variable", "limit" => 1 ) ); echo $p ? $p[0]->get_children()[0] . "," . $p[0]->get_id() : "";')
+check "kashrut: a variation's ID writes on its product" "$(run "$ADMIN" shevach/set-product-kashrut "{\"product_id\":${VP%%,*},\"ou\":true}" | q 'd["product_id"]')" "${VP#*,}"
+$WP theme mod remove shevach_promotions_category >/dev/null # the default, "sale" (restored with the database)
+if [[ "$SALE_ID" -gt 0 ]]; then
+  CATS=$($WP eval "echo implode( ',', wc_get_product( $P )->get_category_ids() );")
+  OUT=$(run "$ADMIN" shevach/add-to-promotions "{\"product_id\":$P}")
+  check "promotions: added, on the page" "$(echo "$OUT" | q 'd["promotions"]["in_category"], d["promotions"]["on_the_page"]') $(curl -s "$($WP eval 'echo get_permalink( shevach_theme_promotions_page() );')" | grep -c "post-$P ")" "True True 1"
+  check "promotions: its other categories kept" "$($WP eval "echo implode( ',', array_diff( wc_get_product( $P )->get_category_ids(), array( $SALE_ID ) ) );")" "$CATS"
+  check "promotions: adding twice is harmless" "$(run "$ADMIN" shevach/add-to-promotions "{\"product_id\":$P}" | q 'd["promotions"]["in_category"]') $($WP eval "echo count( array_keys( wc_get_product( $P )->get_category_ids(), $SALE_ID ) );")" "True 1"
+  OUT=$(run "$ADMIN" shevach/remove-from-promotions "{\"product_id\":$P}")
+  check "promotions: removed, off the page, categories as before" "$(echo "$OUT" | q 'd["promotions"]["in_category"], d["promotions"]["on_the_page"]') $(curl -s "$($WP eval 'echo get_permalink( shevach_theme_promotions_page() );')" | grep -c "post-$P ") $($WP eval "echo implode( ',', wc_get_product( $P )->get_category_ids() );")" "False False 0 $CATS"
+else
+  echo "NOTE  no Sale category locally: promotions checks skipped"
+fi
+check "promotions: no category, a clear refusal" "$($WP theme mod set shevach_promotions_category nothing-here >/dev/null; run "$ADMIN" shevach/add-to-promotions "{\"product_id\":$P}"; $WP theme mod remove shevach_promotions_category >/dev/null)" "error:shevach_no_promotions_category"
 
 echo "abilities: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

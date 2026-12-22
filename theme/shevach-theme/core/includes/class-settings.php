@@ -66,7 +66,7 @@ final class Settings {
 			'map_url'        => array( __( 'Map / Waze link', 'shevach-core' ), 'url' ),
 			'whatsapp'       => array( __( 'WhatsApp number (international, digits only)', 'shevach-core' ), 'tel' ),
 			'form_recipient' => array( __( 'Contact form recipient (empty = site admin email)', 'shevach-core' ), 'email' ),
-			'wa_message_en'  => array( __( 'WhatsApp opening message (English; {url} = the page address)', 'shevach-core' ), 'text' ),
+			'wa_message_en'  => array( __( 'WhatsApp opening message (English; {title} = the product or page name, {url} = its address; empty = the default)', 'shevach-core' ), 'text' ),
 			'wa_message_he'  => array( __( 'WhatsApp opening message (Hebrew)', 'shevach-core' ), 'text' ),
 			'hours_en'       => array( __( 'Opening hours (English, one line per row)', 'shevach-core' ), 'textarea' ),
 			'hours_he'       => array( __( 'Opening hours (Hebrew, one line per row)', 'shevach-core' ), 'textarea' ),
