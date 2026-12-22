@@ -431,3 +431,20 @@ function shevach_theme_store_page_seo_title( $title ) {
 add_filter( 'wpseo_title', 'shevach_theme_store_page_seo_title' );
 add_filter( 'wpseo_opengraph_title', 'shevach_theme_store_page_seo_title' );
 add_filter( 'wpseo_twitter_title', 'shevach_theme_store_page_seo_title' );
+
+/**
+ * A picture of each product next to it in the order emails (the store's new-order email and
+ * the customer's receipt), whichever email design WooCommerce uses: the classic design
+ * leaves it out unless asked.
+ *
+ * @param array $args Arguments of the order items table.
+ */
+function shevach_theme_email_item_images( $args ) {
+	$args               = (array) $args;
+	$args['show_image'] = true;
+	if ( empty( $args['image_size'] ) || array( 32, 32 ) === $args['image_size'] ) {
+		$args['image_size'] = array( 64, 64 );
+	}
+	return $args;
+}
+add_filter( 'woocommerce_email_order_items_args', 'shevach_theme_email_item_images' );
