@@ -302,6 +302,18 @@ final class Order_Tools {
 				$wanted[ $id ] = ( $wanted[ $id ] ?? 0 ) + $pair[1];
 			}
 		}
+		// What the order already holds of that stock and has not taken yet (an order not paid
+		// yet takes its stock when it is paid) counts too.
+		foreach ( $order->get_items() as $line ) {
+			$product = $line instanceof WC_Order_Item_Product ? $line->get_product() : null;
+			if ( ! $product || ! $product->managing_stock() ) {
+				continue;
+			}
+			$id = (int) $product->get_stock_managed_by_id();
+			if ( isset( $wanted[ $id ] ) ) {
+				$wanted[ $id ] += max( 0, (int) $line->get_quantity() - (int) $line->get_meta( '_reduced_stock', true ) );
+			}
+		}
 		foreach ( $wanted as $id => $quantity ) {
 			$stock = wc_get_product( $id );
 			if ( $stock && ! $stock->has_enough_stock( $quantity ) ) {
