@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.9.5\n"
+"Project-Id-Version: Shevach 1.9.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T07:40:17+00:00\n"
+"POT-Creation-Date: 2026-12-22T08:13:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -345,92 +345,106 @@ msgstr "תפריט קטגוריות"
 msgid "Footer"
 msgstr "פוטר"
 
-#: inc/shop.php:50
+#: inc/shop.php:78
+msgid "Load more products"
+msgstr "טען עוד מוצרים"
+
+#. translators: %d: number of products.
+#: inc/shop.php:80
+#, php-format
+msgid "%d more products loaded"
+msgstr "נטענו עוד %d מוצרים"
+
+#: inc/shop.php:81
+msgid "Loading products…"
+msgstr "טוען מוצרים…"
+
+#: inc/shop.php:92
 msgid "Previous page"
 msgstr "העמוד הקודם"
 
-#: inc/shop.php:51
+#: inc/shop.php:93
 msgid "Next page"
 msgstr "העמוד הבא"
 
-#: inc/shop.php:63
+#: inc/shop.php:105
 msgid "Breadcrumb"
 msgstr "פירורי לחם"
 
-#: inc/shop.php:66
+#: inc/shop.php:108
 msgid "Home"
 msgstr "דף הבית"
 
-#: inc/shop.php:81
+#: inc/shop.php:123
 #: template-parts/header/offcanvas.php:17
 msgid "Categories"
 msgstr "קטגוריות"
 
-#: inc/shop.php:340
+#: inc/shop.php:383
 msgid "Other areas"
 msgstr "אזורים נוספים"
 
-#: inc/shop.php:358
-#: inc/shop.php:391
+#: inc/shop.php:401
+#: inc/shop.php:434
 msgid "Free"
 msgstr "חינם"
 
-#: inc/shop.php:363
+#: inc/shop.php:406
 msgid "With a free delivery coupon"
 msgstr "עם קופון למשלוח חינם"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:366
+#: inc/shop.php:409
 #, php-format
 msgid "On orders of %s or more"
 msgstr "בהזמנה מ-%s ומעלה"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:369
+#: inc/shop.php:412
 #, php-format
 msgid "On orders of %s or more, with a free delivery coupon"
 msgstr "בהזמנה מ-%s ומעלה, עם קופון למשלוח חינם"
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:372
+#: inc/shop.php:415
 #, php-format
 msgid "On orders of %s or more, or with a free delivery coupon"
 msgstr "בהזמנה מ-%s ומעלה, או עם קופון למשלוח חינם"
 
-#: inc/shop.php:389
+#: inc/shop.php:432
 msgid "Calculated at checkout"
 msgstr "מחושב בקופה"
 
-#: inc/shop.php:497
+#: inc/shop.php:540
 msgid "Description"
 msgstr "תיאור"
 
-#: inc/shop.php:550
+#: inc/shop.php:593
 msgid "Clear options"
 msgstr "ניקוי הבחירה"
 
-#: inc/shop.php:550
+#: inc/shop.php:593
 msgid "Clear"
 msgstr "ניקוי"
 
-#: inc/shop.php:619
+#: inc/shop.php:662
 msgid "Please choose an option before adding this product to your cart."
 msgstr "יש לבחור אפשרות לפני הוספת המוצר לסל."
 
-#: inc/shop.php:620
+#: inc/shop.php:663
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr "מצטערים, האפשרות הזו אינה זמינה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:621
+#: inc/shop.php:664
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr "מצטערים, אין מוצר שמתאים לבחירה. נא לבחור אפשרות אחרת."
 
-#: inc/shop.php:622
+#: inc/shop.php:665
 msgid "Product options cleared."
 msgstr "הבחירה נוקתה."
 
-#: inc/shop.php:623
-#: inc/shop.php:644
+#: inc/shop.php:666
+#: inc/shop.php:687
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 

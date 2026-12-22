@@ -28,7 +28,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
   }
   // Hebrew URLs from the hreflang links.
   const probe = await b.newPage();
-  const urls = { en: { cat: base + '/product-category/fruit/', variable: base + '/product/japanese-sweet-potato/', simple: base + '/product/sliced-pineapple/' }, he: {} };
+  const urls = { en: { cat: base + '/product-category/fruit/', big: base + '/product-category/baking-pantry-basics/', variable: base + '/product/japanese-sweet-potato/', simple: base + '/product/sliced-pineapple/' }, he: {} };
   for (const k of Object.keys(urls.en)) {
     await probe.goto(urls.en[k]);
     urls.he[k] = await probe.evaluate(() => document.querySelector('link[hreflang="he"]')?.href || '');
@@ -52,6 +52,24 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       ok(`${label} category: sort submits on change`, /orderby=price/.test(p.url()));
       const prices = await p.$$eval('.products-grid .product-card__price', els => els.slice(0, 6).map(e => parseFloat((e.textContent.match(/[\d.]+/) || ['0'])[0])));
       ok(`${label} category: sorted by price (${prices.join(',')})`, prices.every((v, i) => i === 0 || v >= prices[i - 1]));
+
+      // ---- Add to cart on every card, infinite scroll (1.9.7) ----
+      await p.goto(urls[lang].big, { waitUntil: 'load' });
+      const cards = await p.locator('.products-grid > li').count();
+      ok(`${label} big category: a button on every card (${cards})`, cards > 0 && (await p.locator('.products-grid .product-card__btn').count()) === cards);
+      ok(`${label} big category: page links hidden, load more button shown`, (await p.locator('.woocommerce-pagination').isHidden()) && (await p.locator('.shop-more__btn').isVisible()));
+      await p.locator('.shop-more__btn').scrollIntoViewIfNeeded();
+      await p.waitForFunction((n) => document.querySelectorAll('.products-grid > li').length > n, cards, { timeout: 15000 }).catch(() => {});
+      const more = await p.locator('.products-grid > li').count();
+      ok(`${label} big category: scrolling loads the next page (${cards} -> ${more})`, more === cards * 2);
+      ok(`${label} big category: loaded products announced`, /\d/.test(await p.locator('.shop-more [role=status]').textContent()));
+      const names = await p.$$eval('.product-card__title a', a => a.map(x => x.textContent.trim()));
+      ok(`${label} big category: no product twice`, new Set(names).size === names.length);
+      await p.locator('.shop-more__btn').focus();
+      await p.keyboard.press('Enter');
+      await p.waitForFunction((n) => document.querySelectorAll('.products-grid > li').length > n, more, { timeout: 15000 }).catch(() => {});
+      ok(`${label} big category: the button loads by keyboard and moves focus to the new products`, await p.evaluate(() => !!document.activeElement.closest('.product-card__title')));
+      await audit(p, `${label} big category after loading`);
 
       // ---- Variable product ----
       await p.goto(urls[lang].variable, { waitUntil: 'load' });

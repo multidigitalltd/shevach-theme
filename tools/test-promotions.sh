@@ -93,7 +93,7 @@ check "pagination links to page 2"           "$([ "$(echo "$p1" | grep -c "href=
 check "sale label on every card"             "$(echo "$p1" | grep -o 'product-label--sale' | wc -l)" "48"
 check "one h1: the page title"               "$(echo "$p1" | grep -o '<h1[^>]*>.*</h1>' | sed 's/<[^>]*>//g' | xargs)" "Promotions"
 check "breadcrumb"                           "$(echo "$p1" | grep -c '<nav class="breadcrumb"')" "1"
-check "shop styles and sorting script"       "$(echo "$p1" | grep -o "id=.shevach-shop-\(css\|js\)." | sort -u | wc -l)" "2"
+check "shop styles and sorting script"       "$(echo "$p1" | grep -o "id=.shevach-shop-\(css\|js\)[\"']" | sort -u | wc -l)" "2"
 check "wishlist hearts work (script + icon)"  "$(echo "$p1" | grep -o 'id="shevach-wishlist-js"\|id="shevach-heart"' | sort -u | wc -l)" "2"
 check "full width: no filters column" "$(echo "$p1" | grep -c 'class="shop-layout shop-layout--full"')" "1"
 check "sorting form"                         "$(echo "$p1" | grep -c '<form class="woocommerce-ordering"')" "1"

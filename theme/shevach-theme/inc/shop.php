@@ -43,6 +43,48 @@ add_filter(
 	}
 );
 
+// Default sorting is the store's manual order. A product nobody has placed in it yet (order 0,
+// such as one added after the products were sorted) goes after the placed ones, so it no
+// longer jumps to the top of its category.
+add_action(
+	'woocommerce_product_query',
+	static function ( $query ) {
+		if ( str_starts_with( (string) $query->get( 'orderby' ), 'menu_order' ) ) {
+			$query->set( 'shevach_placed_first', true );
+		}
+	}
+);
+add_filter(
+	'posts_clauses',
+	static function ( $clauses, $query ) {
+		global $wpdb;
+		if ( $query instanceof WP_Query && $query->get( 'shevach_placed_first' ) && '' !== (string) $clauses['orderby'] ) {
+			$clauses['orderby'] = "{$wpdb->posts}.menu_order = 0 ASC, " . $clauses['orderby'];
+		}
+		return $clauses;
+	},
+	10,
+	2
+);
+
+// Infinite scroll messages for the shop script (shop.js).
+add_action(
+	'wp_enqueue_scripts',
+	static function () {
+		if ( ! wp_script_is( 'shevach-shop', 'enqueued' ) ) {
+			return;
+		}
+		$messages = array(
+			'more'    => __( 'Load more products', 'shevach-theme' ),
+			/* translators: %d: number of products. */
+			'loaded'  => __( '%d more products loaded', 'shevach-theme' ),
+			'loading' => __( 'Loading products…', 'shevach-theme' ),
+		);
+		wp_add_inline_script( 'shevach-shop', 'window.shevachShop=' . wp_json_encode( $messages ) . ';', 'before' );
+	},
+	20
+);
+
 // Pagination: arrows instead of text, accessible names.
 add_filter(
 	'woocommerce_pagination_args',
@@ -172,16 +214,17 @@ function shevach_theme_sale_query( int $paged ): WP_Query {
 	$ordering = WC()->query->get_catalog_ordering_args();
 	$query    = new WP_Query(
 		array(
-			'post_type'           => 'product',
-			'post_status'         => 'publish',
-			'post__in'            => $ids ? $ids : array( 0 ),
-			'ignore_sticky_posts' => true,
-			'posts_per_page'      => (int) apply_filters( 'loop_shop_per_page', wc_get_default_products_per_row() * wc_get_default_product_rows_per_page() ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
-			'paged'               => $paged,
-			'orderby'             => $ordering['orderby'],
-			'order'               => $ordering['order'],
-			'meta_key'            => $ordering['meta_key'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- empty except for WooCommerce's own sorts.
-			'tax_query'           => shevach_theme_sale_tax_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_tax_query -- catalog visibility, as in the shop, and in stock.
+			'post_type'            => 'product',
+			'post_status'          => 'publish',
+			'post__in'             => $ids ? $ids : array( 0 ),
+			'ignore_sticky_posts'  => true,
+			'posts_per_page'       => (int) apply_filters( 'loop_shop_per_page', wc_get_default_products_per_row() * wc_get_default_product_rows_per_page() ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
+			'paged'                => $paged,
+			'orderby'              => $ordering['orderby'],
+			'order'                => $ordering['order'],
+			'shevach_placed_first' => str_starts_with( (string) $ordering['orderby'], 'menu_order' ),
+			'meta_key'             => $ordering['meta_key'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- empty except for WooCommerce's own sorts.
+			'tax_query'            => shevach_theme_sale_tax_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_tax_query -- catalog visibility, as in the shop, and in stock.
 		)
 	);
 	// Price and popularity sorting add query filters; take them off again.

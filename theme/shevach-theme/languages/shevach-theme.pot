@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.9.5\n"
+"Project-Id-Version: Shevach 1.9.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T07:40:17+00:00\n"
+"POT-Creation-Date: 2026-12-22T08:13:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -343,92 +343,106 @@ msgstr ""
 msgid "Footer"
 msgstr ""
 
-#: inc/shop.php:50
-msgid "Previous page"
+#: inc/shop.php:78
+msgid "Load more products"
 msgstr ""
 
-#: inc/shop.php:51
-msgid "Next page"
-msgstr ""
-
-#: inc/shop.php:63
-msgid "Breadcrumb"
-msgstr ""
-
-#: inc/shop.php:66
-msgid "Home"
+#. translators: %d: number of products.
+#: inc/shop.php:80
+#, php-format
+msgid "%d more products loaded"
 msgstr ""
 
 #: inc/shop.php:81
+msgid "Loading products…"
+msgstr ""
+
+#: inc/shop.php:92
+msgid "Previous page"
+msgstr ""
+
+#: inc/shop.php:93
+msgid "Next page"
+msgstr ""
+
+#: inc/shop.php:105
+msgid "Breadcrumb"
+msgstr ""
+
+#: inc/shop.php:108
+msgid "Home"
+msgstr ""
+
+#: inc/shop.php:123
 #: template-parts/header/offcanvas.php:17
 msgid "Categories"
 msgstr ""
 
-#: inc/shop.php:340
+#: inc/shop.php:383
 msgid "Other areas"
 msgstr ""
 
-#: inc/shop.php:358
-#: inc/shop.php:391
+#: inc/shop.php:401
+#: inc/shop.php:434
 msgid "Free"
 msgstr ""
 
-#: inc/shop.php:363
+#: inc/shop.php:406
 msgid "With a free delivery coupon"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:366
+#: inc/shop.php:409
 #, php-format
 msgid "On orders of %s or more"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:369
+#: inc/shop.php:412
 #, php-format
 msgid "On orders of %s or more, with a free delivery coupon"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:372
+#: inc/shop.php:415
 #, php-format
 msgid "On orders of %s or more, or with a free delivery coupon"
 msgstr ""
 
-#: inc/shop.php:389
+#: inc/shop.php:432
 msgid "Calculated at checkout"
 msgstr ""
 
-#: inc/shop.php:497
+#: inc/shop.php:540
 msgid "Description"
 msgstr ""
 
-#: inc/shop.php:550
+#: inc/shop.php:593
 msgid "Clear options"
 msgstr ""
 
-#: inc/shop.php:550
+#: inc/shop.php:593
 msgid "Clear"
 msgstr ""
 
-#: inc/shop.php:619
+#: inc/shop.php:662
 msgid "Please choose an option before adding this product to your cart."
 msgstr ""
 
-#: inc/shop.php:620
+#: inc/shop.php:663
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr ""
 
-#: inc/shop.php:621
+#: inc/shop.php:664
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr ""
 
-#: inc/shop.php:622
+#: inc/shop.php:665
 msgid "Product options cleared."
 msgstr ""
 
-#: inc/shop.php:623
-#: inc/shop.php:644
+#: inc/shop.php:666
+#: inc/shop.php:687
 msgid "Sold out"
 msgstr ""
 
