@@ -527,7 +527,7 @@ HE = {
     "%d more products loaded": "נטענו עוד %d מוצרים",
     "Loading products…": "טוען מוצרים…",
     # 1.9.8: the old site's categories menu.
-    "Shop all %s": "כל המוצרים ב%s",
+    "Shop All %s": "כל המוצרים ב%s",
 }
 
 # Plural strings: singular msgid -> (Hebrew for one, Hebrew for many).

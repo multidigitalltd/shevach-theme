@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T08:42:18+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:08:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -749,54 +749,54 @@ msgstr ""
 msgid "Choose a neighborhood we deliver to, to see the delivery options."
 msgstr ""
 
-#: includes/store/class-closed.php:59
+#: includes/store/class-closed.php:65
 msgid "Closed for orders:"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/store/class-closed.php:60
+#: includes/store/class-closed.php:66
 #, php-format
 msgid "new orders are stopped until %s."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/store/class-closed.php:60
+#: includes/store/class-closed.php:66
 msgid "new orders are stopped."
 msgstr ""
 
-#: includes/store/class-closed.php:62
+#: includes/store/class-closed.php:68
 msgid "Change"
 msgstr ""
 
-#: includes/store/class-closed.php:246
+#: includes/store/class-closed.php:268
 msgid "Closed for orders"
 msgstr ""
 
-#: includes/store/class-closed.php:250
+#: includes/store/class-closed.php:272
 msgid "Stop new orders (browsing, the cart and payment links still work)"
 msgstr ""
 
-#: includes/store/class-closed.php:253
+#: includes/store/class-closed.php:275
 msgid "Closed now."
 msgstr ""
 
-#: includes/store/class-closed.php:255
+#: includes/store/class-closed.php:277
 msgid "Open again: the reopening time has passed."
 msgstr ""
 
-#: includes/store/class-closed.php:260
+#: includes/store/class-closed.php:282
 msgid "Open again at (optional)"
 msgstr ""
 
-#: includes/store/class-closed.php:263
+#: includes/store/class-closed.php:285
 msgid "Site time. Empty: closed until the switch is turned off."
 msgstr ""
 
-#: includes/store/class-closed.php:267
+#: includes/store/class-closed.php:289
 msgid "Message (English, optional)"
 msgstr ""
 
-#: includes/store/class-closed.php:271
+#: includes/store/class-closed.php:293
 msgid "Message (Hebrew, optional)"
 msgstr ""
 

@@ -21,7 +21,7 @@ LOC_BEFORE=$($WP eval 'echo wp_json_encode( get_nav_menu_locations() );')
 CHECKED_BEFORE=$($WP option get shevach_theme_categories_menu_built 2>/dev/null || true)
 cleanup() {
   LOC="$LOC_BEFORE" $WP eval 'set_theme_mod( "nav_menu_locations", json_decode( getenv( "LOC" ), true ) ); shevach_theme_flush_category_tree();'
-  for m in "Test old categories" "Test small menu" "Shevach categories (EN)"; do $WP menu delete "$m" >/dev/null 2>&1; done
+  for m in "Test old categories" "Test small menu" "Test no shop all" "Shevach categories (EN)"; do $WP menu delete "$m" >/dev/null 2>&1; done
   if [ -n "$CHECKED_BEFORE" ]; then $WP option update shevach_theme_categories_menu_built "$CHECKED_BEFORE" >/dev/null; else $WP option delete shevach_theme_categories_menu_built >/dev/null 2>&1; fi
   he_public false
 }
@@ -80,6 +80,19 @@ $WP eval 'set_theme_mod( "nav_menu_locations", array_merge( get_nav_menu_locatio
 check "a menu chosen by hand shows at once" "$(rail "$BASE/")" "Fruit|Vegetables|Shabbos|Platters"
 $WP eval 'wp_set_current_user( 1 ); shevach_theme_adopt_categories_menu();'
 check "a menu chosen by hand is kept"     "$($WP eval 'echo get_nav_menu_locations()["categories"];')" "$SMALL"
+
+# A menu without "Shop All" items (as chosen on the live site): each group gets one first.
+N=$($WP menu create "Test no shop all" --porcelain)
+NF=$($WP menu item add-term "$N" product_cat "$(term fruit)" --porcelain)
+for s in fresh-fruit-fruit dried-fruit; do $WP menu item add-term "$N" product_cat "$(term $s)" --parent-id="$NF" >/dev/null; done
+$WP menu item add-term "$N" product_cat "$(term freezer)" >/dev/null
+$WP eval 'set_theme_mod( "nav_menu_locations", array_merge( get_nav_menu_locations(), array( "categories" => '"$N"' ) ) );'
+check "no Shop All in the menu: added first in each group" "$(subs "$BASE/")" "Shop All Fruit|Fresh Fruit|Dried Fruit"
+check "a group without subitems gets none"  "$(curl -s "$BASE/" | grep -o 'oc-cats__sub' | wc -l | tr -d ' ')" "1"
+check "the added link goes to the category" "$(curl -s "$BASE/" | tr '\n' ' ' | grep -o 'id="oc-sub-0"[^§]*' | sed 's#</ul>.*##' | grep -o 'href="[^"]*"' | head -1)" "href=\"$BASE/product-category/fruit/\""
+he_public true
+check "Hebrew: the added link in Hebrew"    "$(subs "$BASE/he/" | cut -d'|' -f1 | grep -c '^כל המוצרים ב')" "1"
+he_public false
 
 echo "== $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

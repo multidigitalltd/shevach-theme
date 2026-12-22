@@ -130,7 +130,7 @@ function shevach_theme_menu_tree(): ?array {
 				$name         = html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' );
 				$node['name'] = preg_match( '/^\s*shop\s+all\b/i', $node['name'] )
 					/* translators: %s: category name. */
-					? sprintf( __( 'Shop all %s', 'shevach-theme' ), $name )
+					? sprintf( __( 'Shop All %s', 'shevach-theme' ), $name )
 					: $name;
 			}
 		} elseif ( 'post_type' === $item->type ) {
@@ -165,6 +165,23 @@ function shevach_theme_menu_tree(): ?array {
 			unset( $node['icon'] );
 			$tree[ $root ]['children'][] = $node;
 		}
+	}
+	// As on the old site: a group opens with "Shop All ..." (its own category), unless the
+	// menu already has a link to it there.
+	foreach ( $tree as $id => $item ) {
+		if ( ! $item['children'] || '' === $item['url'] || in_array( $item['url'], array_column( $item['children'], 'url' ), true ) ) {
+			continue;
+		}
+		array_unshift(
+			$tree[ $id ]['children'],
+			array(
+				'id'    => 0,
+				/* translators: %s: category name. */
+				'name'  => sprintf( __( 'Shop All %s', 'shevach-theme' ), $item['name'] ),
+				'url'   => $item['url'],
+				'thumb' => $item['thumb'],
+			)
+		);
 	}
 	return $tree ? array_values( $tree ) : null;
 }
