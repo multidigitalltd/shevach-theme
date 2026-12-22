@@ -293,6 +293,21 @@ final class Order_Tools {
 			}
 			$add[] = array( $product, (int) $row['quantity'] );
 		}
+		// The same stock asked for in more than one row (the same product twice, or options whose
+		// stock the parent product keeps): the rows together must fit it.
+		$wanted = array();
+		foreach ( $add as $pair ) {
+			if ( $pair[0]->managing_stock() ) {
+				$id            = (int) $pair[0]->get_stock_managed_by_id();
+				$wanted[ $id ] = ( $wanted[ $id ] ?? 0 ) + $pair[1];
+			}
+		}
+		foreach ( $wanted as $id => $quantity ) {
+			$stock = wc_get_product( $id );
+			if ( $stock && ! $stock->has_enough_stock( $quantity ) ) {
+				return new WP_Error( 'shevach_out_of_stock', sprintf( '"%1$s": not enough in stock for %2$d in all.', wp_strip_all_tags( $stock->get_name() ), $quantity ) );
+			}
+		}
 
 		$before = (float) $order->get_total();
 		$added  = array();
