@@ -34,6 +34,11 @@ final class Closed {
 	);
 
 	/**
+	 * Cron event at the reopening time: purge the cached pages that still show the bar.
+	 */
+	public const REOPEN_HOOK = 'shevach_orders_reopen';
+
+	/**
 	 * Hook in.
 	 */
 	public static function register(): void {
@@ -44,6 +49,7 @@ final class Closed {
 		add_filter( 'rest_pre_dispatch', array( self::class, 'store_api' ), 10, 3 );
 		add_action( 'admin_notices', array( self::class, 'admin_notice' ) );
 		add_action( 'update_option_' . Settings::OPTION, array( self::class, 'changed' ), 10, 2 );
+		add_action( self::REOPEN_HOOK, array( self::class, 'purge' ) );
 	}
 
 	/**
@@ -76,15 +82,31 @@ final class Closed {
 		foreach ( array_keys( self::DEFAULTS ) as $key ) {
 			if ( ( $before[ $key ] ?? null ) !== ( $after[ $key ] ?? null ) ) {
 				self::purge();
+				self::schedule( $after );
 				return;
 			}
 		}
 	}
 
 	/**
+	 * Pages cached while the store is closed show the bar: purge them again at the reopening
+	 * time, when the store opens by itself.
+	 *
+	 * @param array<string, mixed> $settings The new settings.
+	 */
+	private static function schedule( array $settings ): void {
+		wp_clear_scheduled_hook( self::REOPEN_HOOK );
+		$value = (string) ( $settings['orders_closed_until'] ?? '' );
+		$until = '' !== $value ? DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $value, wp_timezone() ) : false;
+		if ( ! empty( $settings['orders_closed'] ) && $until && $until->getTimestamp() > time() ) {
+			wp_schedule_single_event( $until->getTimestamp() + 1, self::REOPEN_HOOK );
+		}
+	}
+
+	/**
 	 * Purge the page caches.
 	 */
-	private static function purge(): void {
+	public static function purge(): void {
 		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
 		do_action( 'w3tc_flush_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- W3 Total Cache's own hook.
 		if ( function_exists( 'rocket_clean_domain' ) ) {

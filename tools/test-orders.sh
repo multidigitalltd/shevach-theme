@@ -128,6 +128,8 @@ grep -E "^(FAIL|   )" "$TMP/browser.txt"
 check "browser: the bar and the checkout ($(tail -1 "$TMP/browser.txt"))" "$B" "0"
 UNTIL=$(ev 'echo wp_date( "Y-m-d", time() + 2 * DAY_IN_SECONDS ) . " 08:30";')
 check "close until a time, own messages" "$(run "$ADMIN" shevach/close-orders "{\"until\":\"$UNTIL\",\"message_en\":\"Back after the holiday\",\"message_he\":\"נחזור אחרי החג\"}" | q 'd["closed"], d["until"], d["message_en"], d["message_he"]')" "True $UNTIL Back after the holiday נחזור אחרי החג"
+check "a cache purge is scheduled at the reopening time" "$(ev '$t = wp_next_scheduled( \Shevach\Core\Store\Closed::REOPEN_HOOK ); $u = \Shevach\Core\Store\Closed::until(); echo ( $t && $u && $t === $u->getTimestamp() + 1 ) ? "yes" : "no";')" "yes"
+check "the scheduled event purges the caches" "$(ev '$n = 0; add_action( "litespeed_purge_all", function () use ( &$n ) { $n++; } ); do_action( \Shevach\Core\Store\Closed::REOPEN_HOOK ); echo $n;')" "1"
 check "the bar shows the store's message" "$(curl -s "$BASE/" | grep -c 'Back after the holiday')" "1"
 ev 'update_option( "shevach_core_settings", array_merge( get_option( "shevach_core_settings" ), array( "orders_closed_en" => "", "orders_closed_he" => "" ) ) );'
 check "the default message names the reopening time" "$(run "$ADMIN" shevach/get-orders-status | q '"open again on" in d["message_en"] and "08:30" in d["message_en"]')" "True"
@@ -137,6 +139,7 @@ check "close until a time that passed: refused" "$(run "$ADMIN" shevach/close-or
 check "close until a date that does not exist: refused" "$(run "$ADMIN" shevach/close-orders '{"until":"2031-02-30 10:00"}')" "error:shevach_bad_date"
 run "$ADMIN" shevach/close-orders '{}' >/dev/null
 check "open" "$(run "$ADMIN" shevach/open-orders | q 'd["closed"], d["switch_on"], d["until"]') $(curl -s "$BASE/" | grep -c 'shevach-closed')" "False False  0"
+check "open: no purge left scheduled" "$(ev 'var_export( wp_next_scheduled( \Shevach\Core\Store\Closed::REOPEN_HOOK ) );')" "false"
 check "open: the Store API is not refused by the theme" "$(curl -s -X POST -H 'Content-Type: application/json' -d '{}' "$BASE/wp-json/wc/store/v1/checkout" | q 'd.get("code") != "shevach_orders_closed"')" "True"
 check "the delivery days survive the switch (wp-admin sanitizer)" "$(USER_ID=$ADMIN $WP eval 'wp_set_current_user( (int) getenv( "USER_ID" ) ); \Shevach\Core\Settings::register_setting(); $d = \Shevach\Core\Settings::get( "slot_days" ); wp_get_ability( "shevach/close-orders" )->execute( array() ); wp_get_ability( "shevach/open-orders" )->execute( array() ); echo $d === \Shevach\Core\Settings::get( "slot_days" ) ? "same" : "changed";' 2>/dev/null)" "same"
 check "the settings form: on, a time, messages" "$(ev '$s = \Shevach\Core\Settings::sanitize( array_merge( get_option( "shevach_core_settings" ), array( "orders_closed" => "1", "orders_closed_until" => "2031-05-01T09:15", "orders_closed_en" => " <b>Closed</b> ", "orders_closed_he" => "סגור" ) ) ); echo var_export( $s["orders_closed"], true ), " ", $s["orders_closed_until"], " ", $s["orders_closed_en"], " ", $s["orders_closed_he"];')" "true 2031-05-01 09:15 Closed סגור"
