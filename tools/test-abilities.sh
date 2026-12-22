@@ -48,6 +48,10 @@ ONE=$(day '+8 days')
 check "close one day (no to)" "$(run "$ADMIN" shevach/close-delivery-dates "{\"from\":\"$ONE\"}" | q "[c['to'] for c in d['closed'] if c['from']=='$ONE'][0]")" "$ONE"
 check "reopen: the range is gone" "$(run "$ADMIN" shevach/reopen-delivery-dates "{\"from\":\"$FROM\",\"to\":\"$TO\",\"name\":\"Holiday | test\"}" | q "any(c['from']=='$FROM' for c in d['closed'])")" "False"
 check "reopen what is not closed: refused" "$(run "$ADMIN" shevach/reopen-delivery-dates "{\"from\":\"$FROM\",\"to\":\"$TO\"}")" "error:shevach_not_closed"
+ONE2=$(day '+12 days')
+check "close one day (to empty, as the description says)" "$(run "$ADMIN" shevach/close-delivery-dates "{\"from\":\"$ONE2\",\"to\":\"\"}" | q "[c['to'] for c in d['closed'] if c['from']=='$ONE2'][0]")" "$ONE2"
+check "reopen one day (to empty)" "$(run "$ADMIN" shevach/reopen-delivery-dates "{\"from\":\"$ONE2\",\"to\":\"\"}" | q "len([c for c in d['closed'] if c['from']=='$ONE2'])")" "0"
+check "to that is not a date: still refused" "$(run "$ADMIN" shevach/close-delivery-dates "{\"from\":\"$ONE2\",\"to\":\"soon\"}")" "error:ability_invalid_input"
 check "close a past date: refused" "$(run "$ADMIN" shevach/close-delivery-dates "{\"from\":\"$(day '-2 days')\"}")" "error:shevach_past_date"
 check "close backwards: refused" "$(run "$ADMIN" shevach/close-delivery-dates "{\"from\":\"$TO\",\"to\":\"$FROM\"}")" "error:shevach_backwards"
 check "close a date that does not exist: refused" "$(run "$ADMIN" shevach/close-delivery-dates '{"from":"2031-02-30"}')" "error:shevach_bad_date"
