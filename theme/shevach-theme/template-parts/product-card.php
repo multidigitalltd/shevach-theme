@@ -38,6 +38,13 @@ $shevach_priority = ! empty( $args['priority'] );
 		?>
 	</a>
 	<?php
+	/**
+	 * Over the bottom of the image: the kashrut logos (Shevach Core).
+	 *
+	 * @param WC_Product $product Product.
+	 */
+	do_action( 'shevach_product_card_kashrut', $shevach_product );
+
 	shevach_theme_product_labels( $shevach_product, 'card' );
 
 	/**

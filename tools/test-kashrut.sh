@@ -51,6 +51,21 @@ check "a variation reads its parent"               "$(ev "\$v = wc_get_product( 
 check "no text fallback while the logos exist"     "$(page "$EN" | grep -c 'kashrut__name')" "0"
 check "text name when a logo is missing"           "$(ev "add_filter( 'shevach_kashrut_certifications', fn( \$c ) => array( '_ou' => array( 'en' => 'OU Kosher', 'he' => 'OU כשר', 'logo' => '2026/02/missing.png' ) ) ); global \$product; \$product = wc_get_product( $ID ); $K::render();" | grep -o '<span class="kashrut__name">OU Kosher</span>')" '<span class="kashrut__name">OU Kosher</span>'
 
+# --- Product cards (shop grids, rails) ------------------------------------------------------
+CAT=$(ev "\$t = get_the_terms( $ID, 'product_cat' ); echo get_term_link( \$t[0] );")
+CATHE=$(ev "\$t = get_the_terms( $ID, 'product_cat' ); echo \Shevach\Core\I18n\Language::run_in( 'he', fn() => get_term_link( \$t[0] ) );")
+card() { page "$1" | grep -o "<li class=\"[^\"]*post-$ID [^\"]*\">.*" | sed 's#</li><li class="[^"]*products__item.*##' | grep -o '<ul class="card-kashrut".*</ul>' | sed 's#</ul>.*#</ul>#'; }
+C=$(card "$CAT")
+check "card: logos over the image, all three"      "$(alts "$C")" "Badatz Edah HaChareidis|Badatz Sheeris Yisrael|OU Kosher"
+check "card: list named Kashrut"                   "$(grep -c '<ul class="card-kashrut" role="list" aria-label="Kashrut">' <<<"$C")" "1"
+check "card: small, lazy images"                   "$(grep -o '<img[^>]*card-kashrut__logo[^>]*>' <<<"$C" | grep 'loading="lazy"' | grep -c 'sizes="[^"]*64px"')" "3"
+check "card: Hebrew alt text"                      "$(alts "$(card "$CATHE")")" "בד״ץ העדה החרדית|בד״ץ שארית ישראל|OU כשר"
+check "card: filter turns them off"                "$(ev "add_filter( 'shevach_kashrut_on_cards', '__return_false' ); $K::card( wc_get_product( $ID ) );" | grep -c 'card-kashrut')" "0"
+check "card: no logo file, no badge"               "$(ev "add_filter( 'shevach_kashrut_certifications', fn( \$c ) => array( '_ou' => array( 'en' => 'OU Kosher', 'he' => 'OU כשר', 'logo' => '2026/02/missing.png' ) ) ); $K::card( wc_get_product( $ID ) );" | grep -c 'card-kashrut')" "0"
+meta false false false
+check "card: none without certifications"          "$(page "$CAT" | grep -o "post-$ID .*" | grep -c 'card-kashrut')" "0"
+meta yes on true
+
 # --- Browser and axe ----------------------------------------------------------------------
 meta true true false
 node tools/browser/test-kashrut.js "$EN" en "Badatz Edah HaChareidis|Badatz Sheeris Yisrael" | grep -E "^FAIL|passed" | sed 's/^/browser EN: /'

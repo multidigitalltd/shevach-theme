@@ -6,7 +6,8 @@
  * already saved on the live site keep working and JetEngine can be turned off. While JetEngine
  * is active its own box edits them; without it, three checkboxes in Product data > General do.
  * The product page shows the certifying bodies' logos (the homepage's hechsher images), each
- * with its name as alternative text in the page language.
+ * with its name as alternative text in the page language; product cards show them small, at the
+ * bottom of the image.
  *
  * @package Shevach\Core
  */
@@ -30,6 +31,7 @@ final class Kashrut {
 	 */
 	public static function register(): void {
 		add_action( 'woocommerce_single_product_summary', array( self::class, 'render' ), 35 );
+		add_action( 'shevach_product_card_kashrut', array( self::class, 'card' ) );
 		if ( is_admin() ) {
 			add_action( 'woocommerce_product_options_general_product_data', array( self::class, 'fields' ), 20 );
 			add_action( 'woocommerce_admin_process_product_object', array( self::class, 'save' ) );
@@ -143,6 +145,50 @@ final class Kashrut {
 		printf(
 			'<div class="kashrut"><p class="kashrut__title" id="kashrut-title">%1$s</p><ul class="kashrut__list" role="list" aria-labelledby="kashrut-title">%2$s</ul></div>',
 			esc_html__( 'Kashrut', 'shevach-core' ),
+			$items // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
+		);
+	}
+
+	/**
+	 * The logos on a product card (template-parts/product-card.php), small, at the bottom corner
+	 * of the image. Filter shevach_kashrut_on_cards (false) turns them off.
+	 *
+	 * @param mixed $product Product.
+	 */
+	public static function card( $product ): void {
+		if ( ! $product instanceof WC_Product || ! apply_filters( 'shevach_kashrut_on_cards', true, $product ) ) {
+			return;
+		}
+		$certs = self::for_product( $product );
+		if ( ! $certs ) {
+			return;
+		}
+		$lang  = Language::is_he() ? 'he' : 'en';
+		$items = '';
+		foreach ( $certs as $cert ) {
+			$name  = (string) $cert[ $lang ];
+			$image = self::attachment( (string) $cert['logo'] );
+			$logo  = $image ? wp_get_attachment_image(
+				$image,
+				'thumbnail',
+				false,
+				array(
+					'alt'     => $name,
+					'class'   => 'card-kashrut__logo',
+					'loading' => 'lazy',
+					'sizes'   => '64px',
+				)
+			) : '';
+			if ( '' !== $logo ) {
+				$items .= '<li class="card-kashrut__item">' . $logo . '</li>';
+			}
+		}
+		if ( '' === $items ) {
+			return;
+		}
+		printf(
+			'<ul class="card-kashrut" role="list" aria-label="%1$s">%2$s</ul>',
+			esc_attr__( 'Kashrut', 'shevach-core' ),
 			$items // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
 		);
 	}
