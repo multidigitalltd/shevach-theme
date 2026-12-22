@@ -290,33 +290,54 @@ add_filter(
 );
 
 /**
- * The card payment method (PayPlus) says that American Express (Amex) is not accepted, in red:
- * the line the store wrote in the method's description gets its own class, and on the Hebrew
- * site it says so in Hebrew. A card method whose description has no such line gets one.
+ * In a payment method's box, the sentence about American Express (Amex) is shown in red. The
+ * text itself is the store's, in the payment plugin's settings (PayPlus prints its description
+ * as plain text, past WooCommerce's description filter, so the theme marks it in the printed
+ * box: woocommerce/checkout/payment-method.php). On the Hebrew site the Amex sentence, and the
+ * PayPlus sentence before it, are shown in Hebrew.
  *
- * @param string $description Gateway description (HTML).
- * @param string $gateway_id  Gateway ID.
+ * @param string $html The payment box's HTML, as the gateway printed it.
  */
-function shevach_theme_payment_card_notice( $description, $gateway_id = '' ): string {
-	$description = (string) $description;
-	$amex        = '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu';
-	$he          = class_exists( '\Shevach\Core\I18n\Language' ) && \Shevach\Core\I18n\Language::is_he();
-	$words       = __( 'Unfortunately, right now we can’t accept American Express (Amex).', 'shevach-theme' );
-	if ( ! preg_match( $amex, $description ) ) {
-		if ( 'payplus-payment-gateway' !== (string) $gateway_id ) {
-			return $description;
-		}
-		return $description . ( '' !== trim( $description ) ? '<br>' : '' ) . '<span class="payment-notice">' . esc_html( $words ) . '</span>';
+function shevach_theme_payment_box_notice( string $html ): string {
+	$amex = '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu';
+	if ( ! preg_match( $amex, $html ) ) {
+		return $html;
 	}
-	$lines = preg_split( '/(<br\s*\/?>|\R)/i', $description, -1, PREG_SPLIT_DELIM_CAPTURE );
-	foreach ( (array) $lines as $i => $line ) {
-		if ( preg_match( $amex, (string) $line ) ) {
-			$lines[ $i ] = '<span class="payment-notice">' . ( $he ? esc_html( $words ) : $line ) . '</span>';
+	$he     = class_exists( '\Shevach\Core\I18n\Language' ) && \Shevach\Core\I18n\Language::is_he();
+	$hebrew = array(
+		'pay securely by debit or credit card through payplus.' => __( 'Pay securely by debit or credit card through PayPlus.', 'shevach-theme' ),
+	);
+	$parts  = preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	$skip   = false;
+	foreach ( (array) $parts as $i => $part ) {
+		$part = (string) $part;
+		if ( '' !== $part && '<' === $part[0] ) {
+			// Leave the text of scripts and styles alone.
+			if ( preg_match( '#^<(/?)(script|style)\b#i', $part, $tag ) ) {
+				$skip = '' === $tag[1];
+			}
+			continue;
 		}
+		$text = html_entity_decode( $part, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		if ( $skip || ! preg_match( $amex, $text ) ) {
+			continue;
+		}
+		$lead      = preg_match( '/^\s*/u', $text, $m ) ? $m[0] : '';
+		$sentences = preg_split( '/(?<=[.!?])\s+/u', trim( $text ) );
+		foreach ( (array) $sentences as $k => $sentence ) {
+			$sentence = (string) $sentence;
+			if ( preg_match( $amex, $sentence ) ) {
+				$words           = $he ? __( 'Unfortunately, right now we can’t accept American Express (Amex).', 'shevach-theme' ) : $sentence;
+				$sentences[ $k ] = '<span class="payment-notice">' . esc_html( $words ) . '</span>';
+				continue;
+			}
+			$key             = strtolower( trim( $sentence ) );
+			$sentences[ $k ] = esc_html( $he && isset( $hebrew[ $key ] ) ? $hebrew[ $key ] : $sentence );
+		}
+		$parts[ $i ] = esc_html( $lead ) . implode( ' ', (array) $sentences );
 	}
-	return implode( '', (array) $lines );
+	return implode( '', (array) $parts );
 }
-add_filter( 'woocommerce_gateway_description', 'shevach_theme_payment_card_notice', 20, 2 );
 
 /**
  * The store sells nothing downloadable, so My Account has no "Downloads": the tab is gone

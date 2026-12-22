@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.9.1\n"
+"Project-Id-Version: Shevach 1.9.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T06:39:21+00:00\n"
+"POT-Creation-Date: 2026-12-22T06:56:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -364,71 +364,71 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: inc/shop.php:320
+#: inc/shop.php:340
 msgid "Other areas"
 msgstr ""
 
-#: inc/shop.php:338
-#: inc/shop.php:371
+#: inc/shop.php:358
+#: inc/shop.php:391
 msgid "Free"
 msgstr ""
 
-#: inc/shop.php:343
+#: inc/shop.php:363
 msgid "With a free delivery coupon"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:346
+#: inc/shop.php:366
 #, php-format
 msgid "On orders of %s or more"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:349
+#: inc/shop.php:369
 #, php-format
 msgid "On orders of %s or more, with a free delivery coupon"
 msgstr ""
 
 #. translators: %s: order amount, e.g. ₪200
-#: inc/shop.php:352
+#: inc/shop.php:372
 #, php-format
 msgid "On orders of %s or more, or with a free delivery coupon"
 msgstr ""
 
-#: inc/shop.php:369
+#: inc/shop.php:389
 msgid "Calculated at checkout"
 msgstr ""
 
-#: inc/shop.php:477
+#: inc/shop.php:497
 msgid "Description"
 msgstr ""
 
-#: inc/shop.php:530
+#: inc/shop.php:550
 msgid "Clear options"
 msgstr ""
 
-#: inc/shop.php:530
+#: inc/shop.php:550
 msgid "Clear"
 msgstr ""
 
-#: inc/shop.php:599
+#: inc/shop.php:619
 msgid "Please choose an option before adding this product to your cart."
 msgstr ""
 
-#: inc/shop.php:600
+#: inc/shop.php:620
 msgid "Sorry, this option is unavailable. Please choose another one."
 msgstr ""
 
-#: inc/shop.php:601
+#: inc/shop.php:621
 msgid "Sorry, no product matches your choice. Please choose another option."
 msgstr ""
 
-#: inc/shop.php:602
+#: inc/shop.php:622
 msgid "Product options cleared."
 msgstr ""
 
-#: inc/shop.php:603
-#: inc/shop.php:624
+#: inc/shop.php:623
+#: inc/shop.php:644
 msgid "Sold out"
 msgstr ""
 
@@ -469,7 +469,11 @@ msgstr ""
 msgid "Continue to payment"
 msgstr ""
 
-#: inc/woocommerce.php:304
+#: inc/woocommerce.php:308
+msgid "Pay securely by debit or credit card through PayPlus."
+msgstr ""
+
+#: inc/woocommerce.php:330
 msgid "Unfortunately, right now we can’t accept American Express (Amex)."
 msgstr ""
 

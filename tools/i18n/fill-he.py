@@ -519,6 +519,7 @@ HE = {
     "new orders are stopped.": "הזמנות חדשות עצורות.",
     # 1.9.2: the Amex notice in Hebrew.
     "Unfortunately, right now we can’t accept American Express (Amex).": "לצערנו, כרגע איננו יכולים לקבל אמריקן אקספרס (Amex).",
+    "Pay securely by debit or credit card through PayPlus.": "תשלום מאובטח בכרטיס חיוב או אשראי דרך PayPlus.",
 }
 
 # Plural strings: singular msgid -> (Hebrew for one, Hebrew for many).
