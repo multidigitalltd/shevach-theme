@@ -28,7 +28,7 @@ echo is_wp_error( $r ) ? "error:" . $r->get_error_code() : wp_json_encode( $r );
 q() { python3 -c "import json,sys; d=json.loads(sys.stdin.read()); print($1)"; }
 day() { $WP eval "echo ( new DateTimeImmutable( 'now', wp_timezone() ) )->modify( '$1' )->format( 'Y-m-d' );"; }
 
-check "seven abilities in their category" "$($WP eval '$n = array(); foreach ( wp_get_abilities() as $a ) { if ( 0 === strpos( $a->get_name(), "shevach/" ) ) { $n[] = $a->get_name() . ":" . $a->get_category(); } } sort( $n ); echo count( $n ), " ", count( array_filter( $n, fn( $x ) => str_ends_with( $x, ":shevach-delivery" ) ) );')" "7 7"
+check "seven delivery abilities in their category (and seven of orders)" "$($WP eval '$n = array(); foreach ( wp_get_abilities() as $a ) { if ( 0 === strpos( $a->get_name(), "shevach/" ) ) { $n[] = $a->get_name() . ":" . $a->get_category(); } } sort( $n ); echo count( array_filter( $n, fn( $x ) => str_ends_with( $x, ":shevach-delivery" ) ) ), " ", count( array_filter( $n, fn( $x ) => str_ends_with( $x, ":shevach-orders" ) ) ), " ", count( $n );')" "7 7 14"
 check "the read is marked read-only" "$($WP eval 'var_export( wp_get_ability( "shevach/get-delivery-times" )->get_meta()["annotations"]["readonly"] );')" "true"
 check "a customer may not read" "$(run "$CUSTOMER" shevach/get-delivery-times)" "error:ability_invalid_permissions"
 check "read with {} as input too" "$(run "$ADMIN" shevach/get-delivery-times '{}' | q 'd["in_use"]')" "True"

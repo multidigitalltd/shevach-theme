@@ -9,10 +9,99 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T22:30:44+00:00\n"
+"POT-Creation-Date: 2026-12-22T04:59:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
+
+#: includes/account/class-google-login.php:423
+msgid "or"
+msgstr "או"
+
+#: includes/account/class-google-login.php:426
+msgid "Continue with Google"
+msgstr "המשך עם Google"
+
+#: includes/account/class-google-login.php:439
+msgid "The Google sign-in took too long, or was opened in another browser. Please try again."
+msgstr "ההתחברות עם Google ארכה יותר מדי זמן או נפתחה בדפדפן אחר. נא לנסות שוב."
+
+#: includes/account/class-google-login.php:440
+msgid "Google sign-in was cancelled."
+msgstr "ההתחברות עם Google בוטלה."
+
+#: includes/account/class-google-login.php:441
+msgid "Google did not confirm the sign-in. Please try again, or log in with your email and password."
+msgstr "Google לא אישרה את ההתחברות. נא לנסות שוב, או להתחבר עם האימייל והסיסמה."
+
+#: includes/account/class-google-login.php:442
+msgid "Your Google account has no verified email address, so it cannot be used to log in here."
+msgstr "לחשבון Google הזה אין כתובת אימייל מאומתת, ולכן אי אפשר להתחבר איתו כאן."
+
+#: includes/account/class-google-login.php:443
+msgid "Store staff accounts log in with their password, not with Google."
+msgstr "חשבונות של צוות החנות מתחברים עם סיסמה ולא עם Google."
+
+#: includes/account/class-google-login.php:444
+msgid "This email address is linked to a different Google account. Log in with your email and password."
+msgstr "כתובת האימייל הזו מקושרת לחשבון Google אחר. נא להתחבר עם האימייל והסיסמה."
+
+#: includes/account/class-google-login.php:445
+msgid "We could not create an account for you. Please try again, or contact us."
+msgstr "לא הצלחנו ליצור עבורך חשבון. נא לנסות שוב או לפנות אלינו."
+
+#: includes/account/class-google-login.php:446
+msgid "Google sign-in is not available right now. Please log in with your email and password."
+msgstr "ההתחברות עם Google לא זמינה כרגע. נא להתחבר עם האימייל והסיסמה."
+
+#: includes/account/class-google-login.php:498
+#: includes/account/class-google-login.php:500
+msgid "Log in with Google"
+msgstr "התחברות עם Google"
+
+#: includes/account/class-google-login.php:500
+msgid "the WP Social plugin is still active, so the theme waits. Turn the plugin off: the theme reads its Google keys and uses the same address, so nothing changes in Google."
+msgstr "התוסף WP Social עדיין פעיל, ולכן התבנית ממתינה. כשמכבים את התוסף, התבנית קוראת את מפתחות Google שלו ומשתמשת באותה כתובת, כך שב-Google לא צריך לשנות דבר."
+
+#: includes/account/class-google-login.php:502
+msgid "Using the Google keys saved by WP Social. Fill them in here to keep them after WP Social is deleted."
+msgstr "בשימוש: מפתחות Google שנשמרו ב-WP Social. כדאי למלא אותם כאן, כדי שיישארו גם אחרי מחיקת WP Social."
+
+#: includes/account/class-google-login.php:506
+msgid "Google button"
+msgstr "כפתור Google"
+
+#: includes/account/class-google-login.php:511
+msgid "Show \"Continue with Google\" on the login forms (My account and checkout)"
+msgstr "הצגת \"המשך עם Google\" בטופסי ההתחברות (החשבון שלי והקופה)"
+
+#: includes/account/class-google-login.php:516
+msgid "Client ID"
+msgstr "Client ID"
+
+#: includes/account/class-google-login.php:520
+msgid "Client secret"
+msgstr "Client secret"
+
+#: includes/account/class-google-login.php:523
+msgid "A secret is saved. Leave empty to keep it."
+msgstr "יש סוד שמור. להשאיר ריק כדי לשמור עליו."
+
+#: includes/account/class-google-login.php:523
+msgid "Not saved here yet."
+msgstr "עדיין לא נשמר כאן."
+
+#: includes/account/class-google-login.php:525
+msgid "Remove the saved secret"
+msgstr "מחיקת הסוד השמור"
+
+#: includes/account/class-google-login.php:530
+msgid "Authorized redirect URI"
+msgstr "Authorized redirect URI"
+
+#: includes/account/class-google-login.php:533
+msgid "In Google Cloud Console › Credentials › the OAuth client, this address must be listed under \"Authorized redirect URIs\" (it is WP Social’s, so it is usually there already)."
+msgstr "ב-Google Cloud Console › Credentials › ה-OAuth client, הכתובת הזו צריכה להופיע תחת \"Authorized redirect URIs\". זו הכתובת של WP Social, ולכן בדרך כלל היא כבר שם."
 
 #: includes/class-settings.php:61
 #: includes/contact/class-form.php:171
@@ -109,16 +198,16 @@ msgstr "שכונות (אחת בכל שורה: קוד | אנגלית | עברית
 msgid "Minimum order, before delivery (0 = no minimum)"
 msgstr "מינימום הזמנה, לפני משלוח (0 = בלי מינימום)"
 
-#: includes/class-settings.php:243
-#: includes/class-settings.php:260
+#: includes/class-settings.php:275
+#: includes/class-settings.php:292
 msgid "Shevach settings"
 msgstr "הגדרות שבח"
 
-#: includes/class-settings.php:244
+#: includes/class-settings.php:276
 msgid "Shevach"
 msgstr "שבח"
 
-#: includes/class-settings.php:265
+#: includes/class-settings.php:297
 #: includes/migration/class-screen.php:70
 #: includes/migration/class-screen.php:71
 #: includes/migration/class-screen.php:122
@@ -126,122 +215,122 @@ msgstr "שבח"
 msgid "Hebrew site"
 msgstr "האתר העברי"
 
-#: includes/class-settings.php:269
+#: includes/class-settings.php:301
 msgid "Open the Hebrew site (/he/) to visitors"
 msgstr "פתיחת האתר העברי (/he/) לגולשים"
 
-#: includes/class-settings.php:271
+#: includes/class-settings.php:303
 msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
 msgstr "כל עוד הוא סגור, גולשים בכתובות /he/ מועברים לעמוד באנגלית. מנהלי החנות עדיין יכולים לצפות בעברית."
 
-#: includes/class-settings.php:275
+#: includes/class-settings.php:307
 msgid "Business details"
 msgstr "פרטי העסק"
 
-#: includes/class-settings.php:279
+#: includes/class-settings.php:311
 msgid "Accessibility statement"
 msgstr "הצהרת נגישות"
 
-#: includes/class-settings.php:280
+#: includes/class-settings.php:312
 msgid "Shown by the [shevach_accessibility_statement] shortcode, in the page language."
 msgstr "מוצג על ידי הקוד המקוצר [shevach_accessibility_statement], בשפת העמוד."
 
-#: includes/class-settings.php:284
+#: includes/class-settings.php:316
 msgid "Delivery page"
 msgstr "עמוד משלוחים"
 
-#: includes/class-settings.php:285
+#: includes/class-settings.php:317
 msgid "Shown on the page that uses the \"Delivery\" template, with a search box. Prices come from WooCommerce > Settings > Shipping."
 msgstr "מוצג בעמוד שמשתמש בתבנית \"Delivery\", עם תיבת חיפוש. המחירים נלקחים מ-WooCommerce > הגדרות > משלוח."
 
-#: includes/class-settings.php:289
+#: includes/class-settings.php:321
 msgid "Checkout and orders"
 msgstr "קופה והזמנות"
 
-#: includes/class-settings.php:294
+#: includes/class-settings.php:326
 msgid "Language of the emails to the store"
 msgstr "שפת המיילים לחנות"
 
-#: includes/class-settings.php:297
+#: includes/class-settings.php:329
 msgid "Hebrew"
 msgstr "עברית"
 
-#: includes/class-settings.php:298
+#: includes/class-settings.php:330
 msgid "English"
 msgstr "אנגלית"
 
-#: includes/class-settings.php:300
+#: includes/class-settings.php:332
 msgid "New order and other emails to the store, with the products’ Hebrew names, whatever language the customer ordered in."
 msgstr "מייל \"הזמנה חדשה\" ושאר המיילים לחנות, עם השמות העבריים של המוצרים, בכל שפה שהלקוח הזמין בה."
 
-#: includes/class-settings.php:304
-#: includes/class-settings.php:307
+#: includes/class-settings.php:336
+#: includes/class-settings.php:339
 msgid "Delivery times"
 msgstr "מועדי משלוח"
 
-#: includes/class-settings.php:305
+#: includes/class-settings.php:337
 msgid "At checkout the customer chooses a date and a time slot, for delivery and for store pickup."
 msgstr "בקופה הלקוח בוחר תאריך וחלון זמן, למשלוח ולאיסוף עצמי."
 
-#: includes/class-settings.php:307
+#: includes/class-settings.php:339
 msgid "the WooCommerce Delivery Slots plugin is still active, so the theme waits. Turn the plugin off, then place an order and check the date and time in the order and its email."
 msgstr "התוסף WooCommerce Delivery Slots עדיין פעיל, ולכן התבנית ממתינה. יש לכבות את התוסף, ואז לבצע הזמנה ולבדוק את התאריך והשעה בהזמנה ובמייל שלה."
 
-#: includes/class-settings.php:313
+#: includes/class-settings.php:345
 msgid "Store features"
 msgstr "תכונות החנות"
 
-#: includes/class-settings.php:316
+#: includes/class-settings.php:349
 msgid "Wishlist page"
 msgstr "עמוד רשימת המשאלות"
 
-#: includes/class-settings.php:324
+#: includes/class-settings.php:357
 msgid "— None (wishlist off) —"
 msgstr "— ללא (רשימת המשאלות כבויה) —"
 
-#: includes/class-settings.php:329
+#: includes/class-settings.php:362
 msgid "The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing)."
 msgstr "העמוד שמציג את המוצרים שהגולש שמר. התוכן שלו צריך לכלול את הקוד המקוצר [shevach_wishlist] (נוסף אוטומטית אם חסר)."
 
-#: includes/class-settings.php:344
+#: includes/class-settings.php:378
 msgid "Neighborhoods"
 msgstr "שכונות"
 
-#: includes/class-settings.php:345
+#: includes/class-settings.php:379
 msgid "Store pickup before the address"
 msgstr "איסוף עצמי לפני הכתובת"
 
-#: includes/class-settings.php:346
+#: includes/class-settings.php:380
 msgid "Minimum order"
 msgstr "מינימום הזמנה"
 
-#: includes/class-settings.php:353
+#: includes/class-settings.php:387
 msgid "a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order."
 msgstr "snippet ב-Code Snippets עדיין עושה את זה, ולכן התבנית ממתינה. יש לכבות אותו שם, ואז לבדוק הזמנה מלאה."
 
-#: includes/class-settings.php:360
+#: includes/class-settings.php:394
 msgid "Checkout fields"
 msgstr "שדות הקופה"
 
-#: includes/class-settings.php:361
+#: includes/class-settings.php:395
 msgid "the Checkout Field Editor plugin is still active, so the theme waits. Turn the plugin off, then check a full order (delivery and pickup)."
 msgstr "התוסף Checkout Field Editor עדיין פעיל, ולכן התבנית ממתינה. יש לכבות את התוסף, ואז לבדוק הזמנה מלאה (משלוח ואיסוף עצמי)."
 
-#: includes/class-settings.php:367
+#: includes/class-settings.php:401
 #: includes/store/class-kashrut.php:145
 #: includes/store/class-kashrut.php:171
 msgid "Kashrut"
 msgstr "כשרות"
 
-#: includes/class-settings.php:368
+#: includes/class-settings.php:402
 msgid "JetEngine is still active, so its own box edits the certifications. The product pages already show the logos. Turn JetEngine off and three checkboxes appear in Product data › General."
 msgstr "JetEngine עדיין פעיל, ולכן הכשרויות נערכות בתיבה שלו. הלוגואים כבר מוצגים בעמודי המוצרים. אחרי כיבוי JetEngine יופיעו שלוש תיבות סימון בנתוני מוצר › כללי."
 
-#: includes/class-settings.php:374
+#: includes/class-settings.php:408
 msgid "Accessibility toolbar"
 msgstr "סרגל נגישות"
 
-#: includes/class-settings.php:375
+#: includes/class-settings.php:409
 msgid "the OneTap plugin is still active, so the theme does not show its own toolbar. Turn the plugin off and the theme toolbar appears at once."
 msgstr "התוסף OneTap עדיין פעיל, ולכן התבנית לא מציגה את הסרגל שלה. יש לכבות את התוסף, והסרגל של התבנית יופיע מיד."
 
@@ -661,6 +750,57 @@ msgstr "איסוף עצמי"
 msgid "Choose a neighborhood we deliver to, to see the delivery options."
 msgstr "בחרו שכונה באזור החלוקה כדי להציג אפשרויות משלוח."
 
+#: includes/store/class-closed.php:59
+msgid "Closed for orders:"
+msgstr "סגורים להזמנות:"
+
+#. translators: %s: date and time.
+#: includes/store/class-closed.php:60
+#, php-format
+msgid "new orders are stopped until %s."
+msgstr "הזמנות חדשות עצורות עד %s."
+
+#. translators: %s: date and time.
+#: includes/store/class-closed.php:60
+msgid "new orders are stopped."
+msgstr "הזמנות חדשות עצורות."
+
+#: includes/store/class-closed.php:62
+msgid "Change"
+msgstr "שינוי"
+
+#: includes/store/class-closed.php:246
+msgid "Closed for orders"
+msgstr "סגורים להזמנות"
+
+#: includes/store/class-closed.php:250
+msgid "Stop new orders (browsing, the cart and payment links still work)"
+msgstr "עצירת הזמנות חדשות (הגלישה, הסל וקישורי תשלום ממשיכים לעבוד)"
+
+#: includes/store/class-closed.php:253
+msgid "Closed now."
+msgstr "סגור עכשיו."
+
+#: includes/store/class-closed.php:255
+msgid "Open again: the reopening time has passed."
+msgstr "פתוח שוב: מועד הפתיחה מחדש עבר."
+
+#: includes/store/class-closed.php:260
+msgid "Open again at (optional)"
+msgstr "פתיחה מחדש ב- (לא חובה)"
+
+#: includes/store/class-closed.php:263
+msgid "Site time. Empty: closed until the switch is turned off."
+msgstr "לפי שעון האתר. ריק: סגור עד שמכבים את המתג."
+
+#: includes/store/class-closed.php:267
+msgid "Message (English, optional)"
+msgstr "הודעה (אנגלית, לא חובה)"
+
+#: includes/store/class-closed.php:271
+msgid "Message (Hebrew, optional)"
+msgstr "הודעה (עברית, לא חובה)"
+
 #: includes/store/class-fields.php:92
 msgid "WhatsApp number"
 msgstr "מספר וואטסאפ"
@@ -854,164 +994,164 @@ msgid_plural "%d products from your list are in the cart."
 msgstr[0] "מוצר אחד מהרשימה נמצא עכשיו בסל."
 msgstr[1] "%d מוצרים מהרשימה נמצאים עכשיו בסל."
 
-#: includes/store/class-lists.php:745
+#: includes/store/class-lists.php:748
 msgid "This list was not found."
 msgstr "הרשימה לא נמצאה."
 
-#: includes/store/class-lists.php:758
+#: includes/store/class-lists.php:761
 msgid "Save the products you order often as a list, and order them again in one tap. Save your cart (on the cart page) or a previous order (in Orders), or start a new list here."
 msgstr "אפשר לשמור את המוצרים שמזמינים לעתים קרובות כרשימה, ולהזמין אותם שוב בלחיצה אחת. שומרים את הסל (בעמוד הסל) או הזמנה קודמת (בהזמנות), או פותחים כאן רשימה חדשה."
 
 #. translators: 1: number of products, 2: date
-#: includes/store/class-lists.php:769
+#: includes/store/class-lists.php:772
 #, php-format
 msgid "%1$d product · updated %2$s"
 msgid_plural "%1$d products · updated %2$s"
 msgstr[0] "מוצר אחד · עודכנה %2$s"
 msgstr[1] "%1$d מוצרים · עודכנה %2$s"
 
-#: includes/store/class-lists.php:777
+#: includes/store/class-lists.php:780
 msgid "Add to cart"
 msgstr "הוספה לסל"
 
-#: includes/store/class-lists.php:784
+#: includes/store/class-lists.php:787
 msgid "Edit"
 msgstr "עריכה"
 
-#: includes/store/class-lists.php:796
+#: includes/store/class-lists.php:799
 msgid "New list name"
 msgstr "שם לרשימה חדשה"
 
-#: includes/store/class-lists.php:798
+#: includes/store/class-lists.php:801
 msgid "Create a list"
 msgstr "יצירת רשימה"
 
-#: includes/store/class-lists.php:812
+#: includes/store/class-lists.php:815
 msgid "← All lists"
 msgstr "→ כל הרשימות"
 
-#: includes/store/class-lists.php:816
-#: includes/store/class-lists.php:864
+#: includes/store/class-lists.php:819
+#: includes/store/class-lists.php:867
 msgid "Save changes"
 msgstr "שמירת השינויים"
 
-#: includes/store/class-lists.php:819
+#: includes/store/class-lists.php:822
 msgid "List name"
 msgstr "שם הרשימה"
 
-#: includes/store/class-lists.php:825
+#: includes/store/class-lists.php:828
 msgid "The list is empty. Search below for products to add."
 msgstr "הרשימה ריקה. אפשר לחפש למטה מוצרים ולהוסיף אותם."
 
-#: includes/store/class-lists.php:827
+#: includes/store/class-lists.php:830
 msgid "Products in the list"
 msgstr "המוצרים ברשימה"
 
-#: includes/store/class-lists.php:828
+#: includes/store/class-lists.php:831
 msgid "Product"
 msgstr "מוצר"
 
-#: includes/store/class-lists.php:828
+#: includes/store/class-lists.php:831
 msgid "Price"
 msgstr "מחיר"
 
-#: includes/store/class-lists.php:828
+#: includes/store/class-lists.php:831
 msgid "Quantity"
 msgstr "כמות"
 
-#: includes/store/class-lists.php:828
+#: includes/store/class-lists.php:831
 msgid "Remove"
 msgstr "הסרה"
 
-#: includes/store/class-lists.php:839
+#: includes/store/class-lists.php:842
 msgid "Not available now"
 msgstr "לא זמין כרגע"
 
 #. translators: %s: product name
-#: includes/store/class-lists.php:846
+#: includes/store/class-lists.php:849
 #, php-format
 msgid "Quantity of %s"
 msgstr "כמות של %s"
 
 #. translators: %s: product name
-#: includes/store/class-lists.php:854
+#: includes/store/class-lists.php:857
 #, php-format
 msgid "Remove %s from the list"
 msgstr "הסרת %s מהרשימה"
 
-#: includes/store/class-lists.php:862
+#: includes/store/class-lists.php:865
 msgid "Add the list to the cart"
 msgstr "הוספת הרשימה לסל"
 
-#: includes/store/class-lists.php:873
+#: includes/store/class-lists.php:876
 msgid "Delete this list"
 msgstr "מחיקת הרשימה"
 
-#: includes/store/class-lists.php:889
+#: includes/store/class-lists.php:892
 msgid "Add products"
 msgstr "הוספת מוצרים"
 
 #. translators: %d: most products
-#: includes/store/class-lists.php:892
+#: includes/store/class-lists.php:895
 #, php-format
 msgid "A list holds up to %d products."
 msgstr "ברשימה אפשר לשמור עד %d מוצרים."
 
-#: includes/store/class-lists.php:898
+#: includes/store/class-lists.php:901
 msgid "Product name"
 msgstr "שם המוצר"
 
-#: includes/store/class-lists.php:900
+#: includes/store/class-lists.php:903
 msgid "Search"
 msgstr "חיפוש"
 
-#: includes/store/class-lists.php:901
+#: includes/store/class-lists.php:904
 msgid "Find products for the list"
 msgstr "חיפוש מוצרים לרשימה"
 
-#: includes/store/class-lists.php:909
+#: includes/store/class-lists.php:912
 msgid "No products were found."
 msgstr "לא נמצאו מוצרים."
 
 #. translators: %d: number of results
-#: includes/store/class-lists.php:913
+#: includes/store/class-lists.php:916
 #, php-format
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] "תוצאה אחת"
 msgstr[1] "%d תוצאות"
 
-#: includes/store/class-lists.php:924
+#: includes/store/class-lists.php:927
 msgid "Add"
 msgstr "הוספה"
 
-#: includes/store/class-lists.php:1022
+#: includes/store/class-lists.php:1026
 msgid "Order again"
 msgstr "להזמין שוב"
 
-#: includes/store/class-lists.php:1034
-#: includes/store/class-lists.php:1053
-#: includes/store/class-lists.php:1082
+#: includes/store/class-lists.php:1038
+#: includes/store/class-lists.php:1057
+#: includes/store/class-lists.php:1086
 msgid "Save as list"
 msgstr "שמירה כרשימה"
 
-#: includes/store/class-lists.php:1065
+#: includes/store/class-lists.php:1069
 msgid "Order this often?"
 msgstr "מזמינים את זה הרבה?"
 
-#: includes/store/class-lists.php:1069
+#: includes/store/class-lists.php:1073
 msgid "Save your cart as a list and order it again in one tap."
 msgstr "אפשר לשמור את הסל כרשימה ולהזמין אותו שוב בלחיצה אחת."
 
-#: includes/store/class-lists.php:1071
+#: includes/store/class-lists.php:1075
 msgid "Log in to save it"
 msgstr "התחברות כדי לשמור"
 
-#: includes/store/class-lists.php:1079
+#: includes/store/class-lists.php:1083
 msgid "List name (optional)"
 msgstr "שם לרשימה (לא חובה)"
 
-#: includes/store/class-lists.php:1081
+#: includes/store/class-lists.php:1085
 msgid "For example: weekly fruit"
 msgstr "לדוגמה: פירות לשבוע"
 

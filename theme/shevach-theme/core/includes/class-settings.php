@@ -149,7 +149,7 @@ final class Settings {
 		if ( array_key_exists( $key, Store\Slots::DEFAULTS ) ) {
 			return Store\Slots::initial( $key );
 		}
-		return self::DEFAULTS[ $key ] ?? null;
+		return self::DEFAULTS[ $key ] ?? Store\Closed::DEFAULTS[ $key ] ?? null;
 	}
 
 	/**
@@ -214,7 +214,39 @@ final class Settings {
 			'neighborhoods'  => $lines( $input['neighborhoods'] ?? self::get( 'neighborhoods' ), 300 ),
 			'min_order'      => max( 0, round( (float) str_replace( ',', '.', (string) ( $input['min_order'] ?? self::get( 'min_order' ) ) ), 2 ) ),
 			'store_email'    => in_array( $input['store_email'] ?? self::get( 'store_email' ), array( 'en', 'he' ), true ) ? ( $input['store_email'] ?? self::get( 'store_email' ) ) : 'he',
-		) + Store\Slots::sanitize( self::slot_input( $input ) );
+		) + Store\Slots::sanitize( self::slot_input( $input ) ) + Store\Closed::sanitize( $input );
+	}
+
+	/**
+	 * Change some settings from code (the WhatsApp bot's abilities): only the keys given, each
+	 * already in its stored form, past the settings screen's sanitizer (in wp-admin it is
+	 * registered, and it reads the stored delivery days as a list). Read back after saving.
+	 *
+	 * @param array<string, mixed> $changes Key => stored value.
+	 * @return bool Whether the settings now hold the changes.
+	 */
+	public static function write( array $changes ): bool {
+		$saved = get_option( self::OPTION, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		foreach ( $changes as $key => $value ) {
+			$saved[ $key ] = $value;
+		}
+		$filter   = 'sanitize_option_' . self::OPTION;
+		$callback = array( self::class, 'sanitize' );
+		$priority = has_filter( $filter, $callback );
+		if ( false !== $priority ) {
+			remove_filter( $filter, $callback, $priority );
+		}
+		update_option( self::OPTION, $saved );
+		if ( false !== $priority ) {
+			add_filter( $filter, $callback, $priority );
+		}
+		foreach ( $changes as $key => $value ) {
+			if ( self::get( $key ) !== $value ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -312,6 +344,7 @@ final class Settings {
 				</table>
 				<h2><?php esc_html_e( 'Store features', 'shevach-core' ); ?></h2>
 				<table class="form-table" role="presentation">
+					<?php Store\Closed::render_settings( self::OPTION ); ?>
 					<tr>
 						<th scope="row"><label for="shevach-wishlist-page"><?php esc_html_e( 'Wishlist page', 'shevach-core' ); ?></label></th>
 						<td>
@@ -330,6 +363,7 @@ final class Settings {
 						</td>
 					</tr>
 				</table>
+				<?php Account\Google_Login::render_settings(); ?>
 				<?php submit_button(); ?>
 			</form>
 		</div>

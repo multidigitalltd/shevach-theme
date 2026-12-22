@@ -7,6 +7,7 @@
 
 namespace Shevach\Core;
 
+use Shevach\Core\Account\Google_Login;
 use Shevach\Core\Contact\Form as Contact_Form;
 use Shevach\Core\Content\Accessibility;
 use Shevach\Core\Content\Redirects;
@@ -22,12 +23,15 @@ use Shevach\Core\I18n\Shipping;
 use Shevach\Core\I18n\Slugs;
 use Shevach\Core\Search\Search;
 use Shevach\Core\Store\Checkout;
+use Shevach\Core\Store\Closed;
 use Shevach\Core\Store\Delivery_Abilities;
 use Shevach\Core\Store\Fields;
 use Shevach\Core\Store\Slots;
 use Shevach\Core\Store\Kashrut;
 use Shevach\Core\Store\Labels;
 use Shevach\Core\Store\Lists;
+use Shevach\Core\Store\Order_Abilities;
+use Shevach\Core\Store\Order_Tools;
 use Shevach\Core\Store\Whatsapp;
 use Shevach\Core\Wishlist\Wishlist;
 
@@ -74,13 +78,17 @@ final class Plugin {
 		Search::register();
 		Wishlist::register();
 		Checkout::register();
+		Closed::register();
 		Fields::register();
 		Slots::register();
 		Delivery_Abilities::register();
 		Kashrut::register();
 		Labels::register();
 		Lists::register();
+		Order_Tools::register();
+		Order_Abilities::register();
 		Whatsapp::register();
+		Google_Login::register();
 
 		if ( is_admin() ) {
 			Settings::register();
