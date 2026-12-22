@@ -97,6 +97,7 @@ final class Lists {
 		// "Order again" adds to the cart: what the customer already picked stays there.
 		add_filter( 'woocommerce_empty_cart_when_order_again', '__return_false' );
 		add_filter( 'woocommerce_add_order_again_cart_item', array( self::class, 'order_again_adds' ), 10, 2 );
+		add_action( 'woocommerce_ordered_again', array( self::class, 'ordered_again' ), 10, 3 );
 		add_filter( 'woocommerce_my_account_my_orders_actions', array( self::class, 'order_actions' ), 20, 2 );
 		add_action( 'woocommerce_order_details_after_order_table', array( self::class, 'order_form' ), 20 );
 		add_action( 'woocommerce_after_cart', array( self::class, 'cart_form' ) );
@@ -165,8 +166,69 @@ final class Lists {
 		$saved = WC()->session ? (array) WC()->session->get( 'cart', array() ) : array();
 		if ( isset( $saved[ $cart_id ]['quantity'], $item['quantity'] ) ) {
 			$item['quantity'] = (int) $item['quantity'] + (int) $saved[ $cart_id ]['quantity'];
+			++self::$merged;
 		}
 		return $item;
+	}
+
+	/**
+	 * Order lines that "Order again" added to a line already in the cart.
+	 *
+	 * @var int
+	 */
+	private static int $merged = 0;
+
+	/**
+	 * Order lines that really could not be added, once WooCommerce has counted.
+	 *
+	 * @var int
+	 */
+	private static int $missing = 0;
+
+	/**
+	 * The words WooCommerce is about to say: it counts only new cart lines as added, so a line
+	 * that went into one already in the cart would be called unavailable. Correct the count, and
+	 * say the cart was filled when every line went into one already there.
+	 *
+	 * @param mixed $order_id    Order ID.
+	 * @param mixed $order_items The order's lines.
+	 * @param mixed $cart        The cart as it will be.
+	 */
+	public static function ordered_again( $order_id, $order_items, $cart ): void {
+		$merged       = self::$merged;
+		self::$merged = 0;
+		if ( 0 === $merged || ! WC()->session ) {
+			return;
+		}
+		$before        = count( (array) WC()->session->get( 'cart', array() ) );
+		$added         = count( (array) $cart ) - $before;
+		$wc_missing    = count( (array) $order_items ) - $added;
+		self::$missing = max( 0, $wc_missing - $merged );
+		if ( $wc_missing > 0 ) {
+			add_filter(
+				'woocommerce_add_error',
+				static function ( $message ) use ( $wc_missing ) {
+					/* translators: %d item count */
+					$theirs = sprintf( _n( '%d item from your previous order is currently unavailable and could not be added to your cart.', '%d items from your previous order are currently unavailable and could not be added to your cart.', $wc_missing, 'woocommerce' ), $wc_missing ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own words, to recognize them.
+					if ( $message !== $theirs ) {
+						return $message;
+					}
+					$missing = Lists::missing();
+					/* translators: %d item count */
+					return 0 === $missing ? '' : sprintf( _n( '%d item from your previous order is currently unavailable and could not be added to your cart.', '%d items from your previous order are currently unavailable and could not be added to your cart.', $missing, 'woocommerce' ), $missing ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own words.
+				}
+			);
+		}
+		if ( $added <= 0 ) {
+			wc_add_notice( __( 'The cart has been filled with the items from your previous order.', 'woocommerce' ) ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WooCommerce's own words.
+		}
+	}
+
+	/**
+	 * Order lines that really could not be added (see ordered_again).
+	 */
+	public static function missing(): int {
+		return self::$missing;
 	}
 
 	/*
