@@ -102,7 +102,7 @@
 }
 .woocommerce .button:hover, .woocommerce #place_order:hover, .checkout-button:hover { background: var(--c-lime-2); }
 .woocommerce .button:disabled, .woocommerce .button.disabled, .woocommerce .button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-.woocommerce .button--ghost, .woocommerce button[name="update_cart"], .woocommerce button[name="apply_coupon"] {
+.woocommerce .button--ghost, .woocommerce a.button.button--ghost, .woocommerce button.button.button--ghost, .woocommerce button[name="update_cart"], .woocommerce button[name="apply_coupon"] {
   background: #fff; color: #000; box-shadow: inset 0 0 0 1px #cfcfcf;
 }
 .woocommerce button[name="update_cart"]:hover:not(:disabled), .woocommerce button[name="apply_coupon"]:hover { background: var(--c-bg); }
@@ -124,3 +124,4 @@
 .woocommerce form .shevach-radio-row .input-radio { inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--c-primary-strong); }
 /* WooCommerce marks every answer as required: the question's label already says so. */
 .woocommerce form .shevach-radio-row .woocommerce-input-wrapper .required { display: none; }
+.woocommerce .button--ghost:hover { background: var(--c-bg); }
