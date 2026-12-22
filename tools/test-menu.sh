@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# The categories menu (1.9.8) against a LOCAL site: the old site's menu is found and put in
-# the "Categories menu" location once, the rail and the off-canvas menu follow its order and
-# grouping, Hebrew shows Hebrew names, edits show at once, and without a menu the category
-# tree is used. Creates two temporary menus and puts the locations back as they were.
+# The categories menu (1.9.8-1.9.9) against a LOCAL site: the old site's "All Categories" menu
+# is built and put in the "Categories menu" location once (a menu chosen by hand is kept), the
+# rail and the off-canvas menu follow a menu's order and grouping, Hebrew shows Hebrew names,
+# edits show at once, and without a menu the category tree is used. Creates temporary menus
+# and puts the locations back as they were.
 # Usage: tools/test-menu.sh [BASE_URL]
 set -uo pipefail
 BASE="${1:-http://localhost:8080}"
@@ -17,11 +18,11 @@ subs() { curl -s "$1" | tr '\n' ' ' | grep -o 'id="oc-sub-0"[^§]*' | sed 's#</u
 he_public() { $WP option patch update shevach_core_settings he_public "$1" --format=json >/dev/null; }
 
 LOC_BEFORE=$($WP eval 'echo wp_json_encode( get_nav_menu_locations() );')
-CHECKED_BEFORE=$($WP option get shevach_theme_categories_menu_checked 2>/dev/null || true)
+CHECKED_BEFORE=$($WP option get shevach_theme_categories_menu_built 2>/dev/null || true)
 cleanup() {
   LOC="$LOC_BEFORE" $WP eval 'set_theme_mod( "nav_menu_locations", json_decode( getenv( "LOC" ), true ) ); shevach_theme_flush_category_tree();'
-  for m in "Test old categories" "Test small menu"; do $WP menu delete "$m" >/dev/null 2>&1; done
-  if [ -n "$CHECKED_BEFORE" ]; then $WP option update shevach_theme_categories_menu_checked "$CHECKED_BEFORE" >/dev/null; else $WP option delete shevach_theme_categories_menu_checked >/dev/null 2>&1; fi
+  for m in "Test old categories" "Test small menu" "Shevach categories (EN)"; do $WP menu delete "$m" >/dev/null 2>&1; done
+  if [ -n "$CHECKED_BEFORE" ]; then $WP option update shevach_theme_categories_menu_built "$CHECKED_BEFORE" >/dev/null; else $WP option delete shevach_theme_categories_menu_built >/dev/null 2>&1; fi
   he_public false
 }
 trap cleanup EXIT
@@ -30,7 +31,21 @@ trap cleanup EXIT
 $WP eval '$l = get_nav_menu_locations(); unset( $l["categories"], $l["categories_he"] ); set_theme_mod( "nav_menu_locations", $l ); shevach_theme_flush_category_tree();'
 check "no menu: rail from the category tree" "$([ -n "$(rail "$BASE/")" ] && echo yes)" "yes"
 
-# A small menu (4 categories) and the old one (all top-level categories, in the old order).
+# Built and put in the location once, from an admin screen (not a visit).
+$WP menu delete "Shevach categories (EN)" >/dev/null 2>&1
+$WP option delete shevach_theme_categories_menu_built >/dev/null 2>&1
+curl -s -o /dev/null "$BASE/"
+check "a visit does not build the menu" "$($WP option get shevach_theme_categories_menu_built 2>/dev/null || echo none)" "none"
+$WP eval 'wp_set_current_user( 1 ); shevach_theme_adopt_categories_menu();'
+BUILT=$($WP eval 'echo get_nav_menu_locations()["categories"] ?? 0;')
+check "the old menu is built and placed" "$($WP eval 'echo wp_get_nav_menu_object( '"${BUILT:-0}"' )->name ?? "";')" "Shevach categories (EN)"
+check "built menu: the old order" "$(rail "$BASE/")" "Fruit|Vegetables|Shabbos|Platters|Groceries &amp; Drinks|Dairy &amp; Eggs|Deli &amp; Meat|Acai, Sushi, Salads &amp; More|Freezer"
+check "built menu: the old Fruit group" "$(subs "$BASE/")" "Shop All Fruit|Fresh Fruit|Cut Up &amp; Washed Fruit|Dried Fruit|Frozen Fruit|Fruit Platters"
+check "built menu: 38 items (9 groups, 29 links)" "$($WP menu item list "$BUILT" --format=count)" "38"
+$WP eval 'wp_set_current_user( 1 ); delete_option( "shevach_theme_categories_menu_built" ); shevach_theme_adopt_categories_menu();'
+check "built only once" "$($WP menu list --format=csv --fields=name | grep -c '^"\?Shevach categories (EN)"\?$')" "1"
+
+# Any menu in the location: its order and grouping (a small menu and an old-style one).
 SMALL=$($WP menu create "Test small menu" --porcelain)
 for s in fruit vegetables shabbos platters; do $WP menu item add-term "$SMALL" product_cat "$(term $s)" >/dev/null; done
 M=$($WP menu create "Test old categories" --porcelain)
@@ -42,14 +57,7 @@ for s in shabbos baking-pantry-basics dairy-eggs deli-meat acai-sushi-salads fre
 # A third level goes under its top-level item.
 DEEP=$($WP menu item list "$M" --fields=db_id,title --format=csv | grep ',"\?Fresh Vegetables"\?$' | cut -d, -f1)
 add cut-vegetables "" "$DEEP" >/dev/null
-
-# Found and adopted once, for a user who can edit menus only.
-$WP option delete shevach_theme_categories_menu_checked >/dev/null 2>&1
-curl -s -o /dev/null "$BASE/"
-check "a visit does not trigger the adoption" "$($WP option get shevach_theme_categories_menu_checked 2>/dev/null || echo none)" "none"
-$WP eval 'wp_set_current_user( 1 ); shevach_theme_adopt_categories_menu();'
-check "the old menu is adopted (not the small one)" "$($WP eval 'echo get_nav_menu_locations()["categories"] ?? 0;')" "$M"
-check "the theme's own menus are skipped" "$($WP eval '$t = wp_create_nav_menu( "Shevach temp" ); echo shevach_theme_find_categories_menu() === '"$M"' ? "yes" : "no"; wp_delete_nav_menu( $t );')" "yes"
+$WP eval 'set_theme_mod( "nav_menu_locations", array_merge( get_nav_menu_locations(), array( "categories" => '"$M"' ) ) );'
 
 EXPECTED="Fruit|Vegetables|Platters|Shabbos|Groceries &amp; Drinks|Dairy &amp; Eggs|Deli &amp; Meat|Acai, Sushi, Salads &amp; More|Freezer"
 check "rail: the menu's order"            "$(rail "$BASE/")" "$EXPECTED"

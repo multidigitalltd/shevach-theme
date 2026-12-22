@@ -170,49 +170,99 @@ function shevach_theme_menu_tree(): ?array {
 }
 
 /**
- * The menu the old site used for its categories: the nav menu with the most items linked to
- * categories that have products (at least 5). Menus made by this theme are skipped.
+ * The old site's "All Categories" menu: top-level category slug => its items (category slugs;
+ * "*" is the "Shop All ..." link to the top-level category itself).
+ *
+ * @return array<string, string[]>
  */
-function shevach_theme_find_categories_menu(): int {
-	$best  = 0;
-	$score = 4;
-	foreach ( wp_get_nav_menus() as $menu ) {
-		if ( str_starts_with( (string) $menu->name, 'Shevach ' ) ) {
+function shevach_theme_old_categories_menu(): array {
+	return array(
+		'fruit'                => array( '*', 'fresh-fruit-fruit', 'fresh-fruit', 'dried-fruit', 'frozen-fruit', 'fruit-platters' ),
+		'vegetables'           => array( '*', 'fresh-vegetables', 'cut-vegetables', 'frozen-vegetables', 'vegetable-platters' ),
+		'shabbos'              => array( '*', 'challahs-breads', 'shabbos-dips', 'magazines' ),
+		'platters'             => array( '*', 'fruit-platters', 'vegetable-platters' ),
+		'baking-pantry-basics' => array( '*', 'sauces-spices', 'canned-food', 'cereals-snacks', 'baking', 'oils-cooking-sprays', 'cooking-ingredients', 'grains-breads', 'cold-drinks', 'fresh-fruits-and-nuts', 'household-plasticware' ),
+		'dairy-eggs'           => array(),
+		'deli-meat'            => array(),
+		'acai-sushi-salads'    => array(),
+		'freezer'              => array(),
+	);
+}
+
+/**
+ * Build the old site's categories menu as a WordPress menu ("Shevach categories (EN)",
+ * editable in Appearance > Menus). Categories that no longer exist are left out.
+ *
+ * @return int Menu ID, or 0.
+ */
+function shevach_theme_build_categories_menu(): int {
+	$name = 'Shevach categories (EN)';
+	$menu = wp_get_nav_menu_object( $name );
+	if ( $menu ) {
+		return (int) $menu->term_id;
+	}
+	$id = wp_create_nav_menu( $name );
+	if ( is_wp_error( $id ) || ! $id ) {
+		return 0;
+	}
+	$add = static function ( WP_Term $term, int $under, string $title = '' ) use ( $id ): int {
+		$item = wp_update_nav_menu_item(
+			$id,
+			0,
+			array(
+				'menu-item-object-id' => (int) $term->term_id,
+				'menu-item-object'    => 'product_cat',
+				'menu-item-type'      => 'taxonomy',
+				'menu-item-parent-id' => $under,
+				'menu-item-title'     => $title,
+				'menu-item-status'    => 'publish',
+			)
+		);
+		return is_wp_error( $item ) ? 0 : (int) $item;
+	};
+	foreach ( shevach_theme_old_categories_menu() as $slug => $children ) {
+		$top = get_term_by( 'slug', $slug, 'product_cat' );
+		if ( ! $top instanceof WP_Term ) {
 			continue;
 		}
-		$count = 0;
-		foreach ( (array) wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) ) as $item ) {
-			if ( 'taxonomy' === $item->type && 'product_cat' === $item->object ) {
-				$term   = get_term( (int) $item->object_id, 'product_cat' );
-				$count += ( $term instanceof WP_Term && $term->count > 0 ) ? 1 : 0;
+		$top_item = $add( $top, 0 );
+		if ( ! $top_item ) {
+			continue;
+		}
+		foreach ( $children as $child ) {
+			if ( '*' === $child ) {
+				// The English menu's own words (the Hebrew site shows its own, see shevach_theme_menu_tree()).
+				$add( $top, $top_item, 'Shop All ' . html_entity_decode( $top->name, ENT_QUOTES, 'UTF-8' ) );
+				continue;
+			}
+			$term = get_term_by( 'slug', $child, 'product_cat' );
+			if ( $term instanceof WP_Term ) {
+				$add( $term, $top_item );
 			}
 		}
-		if ( $count > $score ) {
-			$best  = (int) $menu->term_id;
-			$score = $count;
-		}
 	}
-	return $best;
+	return (int) $id;
 }
 
 /**
  * Once: when the "Categories menu" location is empty, put the old site's categories menu
- * there, so the rail and the categories menu keep its order and grouping.
+ * there (built if needed), so the rail and the categories menu keep its order and grouping.
+ * A menu chosen there by hand is kept.
  */
 function shevach_theme_adopt_categories_menu(): void {
-	if ( get_option( 'shevach_theme_categories_menu_checked' ) ) {
+	if ( get_option( 'shevach_theme_categories_menu_built' ) ) {
 		return;
 	}
 	$cli = defined( 'WP_CLI' ) && WP_CLI;
 	if ( ! $cli && ! current_user_can( 'edit_theme_options' ) ) {
 		return;
 	}
-	update_option( 'shevach_theme_categories_menu_checked', time(), false );
+	update_option( 'shevach_theme_categories_menu_built', time(), false );
 	$locations = get_nav_menu_locations();
 	if ( ! empty( $locations['categories'] ) && wp_get_nav_menu_object( (int) $locations['categories'] ) ) {
 		return;
 	}
-	$menu = shevach_theme_find_categories_menu();
+	$menu = shevach_theme_build_categories_menu();
 	if ( $menu ) {
 		$locations['categories'] = $menu;
 		set_theme_mod( 'nav_menu_locations', $locations );
