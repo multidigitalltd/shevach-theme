@@ -9,7 +9,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T04:59:56+00:00\n"
+"POT-Creation-Date: 2026-12-22T06:39:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -900,258 +900,258 @@ msgstr "-%d%%"
 msgid "Sale"
 msgstr "מבצע"
 
-#: includes/store/class-lists.php:142
+#: includes/store/class-lists.php:143
 msgid "My lists"
 msgstr "הרשימות שלי"
 
-#: includes/store/class-lists.php:333
+#: includes/store/class-lists.php:395
 msgid "My list"
 msgstr "הרשימה שלי"
 
-#: includes/store/class-lists.php:475
+#: includes/store/class-lists.php:537
 msgid "A product that is no longer sold"
 msgstr "מוצר שכבר לא נמכר"
 
-#: includes/store/class-lists.php:518
+#: includes/store/class-lists.php:580
 msgid "This page has expired. Please try again."
 msgstr "פג תוקף העמוד. נא לנסות שוב."
 
-#: includes/store/class-lists.php:536
+#: includes/store/class-lists.php:598
 msgid "Your cart is empty."
 msgstr "סל הקניות ריק."
 
 #. translators: %s: date
-#: includes/store/class-lists.php:541
+#: includes/store/class-lists.php:603
 #, php-format
 msgid "My cart, %s"
 msgstr "הסל שלי, %s"
 
-#: includes/store/class-lists.php:552
+#: includes/store/class-lists.php:614
 msgid "None of the products in this order are sold any more."
 msgstr "אף אחד מהמוצרים בהזמנה הזו כבר לא נמכר."
 
 #. translators: %s: order number
-#: includes/store/class-lists.php:556
+#: includes/store/class-lists.php:618
 #, php-format
 msgid "Order #%s"
 msgstr "הזמנה #%s"
 
-#: includes/store/class-lists.php:575
+#: includes/store/class-lists.php:637
 msgid "This product cannot be added to the list."
 msgstr "אי אפשר להוסיף את המוצר הזה לרשימה."
 
 #. translators: %s: product name
-#: includes/store/class-lists.php:581
+#: includes/store/class-lists.php:643
 #, php-format
 msgid "%s was added to the list."
 msgstr "%s נוסף לרשימה."
 
 #. translators: %s: product name
-#: includes/store/class-lists.php:598
+#: includes/store/class-lists.php:660
 #, php-format
 msgid "%s was removed from the list."
 msgstr "%s הוסר מהרשימה."
 
-#: includes/store/class-lists.php:599
+#: includes/store/class-lists.php:661
 msgid "The list was saved."
 msgstr "הרשימה נשמרה."
 
 #. translators: %s: list name
-#: includes/store/class-lists.php:616
+#: includes/store/class-lists.php:678
 #, php-format
 msgid "The list “%s” was deleted."
 msgstr "הרשימה \"%s\" נמחקה."
 
 #. translators: %d: most lists
-#: includes/store/class-lists.php:632
+#: includes/store/class-lists.php:694
 #, php-format
 msgid "You can keep up to %d lists. Delete one to save a new one."
 msgstr "אפשר לשמור עד %d רשימות. כדי לשמור רשימה חדשה צריך למחוק אחת."
 
-#: includes/store/class-lists.php:635
+#: includes/store/class-lists.php:697
 msgid "The list was created. Search below for products to add."
 msgstr "הרשימה נוצרה. אפשר לחפש למטה מוצרים ולהוסיף אותם."
 
-#: includes/store/class-lists.php:635
+#: includes/store/class-lists.php:697
 msgid "The list was saved. You can change it here and order it again any time."
 msgstr "הרשימה נשמרה. אפשר לשנות אותה כאן ולהזמין אותה שוב בכל פעם."
 
 #. translators: %s: product names
-#: includes/store/class-lists.php:649
+#: includes/store/class-lists.php:711
 #, php-format
 msgid "Not available now, so not added: %s."
 msgstr "לא זמינים כרגע ולכן לא נוספו: %s."
 
-#: includes/store/class-lists.php:652
+#: includes/store/class-lists.php:714
 msgid "Nothing from this list can be ordered right now."
 msgstr "כרגע אי אפשר להזמין אף מוצר מהרשימה הזו."
 
 #. translators: %d: number of products
-#: includes/store/class-lists.php:656
+#: includes/store/class-lists.php:718
 #, php-format
 msgid "%d product from your list is in the cart."
 msgid_plural "%d products from your list are in the cart."
 msgstr[0] "מוצר אחד מהרשימה נמצא עכשיו בסל."
 msgstr[1] "%d מוצרים מהרשימה נמצאים עכשיו בסל."
 
-#: includes/store/class-lists.php:748
+#: includes/store/class-lists.php:810
 msgid "This list was not found."
 msgstr "הרשימה לא נמצאה."
 
-#: includes/store/class-lists.php:761
+#: includes/store/class-lists.php:823
 msgid "Save the products you order often as a list, and order them again in one tap. Save your cart (on the cart page) or a previous order (in Orders), or start a new list here."
 msgstr "אפשר לשמור את המוצרים שמזמינים לעתים קרובות כרשימה, ולהזמין אותם שוב בלחיצה אחת. שומרים את הסל (בעמוד הסל) או הזמנה קודמת (בהזמנות), או פותחים כאן רשימה חדשה."
 
 #. translators: 1: number of products, 2: date
-#: includes/store/class-lists.php:772
+#: includes/store/class-lists.php:834
 #, php-format
 msgid "%1$d product · updated %2$s"
 msgid_plural "%1$d products · updated %2$s"
 msgstr[0] "מוצר אחד · עודכנה %2$s"
 msgstr[1] "%1$d מוצרים · עודכנה %2$s"
 
-#: includes/store/class-lists.php:780
+#: includes/store/class-lists.php:842
 msgid "Add to cart"
 msgstr "הוספה לסל"
 
-#: includes/store/class-lists.php:787
+#: includes/store/class-lists.php:849
 msgid "Edit"
 msgstr "עריכה"
 
-#: includes/store/class-lists.php:799
+#: includes/store/class-lists.php:861
 msgid "New list name"
 msgstr "שם לרשימה חדשה"
 
-#: includes/store/class-lists.php:801
+#: includes/store/class-lists.php:863
 msgid "Create a list"
 msgstr "יצירת רשימה"
 
-#: includes/store/class-lists.php:815
+#: includes/store/class-lists.php:877
 msgid "← All lists"
 msgstr "→ כל הרשימות"
 
-#: includes/store/class-lists.php:819
-#: includes/store/class-lists.php:867
+#: includes/store/class-lists.php:881
+#: includes/store/class-lists.php:929
 msgid "Save changes"
 msgstr "שמירת השינויים"
 
-#: includes/store/class-lists.php:822
+#: includes/store/class-lists.php:884
 msgid "List name"
 msgstr "שם הרשימה"
 
-#: includes/store/class-lists.php:828
+#: includes/store/class-lists.php:890
 msgid "The list is empty. Search below for products to add."
 msgstr "הרשימה ריקה. אפשר לחפש למטה מוצרים ולהוסיף אותם."
 
-#: includes/store/class-lists.php:830
+#: includes/store/class-lists.php:892
 msgid "Products in the list"
 msgstr "המוצרים ברשימה"
 
-#: includes/store/class-lists.php:831
+#: includes/store/class-lists.php:893
 msgid "Product"
 msgstr "מוצר"
 
-#: includes/store/class-lists.php:831
+#: includes/store/class-lists.php:893
 msgid "Price"
 msgstr "מחיר"
 
-#: includes/store/class-lists.php:831
+#: includes/store/class-lists.php:893
 msgid "Quantity"
 msgstr "כמות"
 
-#: includes/store/class-lists.php:831
+#: includes/store/class-lists.php:893
 msgid "Remove"
 msgstr "הסרה"
 
-#: includes/store/class-lists.php:842
+#: includes/store/class-lists.php:904
 msgid "Not available now"
 msgstr "לא זמין כרגע"
 
 #. translators: %s: product name
-#: includes/store/class-lists.php:849
+#: includes/store/class-lists.php:911
 #, php-format
 msgid "Quantity of %s"
 msgstr "כמות של %s"
 
 #. translators: %s: product name
-#: includes/store/class-lists.php:857
+#: includes/store/class-lists.php:919
 #, php-format
 msgid "Remove %s from the list"
 msgstr "הסרת %s מהרשימה"
 
-#: includes/store/class-lists.php:865
+#: includes/store/class-lists.php:927
 msgid "Add the list to the cart"
 msgstr "הוספת הרשימה לסל"
 
-#: includes/store/class-lists.php:876
+#: includes/store/class-lists.php:938
 msgid "Delete this list"
 msgstr "מחיקת הרשימה"
 
-#: includes/store/class-lists.php:892
+#: includes/store/class-lists.php:954
 msgid "Add products"
 msgstr "הוספת מוצרים"
 
 #. translators: %d: most products
-#: includes/store/class-lists.php:895
+#: includes/store/class-lists.php:957
 #, php-format
 msgid "A list holds up to %d products."
 msgstr "ברשימה אפשר לשמור עד %d מוצרים."
 
-#: includes/store/class-lists.php:901
+#: includes/store/class-lists.php:963
 msgid "Product name"
 msgstr "שם המוצר"
 
-#: includes/store/class-lists.php:903
+#: includes/store/class-lists.php:965
 msgid "Search"
 msgstr "חיפוש"
 
-#: includes/store/class-lists.php:904
+#: includes/store/class-lists.php:966
 msgid "Find products for the list"
 msgstr "חיפוש מוצרים לרשימה"
 
-#: includes/store/class-lists.php:912
+#: includes/store/class-lists.php:974
 msgid "No products were found."
 msgstr "לא נמצאו מוצרים."
 
 #. translators: %d: number of results
-#: includes/store/class-lists.php:916
+#: includes/store/class-lists.php:978
 #, php-format
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] "תוצאה אחת"
 msgstr[1] "%d תוצאות"
 
-#: includes/store/class-lists.php:927
+#: includes/store/class-lists.php:989
 msgid "Add"
 msgstr "הוספה"
 
-#: includes/store/class-lists.php:1026
+#: includes/store/class-lists.php:1088
 msgid "Order again"
 msgstr "להזמין שוב"
 
-#: includes/store/class-lists.php:1038
-#: includes/store/class-lists.php:1057
-#: includes/store/class-lists.php:1086
+#: includes/store/class-lists.php:1100
+#: includes/store/class-lists.php:1119
+#: includes/store/class-lists.php:1148
 msgid "Save as list"
 msgstr "שמירה כרשימה"
 
-#: includes/store/class-lists.php:1069
+#: includes/store/class-lists.php:1131
 msgid "Order this often?"
 msgstr "מזמינים את זה הרבה?"
 
-#: includes/store/class-lists.php:1073
+#: includes/store/class-lists.php:1135
 msgid "Save your cart as a list and order it again in one tap."
 msgstr "אפשר לשמור את הסל כרשימה ולהזמין אותו שוב בלחיצה אחת."
 
-#: includes/store/class-lists.php:1075
+#: includes/store/class-lists.php:1137
 msgid "Log in to save it"
 msgstr "התחברות כדי לשמור"
 
-#: includes/store/class-lists.php:1083
+#: includes/store/class-lists.php:1145
 msgid "List name (optional)"
 msgstr "שם לרשימה (לא חובה)"
 
-#: includes/store/class-lists.php:1085
+#: includes/store/class-lists.php:1147
 msgid "For example: weekly fruit"
 msgstr "לדוגמה: פירות לשבוע"
 

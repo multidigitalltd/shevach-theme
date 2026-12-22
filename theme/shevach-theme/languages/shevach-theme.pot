@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.9.0\n"
+"Project-Id-Version: Shevach 1.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T04:59:56+00:00\n"
+"POT-Creation-Date: 2026-12-22T06:39:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -98,15 +98,15 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: header.php:33
+#: header.php:34
 msgid "Information"
 msgstr ""
 
-#: header.php:45
+#: header.php:46
 msgid "Open menu"
 msgstr ""
 
-#: header.php:49
+#: header.php:50
 msgid "All Categories"
 msgstr ""
 
@@ -467,6 +467,10 @@ msgstr ""
 
 #: inc/woocommerce.php:276
 msgid "Continue to payment"
+msgstr ""
+
+#: inc/woocommerce.php:304
+msgid "Unfortunately, right now we can’t accept American Express (Amex)."
 msgstr ""
 
 #. translators: %s: search query.
