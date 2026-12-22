@@ -75,6 +75,8 @@
         list.appendChild(node);
         first = first || node;
       });
+      // Other scripts (the wishlist hearts) update the new cards.
+      document.dispatchEvent(new CustomEvent('shevach:products-added', { detail: { list: list } }));
       var more = page.querySelector('.woocommerce-pagination a.next');
       url = more ? more.href : '';
       status.textContent = (text.loaded || '%d more products loaded').replace('%d', items.length);

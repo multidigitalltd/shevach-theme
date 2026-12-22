@@ -54,6 +54,10 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       ok(`${label} category: sorted by price (${prices.join(',')})`, prices.every((v, i) => i === 0 || v >= prices[i - 1]));
 
       // ---- Add to cart on every card, infinite scroll (1.9.7) ----
+      // A product from page 2 already in the wishlist: its heart must show as pressed once loaded.
+      const page2 = await (await p.request.get(urls[lang].big.replace(/\/?$/, '/') + 'page/2/')).text();
+      const saved = (page2.match(/data-wishlist="(\d+)"/) || [])[1] || '';
+      await p.context().addCookies([{ name: 'shevach_wishlist', value: saved, url: base }]);
       await p.goto(urls[lang].big, { waitUntil: 'load' });
       const cards = await p.locator('.products-grid > li').count();
       ok(`${label} big category: a button on every card (${cards})`, cards > 0 && (await p.locator('.products-grid .product-card__btn').count()) === cards);
@@ -62,6 +66,8 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       await p.waitForFunction((n) => document.querySelectorAll('.products-grid > li').length > n, cards, { timeout: 15000 }).catch(() => {});
       const more = await p.locator('.products-grid > li').count();
       ok(`${label} big category: scrolling loads the next page (${cards} -> ${more})`, more === cards * 2);
+      ok(`${label} big category: wishlist hearts updated on loaded products (${saved})`, !!saved && (await p.locator(`[data-wishlist="${saved}"]`).first().getAttribute('aria-pressed')) === 'true');
+      await p.context().clearCookies({ name: 'shevach_wishlist' });
       ok(`${label} big category: loaded products announced`, /\d/.test(await p.locator('.shop-more [role=status]').textContent()));
       const names = await p.$$eval('.product-card__title a', a => a.map(x => x.textContent.trim()));
       ok(`${label} big category: no product twice`, new Set(names).size === names.length);
