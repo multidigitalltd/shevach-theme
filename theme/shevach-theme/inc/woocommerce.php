@@ -408,3 +408,26 @@ add_filter(
 	5,
 	2
 );
+
+/**
+ * The same for the browser title and the sharing title when Yoast SEO writes them: it reads
+ * the page's stored name, so that name is swapped for the visitor's-language title.
+ *
+ * @param string $title Title Yoast built.
+ */
+function shevach_theme_store_page_seo_title( $title ) {
+	$title = (string) $title;
+	if ( ! is_page() ) {
+		return $title;
+	}
+	$id    = (int) get_queried_object_id();
+	$store = shevach_theme_store_page_title( $id );
+	$name  = (string) get_post_field( 'post_title', $id, 'raw' );
+	if ( '' === $store || '' === $name || $store === $name ) {
+		return $title;
+	}
+	return str_replace( $name, $store, $title );
+}
+add_filter( 'wpseo_title', 'shevach_theme_store_page_seo_title' );
+add_filter( 'wpseo_opengraph_title', 'shevach_theme_store_page_seo_title' );
+add_filter( 'wpseo_twitter_title', 'shevach_theme_store_page_seo_title' );
