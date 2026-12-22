@@ -93,7 +93,11 @@ final class Delivery_Abilities {
 			'type'                 => 'object',
 			'properties'           => array(
 				'from' => $date + array( 'description' => 'First closed date, YYYY-MM-DD (today or later).' ),
-				'to'   => $date + array( 'description' => 'Last closed date, YYYY-MM-DD. Empty = the same as from.' ),
+				'to'   => array(
+					'type'        => 'string',
+					'pattern'     => '^(\\d{4}-\\d{2}-\\d{2})?$',
+					'description' => 'Last closed date, YYYY-MM-DD. Empty or left out = the same as from.',
+				),
 				'name' => array(
 					'type'        => 'string',
 					'maxLength'   => 100,
