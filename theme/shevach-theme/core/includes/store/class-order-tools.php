@@ -332,7 +332,13 @@ final class Order_Tools {
 			$ids[]   = (int) $item_id;
 			$added[] = sprintf( '%s × %d', wp_strip_all_tags( $pair[0]->get_name() ), $pair[1] );
 		}
-		$order->calculate_totals( true );
+		// The order's coupons apply to the new lines too (a 10% coupon takes 10% off them), as
+		// when a coupon is applied on the order screen; without coupons, the totals as they are.
+		if ( $order->get_coupon_codes() ) {
+			$order->recalculate_coupons();
+		} else {
+			$order->calculate_totals( true );
+		}
 		$order->save();
 		// Stock: when the order's stock was already taken, the new lines take theirs too, as
 		// WooCommerce's own "Add item" does on the order screen.

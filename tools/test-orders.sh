@@ -104,12 +104,17 @@ check "add: an option of another product" "$(run "$ADMIN" shevach/add-order-item
 check "add: quantity 0 is refused by the schema" "$(run "$ADMIN" shevach/add-order-items "{\"order_id\":$ORDER,\"items\":[{\"product_id\":$SIMPLE,\"quantity\":0}]}")" "error:ability_invalid_input"
 check "add: a completed order" "$(run "$ADMIN" shevach/add-order-items "{\"order_id\":$DONE,\"items\":[{\"product_id\":$SIMPLE,\"quantity\":1}]}")" "error:shevach_order_done"
 check "add: an unpaid order, no note about charging" "$(run "$ADMIN" shevach/add-order-items "{\"order_id\":$PICKUP,\"items\":[{\"product_id\":$SIMPLE,\"quantity\":1}]}" | q '"note" in d, len(d["items"])')" "False 2"
+COUPONED=$(ev "\$p = wc_get_product( $SIMPLE ); \$c = new WC_Coupon(); \$c->set_code( 'shevach-test-ten' ); \$c->set_discount_type( 'percent' ); \$c->set_amount( 10 ); \$c->save(); \$o = wc_create_order(); \$o->add_product( \$p, 1 ); \$o->apply_coupon( 'shevach-test-ten' ); \$o->set_status( 'on-hold' ); \$o->save(); echo \$o->get_id();")
+OUT=$(run "$ADMIN" shevach/add-order-items "{\"order_id\":$COUPONED,\"items\":[{\"product_id\":$SIMPLE,\"quantity\":1}]}")
+check "add: the order's 10% coupon takes 10% off the new line too" "$(echo "$OUT" | q 'float(round(d["difference"], 2)), float(round(d["total"], 2))')" "$(python3 -c "print(float(round(0.9*$PRICE, 2)), float(round(2*0.9*$PRICE, 2)))")"
+ev "\$p = wc_get_product( $SIMPLE ); \$p->set_stock_quantity( 3 ); \$p->save();" # the coupon order took 2
 check "order screen: products can be added to an order in processing" "$(ev "var_export( wc_get_order( $ORDER )->is_editable() ); echo ' '; var_export( wc_get_order( $DONE )->is_editable() );")" "true false"
 
 # Closed for orders.
 S=$(run "$ADMIN" shevach/get-orders-status)
 check "status: open" "$(echo "$S" | q 'd["closed"]')" "False"
 check "close" "$(run "$ADMIN" shevach/close-orders '{}' | q 'd["closed"], d["until"]')" "True "
+check "close with an empty reopening time (until further notice)" "$(run "$ADMIN" shevach/close-orders '{"until":""}' | q 'd["closed"], d["until"]')" "True "
 PAGE=$(curl -s "$BASE/")
 check "closed: the bar on the home page" "$(echo "$PAGE" | grep -c 'class="shevach-closed" role="status"')" "1"
 check "closed: the Store API refuses a checkout" "$(curl -s -X POST -H 'Content-Type: application/json' -d '{}' "$BASE/wp-json/wc/store/v1/checkout" | q 'd.get("code")')" "shevach_orders_closed"

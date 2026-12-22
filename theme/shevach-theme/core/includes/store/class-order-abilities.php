@@ -201,7 +201,7 @@ final class Order_Abilities {
 				'properties'           => array(
 					'until'      => array(
 						'type'        => 'string',
-						'pattern'     => '^\\d{4}-\\d{2}-\\d{2}([ T]\\d{2}:\\d{2})?$',
+						'pattern'     => '^(\\d{4}-\\d{2}-\\d{2}([ T]\\d{2}:\\d{2})?)?$',
 						'description' => 'Open again at, site time: "YYYY-MM-DD HH:MM" (a date alone = midnight). Empty: until shevach/open-orders.',
 					),
 					'message_en' => $text( 300, 'What customers see, in English. Empty = the default.' ),
