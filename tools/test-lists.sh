@@ -44,6 +44,8 @@ OTHER=$(ev "\$o = wc_create_order(); \$o->add_product( wc_get_product( $SIMPLE )
 # Storage.
 check "list URL with a trailing-slash permalink" "$(ev "echo wp_parse_url( $L::url( 'abcdefghij' ), PHP_URL_PATH );" | grep -o 'lists/abcdefghij/$')" "lists/abcdefghij/"
 check "list URL with a no-slash permalink" "$(ev "add_filter( 'pre_option_permalink_structure', fn() => '/%postname%' ); global \$wp_rewrite; \$wp_rewrite->init(); echo wp_parse_url( $L::url( 'abcdefghij' ), PHP_URL_PATH );" | grep -o 'lists/abcdefghij$')" "lists/abcdefghij"
+HE_WORD=$(ev 'global $wpdb; echo strtok( (string) $wpdb->get_var( "SELECT m.meta_value FROM $wpdb->postmeta m JOIN $wpdb->posts p ON p.ID = m.post_id WHERE m.meta_key = \"_shevach_he_title\" AND m.meta_value <> \"\" AND p.post_status = \"publish\" AND p.post_type = \"product\" LIMIT 1" ), " " );')
+check "find by the Hebrew name too" "$(W="$HE_WORD" ev 'echo count( \Shevach\Core\Store\Lists::find( (string) getenv( "W" ) ) ) > 0 ? "found" : "none";')" "found"
 check "order items: 2 lines" "$(ev "echo count( $L::order_items( wc_get_order( $ORDER ) ) );")" "2"
 check "the variation keeps its option" "$(ev "echo json_encode( $L::order_items( wc_get_order( $ORDER ) )[1]['a'] );")" "{\"attribute_pa_sizes\":\"kg\"}"
 check "a bad item is dropped" "$(ev "var_export( $L::item( array( 'p' => 0, 'q' => 1 ) ) ); var_export( $L::item( array( 'p' => 5, 'q' => 0 ) ) );")" "NULLNULL"

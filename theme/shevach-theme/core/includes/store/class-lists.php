@@ -949,6 +949,7 @@ final class Lists {
 				'fields'                 => 'ids',
 				'no_found_rows'          => true,
 				'update_post_term_cache' => false,
+				'suppress_filters'       => false, // The store's search (Search::filter_search_sql) also matches the Hebrew name.
 				'tax_query'              => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- hidden products stay out, as in the store's search.
 					array(
 						'taxonomy' => 'product_visibility',
