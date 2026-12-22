@@ -95,6 +95,7 @@ check "one h1: the page title"               "$(echo "$p1" | grep -o '<h1[^>]*>.
 check "breadcrumb"                           "$(echo "$p1" | grep -c '<nav class="breadcrumb"')" "1"
 check "shop styles and sorting script"       "$(echo "$p1" | grep -o "id=.shevach-shop-\(css\|js\)." | sort -u | wc -l)" "2"
 check "wishlist hearts work (script + icon)"  "$(echo "$p1" | grep -o 'id="shevach-wishlist-js"\|id="shevach-heart"' | sort -u | wc -l)" "2"
+check "full width: no filters column" "$(echo "$p1" | grep -c 'class="shop-layout shop-layout--full"')" "1"
 check "sorting form"                         "$(echo "$p1" | grep -c '<form class="woocommerce-ordering"')" "1"
 
 # Sorting by price, by the price WooCommerce sorts by (lookup table, as in the shop).
@@ -147,12 +148,21 @@ if [[ -n "$SUBCAT" ]]; then
   CATS="$CATS_WAS" $WP eval "\$p = wc_get_product( $PLAIN ); \$p->set_category_ids( array_filter( array_map( 'intval', explode( ',', getenv( 'CATS' ) ) ) ) ); \$p->save();" >/dev/null
   $WP term delete product_cat "$SUBCAT" >/dev/null
 fi
-CAT=$($WP eval '$t = get_term_by( "slug", "sale", "product_cat" ); if ( $t ) { echo implode( "\n", wc_get_products( array( "status" => "publish", "visibility" => "catalog", "category" => array( "sale" ), "limit" => -1, "return" => "ids" ) ) ); }')
+CAT=$($WP eval '$t = get_term_by( "slug", "sale", "product_cat" ); if ( $t ) { echo implode( "\n", wc_get_products( array( "status" => "publish", "visibility" => "catalog", "category" => array( "sale" ), "stock_status" => "instock", "limit" => -1, "return" => "ids" ) ) ); }')
 if [[ -n "$CAT" ]]; then
   BOTH=$(printf '%s\n%s\n' "$WANT" "$CAT" | sort -nu)
   c1=$(curl -s "$URL"); c2=$(curl -s "${URL}page/2/")
   check "category on: sale prices and the Sale category" "$(printf '%s\n%s\n' "$(echo "$c1" | ids_in)" "$(echo "$c2" | ids_in)" | sort -n | tr '\n' ' ')" "$(echo "$BOTH" | tr '\n' ' ')"
-  check "category on: no sale label without a sale price" "$(echo "$c1$c2" | grep -o '<li class="[^"]*products__item[^"]*"' | grep -v ' sale ' | grep -c 'product-label--sale')" "0"
+  check "category on: every card says Sale, with a sale price or not" "$(echo "$c1$c2" | grep -o '<li class="[^"]*products__item' | wc -l) $(echo "$c1$c2" | grep -o 'product-label--sale' | wc -l)" "$(echo "$BOTH" | wc -l) $(echo "$BOTH" | wc -l)"
+  NOSALE=$(for id in $CAT; do echo "$WANT" | grep -qx "$id" || { echo "$id"; break; }; done)
+  if [[ -n "$NOSALE" ]]; then
+    NOSALE_URL=$($WP eval "echo get_permalink( $NOSALE );")
+    check "category product with no sale price: Sale label on its own page too" "$(curl -s "$NOSALE_URL" | grep -c 'product-label--sale')" "1"
+    $WP eval "\$p = wc_get_product( $NOSALE ); \$p->set_stock_status( 'outofstock' ); \$p->save();" >/dev/null
+    o1=$(curl -s "$URL" | ids_in); o2=$(curl -s "${URL}page/2/" | ids_in)
+    check "out of stock: left out of the promotions" "$(printf '%s\n%s\n' "$o1" "$o2" | grep -cx "$NOSALE")" "0"
+    $WP eval "\$p = wc_get_product( $NOSALE ); \$p->set_stock_status( 'instock' ); \$p->save();" >/dev/null
+  fi
 else
   echo "NOTE  no Sale category locally: category checks skipped"
 fi

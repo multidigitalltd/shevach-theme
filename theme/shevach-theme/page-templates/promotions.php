@@ -6,7 +6,7 @@
  * included) and the products in the promotions category (shevach_theme_promotion_ids()):
  * the shop layout, sorting and pagination, with the page title as the heading and the page
  * content, if any, as an introduction. Shows a short message and a link to the shop when
- * there are none.
+ * there are none. Full width (no filters column); products out of stock are left out.
  *
  * @package Shevach\Theme
  */
@@ -56,7 +56,7 @@ while ( have_posts() ) :
 endwhile;
 ?>
 
-<div class="shop-layout">
+<div class="shop-layout shop-layout--full">
 	<div class="shop-main">
 		<?php
 		if ( $shevach_query->have_posts() ) {

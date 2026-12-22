@@ -8,6 +8,9 @@
 
 .shop-layout { display: grid; gap: 30px; grid-template-columns: 245px minmax(0, 1fr); align-items: start; padding-block-end: 60px; }
 .shop-main { grid-column: 2; }
+/* A product list with no filters column (the promotions page). */
+.shop-layout--full { grid-template-columns: minmax(0, 1fr); }
+.shop-layout--full .shop-main { grid-column: auto; }
 
 /* Side navigation: the live site leaves this column empty; here it lists the sub-categories. */
 .shop-nav { position: sticky; inset-block-start: 20px; }

@@ -141,8 +141,8 @@ final class Labels {
 				'text'  => __( 'Sold out', 'shevach-core' ),
 				'color' => 'dark',
 			);
-		} elseif ( $product->is_on_sale() ) {
-			$percent  = self::discount( $product );
+		} elseif ( $product->is_on_sale() || self::in_promotions( $product ) ) {
+			$percent  = $product->is_on_sale() ? self::discount( $product ) : 0;
 			$labels[] = array(
 				'type'  => 'sale',
 				/* translators: %d: discount percentage */
@@ -158,6 +158,18 @@ final class Labels {
 		 * @param WC_Product $product Product.
 		 */
 		return (array) apply_filters( 'shevach_product_labels', $labels, $product );
+	}
+
+	/**
+	 * Whether the product is in the promotions category (the theme's setting, "sale" unless
+	 * changed): a deal with no sale price, shown on the promotions page, says "Sale" too.
+	 *
+	 * @param WC_Product $product Product.
+	 */
+	private static function in_promotions( WC_Product $product ): bool {
+		$slug = sanitize_title( (string) get_theme_mod( 'shevach_promotions_category', 'sale' ) );
+		$id   = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+		return '' !== $slug && has_term( $slug, 'product_cat', $id );
 	}
 
 	/**

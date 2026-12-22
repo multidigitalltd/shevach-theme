@@ -181,11 +181,31 @@ function shevach_theme_sale_query( int $paged ): WP_Query {
 			'orderby'             => $ordering['orderby'],
 			'order'               => $ordering['order'],
 			'meta_key'            => $ordering['meta_key'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- empty except for WooCommerce's own sorts.
-			'tax_query'           => WC()->query->get_tax_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_tax_query -- catalog visibility, as in the shop.
+			'tax_query'           => shevach_theme_sale_tax_query(), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_tax_query -- catalog visibility, as in the shop, and in stock.
 		)
 	);
 	// Price and popularity sorting add query filters; take them off again.
 	WC()->query->remove_ordering_args();
+	return $query;
+}
+
+/**
+ * The promotions' tax query: the shop's (catalog visibility), and only products in stock (a
+ * deal nobody can buy is not one).
+ *
+ * @return array<int|string, mixed>
+ */
+function shevach_theme_sale_tax_query(): array {
+	$query     = WC()->query->get_tax_query();
+	$out_terms = wc_get_product_visibility_term_ids();
+	if ( ! empty( $out_terms['outofstock'] ) ) {
+		$query[] = array(
+			'taxonomy' => 'product_visibility',
+			'field'    => 'term_taxonomy_id',
+			'terms'    => array( (int) $out_terms['outofstock'] ),
+			'operator' => 'NOT IN',
+		);
+	}
 	return $query;
 }
 
