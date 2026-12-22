@@ -323,5 +323,264 @@
     opener = null;
   });
 
-  window.shevachSideCart = { open: open, add: add };
+  /* ---- Products with options: choose them in a small dialog from the card ---- */
+  var products = {};
+  var picker = null;
+  function fetchJson(url) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (response) {
+      if (!response.ok) {
+        throw new Error(text.error);
+      }
+      return response.json();
+    });
+  }
+  // The product's options and its variations (price, stock), from the Store API.
+  function productData(id) {
+    if (!products[id]) {
+      var base = shared.root + 'wc/store/v1/products';
+      products[id] = Promise.all([
+        fetchJson(base + '/' + id),
+        fetchJson(base + '?type=variation&parent=' + id + '&per_page=100')
+      ]).then(function (data) {
+        var details = {};
+        data[1].forEach(function (variation) { details[variation.id] = variation; });
+        return {
+          name: plain(data[0].name),
+          attributes: (data[0].attributes || []).filter(function (attribute) { return attribute.has_variations; }),
+          variations: (data[0].variations || []).map(function (variation) {
+            return { id: variation.id, attributes: variation.attributes, detail: details[variation.id] };
+          })
+        };
+      });
+      products[id].catch(function () { delete products[id]; });
+    }
+    return products[id];
+  }
+  function buildPicker() {
+    var box = el('dialog', 'quick-add');
+    box.setAttribute('aria-labelledby', 'quick-add-title');
+    var head = el('div', 'quick-add__head');
+    var title = el('h2', 'quick-add__title');
+    title.id = 'quick-add-title';
+    var close = el('button', 'side-cart__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', text.close);
+    close.setAttribute('data-quick-close', '');
+    // The side cart's close icon.
+    var icon = dialog.querySelector('[data-side-cart-close] svg');
+    if (icon) {
+      close.appendChild(icon.cloneNode(true));
+    } else {
+      close.appendChild(el('span', '', '\u00d7')).setAttribute('aria-hidden', 'true');
+    }
+    head.appendChild(title);
+    head.appendChild(close);
+    var groups = el('div', 'quick-add__groups');
+    var info = el('div', 'quick-add__info');
+    var price = el('p', 'quick-add__price');
+    var note = el('p', 'quick-add__note');
+    info.appendChild(price);
+    info.appendChild(note);
+    var message = el('p', 'quick-add__message');
+    message.setAttribute('role', 'alert');
+    var row = el('div', 'quick-add__row');
+    var qty = el('div', 'side-cart__qty');
+    var less = el('button', 'side-cart__step', '\u2212');
+    less.type = 'button';
+    less.setAttribute('data-quick-step', '-1');
+    var input = el('input', 'side-cart__input');
+    input.type = 'number';
+    input.min = '1';
+    input.value = '1';
+    input.inputMode = 'numeric';
+    var more = el('button', 'side-cart__step', '+');
+    more.type = 'button';
+    more.setAttribute('data-quick-step', '1');
+    qty.appendChild(less);
+    qty.appendChild(input);
+    qty.appendChild(more);
+    var addButton = el('button', 'side-cart__btn quick-add__add', text.addToCart);
+    addButton.type = 'button';
+    row.appendChild(qty);
+    row.appendChild(addButton);
+    box.appendChild(head);
+    box.appendChild(groups);
+    box.appendChild(info);
+    box.appendChild(message);
+    box.appendChild(row);
+    document.body.appendChild(box);
+
+    var state = null;
+    function key(attribute) {
+      return attribute.name;
+    }
+    // The variation for the chosen options ('' on a variation means any value).
+    function find(chosen, except, value) {
+      return state.data.variations.filter(function (variation) {
+        return variation.attributes.every(function (attribute) {
+          var wanted = attribute.name === except ? value : chosen[attribute.name];
+          return !attribute.value || wanted === undefined || wanted === attribute.value;
+        });
+      });
+    }
+    function available(variation) {
+      var detail = variation.detail;
+      return !detail || (detail.is_in_stock && detail.is_purchasable);
+    }
+    function current() {
+      var complete = state.data.attributes.every(function (attribute) { return state.chosen[key(attribute)] !== undefined; });
+      if (!complete) {
+        return null;
+      }
+      var matches = find(state.chosen);
+      return matches.length ? matches[0] : null;
+    }
+    function refresh() {
+      groups.querySelectorAll('.variation-buttons__option').forEach(function (button) {
+        var name = button.getAttribute('data-attribute');
+        var value = button.getAttribute('data-value');
+        button.setAttribute('aria-pressed', state.chosen[name] === value ? 'true' : 'false');
+        var open = find(state.chosen, name, value).some(available);
+        button.classList.toggle('is-soldout', !open);
+        var soldNote = button.querySelector('.variation-buttons__note');
+        if (!open && !soldNote) {
+          button.appendChild(el('span', 'variation-buttons__note', text.soldOut));
+        } else if (open && soldNote) {
+          soldNote.remove();
+        }
+      });
+      var variation = current();
+      var detail = variation && variation.detail;
+      price.textContent = detail ? format(detail.prices.price, detail.prices) : '';
+      note.textContent = detail ? plain(detail.description).trim() : '';
+      message.textContent = '';
+    }
+    groups.addEventListener('click', function (event) {
+      var button = event.target.closest('.variation-buttons__option');
+      if (!button) {
+        return;
+      }
+      var name = button.getAttribute('data-attribute');
+      var value = button.getAttribute('data-value');
+      if (state.chosen[name] === value) {
+        delete state.chosen[name];
+      } else {
+        state.chosen[name] = value;
+      }
+      refresh();
+    });
+    box.addEventListener('click', function (event) {
+      if (event.target === box || event.target.closest('[data-quick-close]')) {
+        box.close();
+        return;
+      }
+      var step = event.target.closest('[data-quick-step]');
+      if (step) {
+        input.value = String(Math.max(1, (parseInt(input.value, 10) || 1) + parseInt(step.getAttribute('data-quick-step'), 10)));
+      }
+    });
+    box.addEventListener('close', function () {
+      document.documentElement.classList.remove('has-dialog');
+      if (state && !state.adding && document.contains(state.trigger)) {
+        state.trigger.focus();
+      }
+    });
+    addButton.addEventListener('click', function () {
+      var missing = state.data.attributes.filter(function (attribute) { return state.chosen[key(attribute)] === undefined; });
+      if (missing.length) {
+        message.textContent = text.choose.replace('%s', plain(missing[0].name));
+        var first = groups.querySelector('[data-attribute="' + CSS.escape(missing[0].name) + '"]');
+        if (first) {
+          first.focus();
+        }
+        return;
+      }
+      var variation = current();
+      if (!variation || !available(variation)) {
+        message.textContent = text.unavailable;
+        return;
+      }
+      state.adding = true;
+      box.close();
+      document.documentElement.classList.remove('has-dialog');
+      add({
+        id: variation.id,
+        quantity: Math.max(1, parseInt(input.value, 10) || 1),
+        variation: state.data.attributes.map(function (attribute) {
+          return { attribute: attribute.taxonomy || attribute.name, value: state.chosen[key(attribute)] };
+        })
+      }, state.trigger, state.data.name);
+    });
+
+    return function (trigger, data) {
+      state = { trigger: trigger, data: data, chosen: {}, adding: false };
+      var defaults = {};
+      try {
+        defaults = JSON.parse(trigger.getAttribute('data-defaults') || '{}');
+      } catch (e) {
+        defaults = {};
+      }
+      title.textContent = data.name;
+      groups.textContent = '';
+      input.value = '1';
+      input.setAttribute('aria-label', text.quantity.replace('%s', data.name));
+      less.setAttribute('aria-label', text.decrease.replace('%s', data.name));
+      more.setAttribute('aria-label', text.increase.replace('%s', data.name));
+      data.attributes.forEach(function (attribute, n) {
+        var group = el('div', 'quick-add__group');
+        var label = el('p', 'quick-add__label', plain(attribute.name));
+        label.id = 'quick-add-label-' + n;
+        var list = el('div', 'variation-buttons');
+        list.setAttribute('role', 'group');
+        list.setAttribute('aria-labelledby', label.id);
+        var preset = defaults[attribute.taxonomy || ''] || defaults[attribute.name.toLowerCase()];
+        attribute.terms.forEach(function (term) {
+          var button = el('button', 'variation-buttons__option');
+          button.type = 'button';
+          button.setAttribute('data-attribute', attribute.name);
+          button.setAttribute('data-value', term.slug);
+          var name = el('span', 'variation-buttons__name', plain(term.name));
+          name.dir = 'auto';
+          button.appendChild(name);
+          list.appendChild(button);
+        });
+        // The store's default choice, or the only one there is.
+        if (preset && attribute.terms.some(function (term) { return term.slug === preset; })) {
+          state.chosen[attribute.name] = preset;
+        } else if (attribute.terms.length === 1) {
+          state.chosen[attribute.name] = attribute.terms[0].slug;
+        }
+        group.appendChild(label);
+        group.appendChild(list);
+        groups.appendChild(group);
+      });
+      refresh();
+      box.showModal();
+      document.documentElement.classList.add('has-dialog');
+      var focus = groups.querySelector('[aria-pressed="true"]') || groups.querySelector('.variation-buttons__option');
+      if (focus) {
+        focus.focus();
+      }
+    };
+  }
+  function choose(trigger) {
+    var id = parseInt(trigger.getAttribute('data-choose'), 10);
+    trigger.classList.add('is-loading');
+    trigger.setAttribute('aria-busy', 'true');
+    return productData(id)
+      .then(function (data) {
+        if (!data.attributes.length || !data.variations.length) {
+          throw new Error(text.error);
+        }
+        picker = picker || buildPicker();
+        picker(trigger, data);
+      })
+      .catch(function () { window.location.href = trigger.href; })
+      .then(function () {
+        trigger.classList.remove('is-loading');
+        trigger.removeAttribute('aria-busy');
+      });
+  }
+
+  window.shevachSideCart = { open: open, add: add, choose: choose };
 })();

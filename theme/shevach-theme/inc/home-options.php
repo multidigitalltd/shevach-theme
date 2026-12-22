@@ -352,3 +352,40 @@ add_action(
 		);
 	}
 );
+
+/**
+ * One-time fix (1.9.11): the Fruit card under "Popular Categories" linked to "Nuts & Dried
+ * Fruit" (a groceries category); the old site's card linked to "Dried Fruit". Changed only
+ * while the link is still the one the import set, so a choice made in Appearance > Homepage
+ * is kept.
+ */
+function shevach_theme_fix_home_dried_fruit(): void {
+	if ( get_option( 'shevach_theme_home_dried_fruit' ) ) {
+		return;
+	}
+	$cli = defined( 'WP_CLI' ) && WP_CLI;
+	if ( ! $cli && ! current_user_can( 'edit_theme_options' ) ) {
+		return;
+	}
+	update_option( 'shevach_theme_home_dried_fruit', time(), false );
+	$data  = get_option( SHEVACH_THEME_HOME_OPTION );
+	$fruit = get_term_by( 'slug', 'fruit', 'product_cat' );
+	$nuts  = get_term_by( 'slug', 'fresh-fruits-and-nuts', 'product_cat' );
+	$dried = get_term_by( 'slug', 'dried-fruit', 'product_cat' );
+	if ( ! is_array( $data ) || empty( $data['popular']['items'] ) || ! is_array( $data['popular']['items'] ) || ! $fruit || ! $nuts || ! $dried ) {
+		return;
+	}
+	$changed = false;
+	foreach ( $data['popular']['items'] as $i => $item ) {
+		if ( is_array( $item ) && (int) ( $item['term'] ?? 0 ) === (int) $fruit->term_id && (int) ( $item['link3'] ?? 0 ) === (int) $nuts->term_id ) {
+			$data['popular']['items'][ $i ]['link3'] = (int) $dried->term_id;
+			$changed                                 = true;
+		}
+	}
+	if ( $changed ) {
+		update_option( SHEVACH_THEME_HOME_OPTION, $data, true );
+		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache API.
+	}
+}
+add_action( 'after_switch_theme', 'shevach_theme_fix_home_dried_fruit', 30 );
+add_action( 'admin_init', 'shevach_theme_fix_home_dried_fruit' );

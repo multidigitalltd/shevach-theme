@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHEVACH_THEME_VERSION', '1.9.10' );
+define( 'SHEVACH_THEME_VERSION', '1.9.11' );
 define( 'SHEVACH_THEME_DIR', get_template_directory() );
 define( 'SHEVACH_THEME_URI', get_template_directory_uri() );
 

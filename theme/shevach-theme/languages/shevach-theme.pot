@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.9.9\n"
+"Project-Id-Version: Shevach 1.9.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T12:08:24+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:33:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -90,6 +90,7 @@ msgstr ""
 
 #: footer.php:92
 #: inc/template-tags.php:250
+#: inc/woocommerce.php:379
 #: template-parts/side-cart.php:35
 msgid "Cart"
 msgstr ""
@@ -450,6 +451,7 @@ msgstr ""
 
 #: inc/shop.php:666
 #: inc/shop.php:687
+#: template-parts/side-cart.php:39
 msgid "Sold out"
 msgstr ""
 
@@ -482,20 +484,30 @@ msgid "Search"
 msgstr ""
 
 #: inc/template-tags.php:243
+#: inc/woocommerce.php:386
 #: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr ""
 
-#: inc/woocommerce.php:276
+#: inc/woocommerce.php:278
 msgid "Continue to payment"
 msgstr ""
 
-#: inc/woocommerce.php:308
+#: inc/woocommerce.php:310
 msgid "Pay securely by debit or credit card through PayPlus."
 msgstr ""
 
-#: inc/woocommerce.php:330
+#: inc/woocommerce.php:332
 msgid "Unfortunately, right now we can’t accept American Express (Amex)."
+msgstr ""
+
+#: inc/woocommerce.php:380
+#: template-parts/side-cart.php:72
+msgid "Checkout"
+msgstr ""
+
+#: inc/woocommerce.php:381
+msgid "My account"
 msgstr ""
 
 #. translators: %s: search query.
@@ -619,7 +631,7 @@ msgid "New deals are added all the time. In the meantime, our shop is full of fr
 msgstr ""
 
 #: page-templates/promotions.php:92
-#: template-parts/side-cart.php:69
+#: template-parts/side-cart.php:76
 #: woocommerce/cart/cart-empty.php:24
 msgid "Return to shop"
 msgstr ""
@@ -665,6 +677,7 @@ msgid "Accessibility"
 msgstr ""
 
 #: template-parts/a11y-toolbar.php:37
+#: template-parts/side-cart.php:37
 msgid "Close"
 msgstr ""
 
@@ -764,16 +777,18 @@ msgid "Next videos"
 msgstr ""
 
 #: template-parts/product-card.php:71
+#: template-parts/product-card.php:83
+#: template-parts/side-cart.php:38
 msgid "Add to cart"
 msgstr ""
 
-#: template-parts/product-card.php:78
+#: template-parts/product-card.php:90
 #: template-parts/product-sticky-bar.php:39
 #: template-parts/product-sticky-bar.php:42
 msgid "Select options"
 msgstr ""
 
-#: template-parts/product-card.php:78
+#: template-parts/product-card.php:90
 msgid "Read more"
 msgstr ""
 
@@ -788,7 +803,7 @@ msgid "in %s"
 msgstr ""
 
 #: template-parts/side-cart.php:19
-#: template-parts/side-cart.php:68
+#: template-parts/side-cart.php:75
 msgid "Your cart is empty."
 msgstr ""
 
@@ -840,24 +855,30 @@ msgstr ""
 msgid "One more %s"
 msgstr ""
 
-#: template-parts/side-cart.php:51
+#. translators: %s: option name, such as Size
+#: template-parts/side-cart.php:41
+#, php-format
+msgid "Please choose %s."
+msgstr ""
+
+#: template-parts/side-cart.php:42
+msgid "This option is not available right now."
+msgstr ""
+
+#: template-parts/side-cart.php:58
 msgid "Shopping cart"
 msgstr ""
 
-#: template-parts/side-cart.php:54
+#: template-parts/side-cart.php:61
 msgid "Close cart"
 msgstr ""
 
-#: template-parts/side-cart.php:61
+#: template-parts/side-cart.php:68
 msgid "Subtotal:"
 msgstr ""
 
-#: template-parts/side-cart.php:64
+#: template-parts/side-cart.php:71
 msgid "View cart"
-msgstr ""
-
-#: template-parts/side-cart.php:65
-msgid "Checkout"
 msgstr ""
 
 #: woocommerce/cart/cart-empty.php:18

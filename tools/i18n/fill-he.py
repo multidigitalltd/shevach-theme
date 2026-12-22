@@ -528,6 +528,9 @@ HE = {
     "Loading products…": "טוען מוצרים…",
     # 1.9.8: the old site's categories menu.
     "Shop All %s": "כל המוצרים ב%s",
+    "Please choose %s.": "יש לבחור %s.",
+    "This option is not available right now.": "האפשרות הזו לא זמינה כרגע.",
+    "My account": "החשבון שלי",
 }
 
 # Plural strings: singular msgid -> (Hebrew for one, Hebrew for many).

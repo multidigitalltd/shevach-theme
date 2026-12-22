@@ -17,7 +17,8 @@ while ( have_posts() ) :
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'page-content container' . ( $shevach_art ? ' page-content--art' : '' ) ); ?>>
 		<div class="page-content__box">
-			<h1 class="page-title"><?php the_title(); ?></h1>
+			<?php // The old site showed no heading on the cart and on the login page: kept for screen readers only. ?>
+			<h1 class="page-title<?php echo ( function_exists( 'is_cart' ) && ( is_cart() || ( is_account_page() && ! is_user_logged_in() ) ) ) ? ' screen-reader-text' : ''; ?>"><?php the_title(); ?></h1>
 			<div class="entry-content"<?php echo $shevach_lang; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_attr(). ?>>
 				<?php the_content(); ?>
 			</div>

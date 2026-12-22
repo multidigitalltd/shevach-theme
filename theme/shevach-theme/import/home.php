@@ -126,7 +126,7 @@ return static function ( callable $att, callable $term ): array {
 					'bg'    => '#ffeab5',
 					'link1' => $term( 'fresh-fruit-fruit' ),
 					'link2' => $term( 'fresh-fruit' ),
-					'link3' => $term( 'fresh-fruits-and-nuts' ),
+					'link3' => $term( 'dried-fruit' ),
 					'link4' => $term( 'frozen-fruit' ),
 				),
 				array(

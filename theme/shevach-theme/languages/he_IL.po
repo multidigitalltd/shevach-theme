@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Shevach 1.9.9\n"
+"Project-Id-Version: Shevach 1.9.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/shevach-theme\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T12:08:24+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:33:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-theme\n"
@@ -92,6 +92,7 @@ msgstr "(נפתח בכרטיסייה חדשה)"
 
 #: footer.php:92
 #: inc/template-tags.php:250
+#: inc/woocommerce.php:379
 #: template-parts/side-cart.php:35
 msgid "Cart"
 msgstr "סל קניות"
@@ -452,6 +453,7 @@ msgstr "הבחירה נוקתה."
 
 #: inc/shop.php:666
 #: inc/shop.php:687
+#: template-parts/side-cart.php:39
 msgid "Sold out"
 msgstr "אזל מהמלאי"
 
@@ -484,21 +486,31 @@ msgid "Search"
 msgstr "חיפוש"
 
 #: inc/template-tags.php:243
+#: inc/woocommerce.php:386
 #: template-parts/header/offcanvas.php:109
 msgid "Wishlist"
 msgstr "רשימת משאלות"
 
-#: inc/woocommerce.php:276
+#: inc/woocommerce.php:278
 msgid "Continue to payment"
 msgstr "המשך לתשלום"
 
-#: inc/woocommerce.php:308
+#: inc/woocommerce.php:310
 msgid "Pay securely by debit or credit card through PayPlus."
 msgstr "תשלום מאובטח בכרטיס חיוב או אשראי דרך PayPlus."
 
-#: inc/woocommerce.php:330
+#: inc/woocommerce.php:332
 msgid "Unfortunately, right now we can’t accept American Express (Amex)."
 msgstr "לצערנו, כרגע איננו יכולים לקבל אמריקן אקספרס (Amex)."
+
+#: inc/woocommerce.php:380
+#: template-parts/side-cart.php:72
+msgid "Checkout"
+msgstr "לתשלום"
+
+#: inc/woocommerce.php:381
+msgid "My account"
+msgstr "החשבון שלי"
 
 #. translators: %s: search query.
 #: index.php:21
@@ -621,7 +633,7 @@ msgid "New deals are added all the time. In the meantime, our shop is full of fr
 msgstr "מבצעים חדשים מתווספים כל הזמן. בינתיים, בחנות מחכים לכם מוצרים טריים רבים."
 
 #: page-templates/promotions.php:92
-#: template-parts/side-cart.php:69
+#: template-parts/side-cart.php:76
 #: woocommerce/cart/cart-empty.php:24
 msgid "Return to shop"
 msgstr "חזרה לחנות"
@@ -667,6 +679,7 @@ msgid "Accessibility"
 msgstr "נגישות"
 
 #: template-parts/a11y-toolbar.php:37
+#: template-parts/side-cart.php:37
 msgid "Close"
 msgstr "סגירה"
 
@@ -766,16 +779,18 @@ msgid "Next videos"
 msgstr "הסרטונים הבאים"
 
 #: template-parts/product-card.php:71
+#: template-parts/product-card.php:83
+#: template-parts/side-cart.php:38
 msgid "Add to cart"
 msgstr "הוספה לסל"
 
-#: template-parts/product-card.php:78
+#: template-parts/product-card.php:90
 #: template-parts/product-sticky-bar.php:39
 #: template-parts/product-sticky-bar.php:42
 msgid "Select options"
 msgstr "בחירת אפשרויות"
 
-#: template-parts/product-card.php:78
+#: template-parts/product-card.php:90
 msgid "Read more"
 msgstr "לפרטים"
 
@@ -790,7 +805,7 @@ msgid "in %s"
 msgstr "ב%s"
 
 #: template-parts/side-cart.php:19
-#: template-parts/side-cart.php:68
+#: template-parts/side-cart.php:75
 msgid "Your cart is empty."
 msgstr "סל הקניות ריק."
 
@@ -842,25 +857,31 @@ msgstr "הפחתת יחידה של %s"
 msgid "One more %s"
 msgstr "הוספת יחידה של %s"
 
-#: template-parts/side-cart.php:51
+#. translators: %s: option name, such as Size
+#: template-parts/side-cart.php:41
+#, php-format
+msgid "Please choose %s."
+msgstr "יש לבחור %s."
+
+#: template-parts/side-cart.php:42
+msgid "This option is not available right now."
+msgstr "האפשרות הזו לא זמינה כרגע."
+
+#: template-parts/side-cart.php:58
 msgid "Shopping cart"
 msgstr "סל קניות"
 
-#: template-parts/side-cart.php:54
+#: template-parts/side-cart.php:61
 msgid "Close cart"
 msgstr "סגירת הסל"
 
-#: template-parts/side-cart.php:61
+#: template-parts/side-cart.php:68
 msgid "Subtotal:"
 msgstr "סכום ביניים:"
 
-#: template-parts/side-cart.php:64
+#: template-parts/side-cart.php:71
 msgid "View cart"
 msgstr "לצפייה בסל"
-
-#: template-parts/side-cart.php:65
-msgid "Checkout"
-msgstr "לתשלום"
 
 #: woocommerce/cart/cart-empty.php:18
 msgid "Your cart is currently empty."

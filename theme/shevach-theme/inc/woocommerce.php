@@ -107,7 +107,7 @@ add_action(
 );
 
 /**
- * IDs of visible products in a category, in catalog order. Cached for an hour and
+ * IDs of visible products in a category, in the category page's order. Cached for an hour and
  * flushed when products change.
  *
  * @param int $term_id Product category.
@@ -116,7 +116,7 @@ add_action(
  */
 function shevach_theme_category_product_ids( int $term_id, int $limit ): array {
 	$version = (string) get_option( 'shevach_products_version', '1' );
-	$key     = 'shevach_cat_products_' . $term_id . '_' . $limit;
+	$key     = 'shevach_cat_products2_' . $term_id . '_' . $limit;
 	$cache   = get_transient( $key );
 	if ( is_array( $cache ) && ( $cache['v'] ?? '' ) === $version ) {
 		return $cache['ids'];
@@ -127,15 +127,17 @@ function shevach_theme_category_product_ids( int $term_id, int $limit ): array {
 	}
 	$ids = wc_get_products(
 		array(
-			'status'     => 'publish',
-			'visibility' => 'catalog',
-			'category'   => array( $term->slug ),
-			'limit'      => $limit,
-			'orderby'    => array(
+			'status'               => 'publish',
+			'visibility'           => 'catalog',
+			'category'             => array( $term->slug ),
+			'limit'                => $limit,
+			// The category page's order: the store's manual order, products not placed yet last.
+			'orderby'              => array(
 				'menu_order' => 'ASC',
-				'date'       => 'DESC',
+				'title'      => 'ASC',
 			),
-			'return'     => 'ids',
+			'shevach_placed_first' => true,
+			'return'               => 'ids',
 		)
 	);
 	$ids = array_map( 'intval', (array) $ids );
@@ -360,4 +362,49 @@ add_action(
 			exit;
 		}
 	}
+);
+
+/**
+ * The visitor's-language title of the store's own pages (cart, checkout, my account, wishlist),
+ * or '' for any other page. The live pages carry one name for both languages (the cart is
+ * called "סל קניות" on the English site too).
+ *
+ * @param int $post_id Page.
+ */
+function shevach_theme_store_page_title( int $post_id ): string {
+	if ( $post_id <= 0 || is_admin() ) {
+		return '';
+	}
+	$titles = array(
+		wc_get_page_id( 'cart' )      => __( 'Cart', 'shevach-theme' ),
+		wc_get_page_id( 'checkout' )  => __( 'Checkout', 'shevach-theme' ),
+		wc_get_page_id( 'myaccount' ) => __( 'My account', 'shevach-theme' ),
+	);
+	if ( class_exists( '\\Shevach\\Core\\Settings' ) ) {
+		$wishlist = (int) \Shevach\Core\Settings::get( 'wishlist_page' );
+		if ( $wishlist > 0 ) {
+			$titles[ $wishlist ] = __( 'Wishlist', 'shevach-theme' );
+		}
+	}
+	unset( $titles[-1], $titles[0] );
+	return $titles[ $post_id ] ?? '';
+}
+// Early, so WooCommerce's account section titles (Orders, Addresses…) still replace it.
+add_filter(
+	'the_title',
+	static function ( $title, $post_id = 0 ) {
+		$store = shevach_theme_store_page_title( (int) $post_id );
+		return '' !== $store ? $store : $title;
+	},
+	5,
+	2
+);
+add_filter(
+	'single_post_title',
+	static function ( $title, $post ) {
+		$store = $post instanceof WP_Post ? shevach_theme_store_page_title( (int) $post->ID ) : '';
+		return '' !== $store ? $store : $title;
+	},
+	5,
+	2
 );
