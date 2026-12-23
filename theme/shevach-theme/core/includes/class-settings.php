@@ -131,6 +131,7 @@ final class Settings {
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'add_page' ) );
 		add_action( 'admin_init', array( self::class, 'register_setting' ) );
+		add_action( 'update_option_' . self::OPTION, array( self::class, 'language_changed' ), 10, 2 );
 	}
 
 	/**
@@ -172,6 +173,21 @@ final class Settings {
 				'default'           => self::DEFAULTS,
 			)
 		);
+	}
+
+	/**
+	 * Opening or closing the Hebrew site changes every page (the language switch, the /he/
+	 * pages): empty the page cache so visitors see it at once.
+	 *
+	 * @param mixed $old   Settings before.
+	 * @param mixed $value Settings after.
+	 */
+	public static function language_changed( $old, $value ): void {
+		$was = is_array( $old ) && ! empty( $old['he_public'] );
+		$now = is_array( $value ) && ! empty( $value['he_public'] );
+		if ( $was !== $now ) {
+			do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
+		}
 	}
 
 	/**

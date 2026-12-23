@@ -78,6 +78,9 @@ check "a slot not HH:MM: refused by the schema" "$(run "$ADMIN" shevach/set-deli
 check "days and days ahead" "$(run "$ADMIN" shevach/set-delivery-days '{"days":[0,2,4],"days_ahead":10}' | q 'd["days"], d["days_ahead"]')" "[0, 2, 4] 10"
 check "Saturday as a day: refused by the schema" "$(run "$ADMIN" shevach/set-delivery-days '{"days":[6]}')" "error:ability_invalid_input"
 check "nothing to set: refused by the schema" "$(run "$ADMIN" shevach/set-delivery-days '{}')" "error:ability_invalid_input"
+check "orders for today until 14:00" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day_until":"14:00"}' | q 'd["same_day_until"], d["days_ahead"]')" "14:00 10"
+check "same day: not a time, refused" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day_until":"soon"}')" "error:shevach_bad_time"
+check "same day: off again" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day_until":""}' | q 'repr(d["same_day_until"])')" "''"
 check "only the delivery keys changed" "$($WP eval '$s = get_option( "shevach_core_settings" ); foreach ( array_keys( \Shevach\Core\Store\Slots::DEFAULTS ) as $k ) { unset( $s[ $k ] ); } echo md5( serialize( $s ) );')" "$BEFORE"
 
 # In wp-admin the settings screen's sanitizer is registered: the days survive it.

@@ -531,6 +531,9 @@ HE = {
     "Please choose %s.": "יש לבחור %s.",
     "This option is not available right now.": "האפשרות הזו לא זמינה כרגע.",
     "My account": "החשבון שלי",
+    "Counted from tomorrow.": "נספרים ממחר.",
+    "Orders for today until": "הזמנות להיום עד השעה",
+    "Until this time customers can choose today too (on a delivery day), with the time slots that end at least an hour from now. Empty: delivery starts the next day.": "עד השעה הזו לקוחות יכולים לבחור גם את היום (ביום שיש בו משלוחים), עם חלונות הזמן שמסתיימים לפחות שעה מעכשיו. ריק: המשלוחים מתחילים מהיום שאחרי ההזמנה.",
 }
 
 # Plural strings: singular msgid -> (Hebrew for one, Hebrew for many).

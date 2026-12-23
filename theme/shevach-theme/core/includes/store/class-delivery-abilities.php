@@ -7,7 +7,7 @@
  *
  * Every ability runs as the WordPress user the client acts as, and only if that user may
  * manage WooCommerce. Writes go through the theme's own sanitizer (Store\Slots::sanitize),
- * touch only the six delivery-time keys of the theme's settings, are read back, and put the
+ * touch only the delivery-time keys of the theme's settings, are read back, and put the
  * settings back as they were when the result is not what was asked. Nothing is written while
  * WooCommerce Delivery Slots (Iconic) is still active: its settings are the ones in use then.
  *
@@ -16,7 +16,7 @@
  *  · shevach/close-delivery-dates  ↔ reopen-delivery-dates  {from, to, name}
  *  · shevach/add-delivery-date     ↔ remove-delivery-date   {date}
  *  · shevach/set-delivery-hours    {day: weekday|friday, slots}
- *  · shevach/set-delivery-days     {days, days_ahead}
+ *  · shevach/set-delivery-days     {days, days_ahead, same_day_until}
  *
  * @package Shevach\Core
  */
@@ -174,11 +174,11 @@ final class Delivery_Abilities {
 		self::ability(
 			'set-delivery-days',
 			'Set delivery days',
-			'Sets the weekdays open for delivery (0 = Sunday … 5 = Friday; Saturday is never open) and/or how many days ahead customers can choose (1–365).',
+			'Sets the weekdays open for delivery (0 = Sunday … 5 = Friday; Saturday is never open), how many days ahead customers can choose (1–365), and/or until what time customers can order for today (same_day_until, "HH:MM"; empty = from tomorrow only). Any of the three.',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'days'       => array(
+					'days'           => array(
 						'type'        => 'array',
 						'uniqueItems' => true,
 						'maxItems'    => 6,
@@ -188,10 +188,15 @@ final class Delivery_Abilities {
 							'maximum' => 5,
 						),
 					),
-					'days_ahead' => array(
+					'days_ahead'     => array(
 						'type'    => 'integer',
 						'minimum' => 1,
 						'maximum' => 365,
+					),
+					'same_day_until' => array(
+						'type'        => 'string',
+						'maxLength'   => 5,
+						'description' => 'Orders for today are taken until this time, "HH:MM" site time (a slot of today only if it ends at least an hour later). Empty: from tomorrow only.',
 					),
 				),
 				'minProperties'        => 1,
@@ -248,15 +253,15 @@ final class Delivery_Abilities {
 		return array(
 			'type'       => 'object',
 			'properties' => array(
-				'in_use'        => array( 'type' => 'boolean' ),
-				'today'         => array( 'type' => 'string' ),
-				'days'          => array(
+				'in_use'         => array( 'type' => 'boolean' ),
+				'today'          => array( 'type' => 'string' ),
+				'days'           => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'integer' ),
 				),
-				'weekday_slots' => $list,
-				'friday_slots'  => $list,
-				'closed'        => array(
+				'weekday_slots'  => $list,
+				'friday_slots'   => $list,
+				'closed'         => array(
 					'type'  => 'array',
 					'items' => array(
 						'type'       => 'object',
@@ -267,9 +272,10 @@ final class Delivery_Abilities {
 						),
 					),
 				),
-				'open_dates'    => $list,
-				'days_ahead'    => array( 'type' => 'integer' ),
-				'next_dates'    => array(
+				'open_dates'     => $list,
+				'days_ahead'     => array( 'type' => 'integer' ),
+				'same_day_until' => array( 'type' => 'string' ),
+				'next_dates'     => array(
 					'type'  => 'array',
 					'items' => array(
 						'type'       => 'object',
@@ -300,19 +306,20 @@ final class Delivery_Abilities {
 		foreach ( array_slice( Slots::dates(), 0, self::NEXT ) as $date ) {
 			$next[] = array(
 				'date'  => $date,
-				'slots' => Slots::slots_for( $date ),
+				'slots' => Slots::slots_on( $date ),
 			);
 		}
 		return array(
-			'in_use'        => ! Slots::plugin_active(),
-			'today'         => self::today(),
-			'days'          => array_map( 'intval', array_filter( explode( ',', (string) $values['slot_days'] ), 'strlen' ) ),
-			'weekday_slots' => self::lines( $values['slots_weekday'] ),
-			'friday_slots'  => self::lines( $values['slots_friday'] ),
-			'closed'        => self::closed( $values['slot_closed'] ),
-			'open_dates'    => self::lines( $values['slot_open_dates'] ),
-			'days_ahead'    => (int) $values['slot_days_ahead'],
-			'next_dates'    => $next,
+			'in_use'         => ! Slots::plugin_active(),
+			'today'          => self::today(),
+			'days'           => array_map( 'intval', array_filter( explode( ',', (string) $values['slot_days'] ), 'strlen' ) ),
+			'weekday_slots'  => self::lines( $values['slots_weekday'] ),
+			'friday_slots'   => self::lines( $values['slots_friday'] ),
+			'closed'         => self::closed( $values['slot_closed'] ),
+			'open_dates'     => self::lines( $values['slot_open_dates'] ),
+			'days_ahead'     => (int) $values['slot_days_ahead'],
+			'same_day_until' => (string) $values['slot_same_day'],
+			'next_dates'     => $next,
 		);
 	}
 
@@ -442,14 +449,21 @@ final class Delivery_Abilities {
 	/**
 	 * Set the open weekdays and/or how many days ahead can be chosen.
 	 *
-	 * @param mixed $input {days, days_ahead}.
+	 * @param mixed $input {days, days_ahead, same_day_until}.
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function days( $input = null ) {
 		$input  = is_array( $input ) ? $input : array();
 		$values = self::values();
-		if ( ! array_key_exists( 'days', $input ) && ! array_key_exists( 'days_ahead', $input ) ) {
-			return new WP_Error( 'shevach_bad_input', 'Send days, days_ahead or both.' );
+		if ( ! array_key_exists( 'days', $input ) && ! array_key_exists( 'days_ahead', $input ) && ! array_key_exists( 'same_day_until', $input ) ) {
+			return new WP_Error( 'shevach_bad_input', 'Send days, days_ahead, same_day_until, or more than one.' );
+		}
+		if ( array_key_exists( 'same_day_until', $input ) ) {
+			$until = is_string( $input['same_day_until'] ) ? trim( $input['same_day_until'] ) : null;
+			if ( null === $until || ( '' !== $until && '' === Slots::clock( $until ) ) ) {
+				return new WP_Error( 'shevach_bad_time', 'same_day_until is a time of day, "HH:MM", or empty for none.' );
+			}
+			$values['slot_same_day'] = Slots::clock( $until );
 		}
 		if ( array_key_exists( 'days', $input ) ) {
 			$days = array();
