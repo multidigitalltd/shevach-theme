@@ -107,6 +107,8 @@
 
   // Back/forward cache and other tabs: re-read the cookie when the page is shown again.
   window.addEventListener('pageshow', sync);
+  // Products added to the page later (the shop's infinite scroll).
+  document.addEventListener('shevach:products-added', sync);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) {
       sync();

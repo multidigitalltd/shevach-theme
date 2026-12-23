@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 <div class="site">
 	<?php get_template_part( 'template-parts/header/rail' ); ?>
 	<div class="site-body">
+		<?php do_action( 'shevach_theme_before_header' ); ?>
 		<header class="site-header">
 			<div class="topbar">
 				<div class="container topbar__inner">

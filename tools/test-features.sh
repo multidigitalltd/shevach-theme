@@ -31,6 +31,22 @@ check "catalogue page stays cacheable" "$(curl -s -D - -o /dev/null "$BASE/" | g
 check "heart buttons render neutral"  "$(echo "$home" | grep -c 'aria-pressed="true"')" "0"
 check "wishlist script loads deferred" "$(echo "$home" | grep -c '<script[^>]* defer id="shevach-wishlist-js"')" "1"
 check "WhatsApp link"                 "$(echo "$home" | grep -c 'class="wa-float" href="https://wa.me/[0-9]*?text=')" "1"
+# The opening message: the page's name and address (urldecoded from the wa.me link).
+wa_text() { curl -s "$1" | grep -o 'class="wa-float" href="[^"]*"' | sed 's/.*text=//;s/"$//' | python3 -c 'import sys,urllib.parse,html; print(urllib.parse.unquote(html.unescape(sys.stdin.read().strip())).replace(chr(10), " | "))'; }
+WA_PID=$($WP eval 'echo get_page_by_path( "jacquet-burger-buns", OBJECT, "product" )->ID;' 2>/dev/null)
+WA_PURL=$($WP eval "echo get_permalink( $WA_PID );" 2>/dev/null)
+WA_PNAME=$($WP eval "echo html_entity_decode( get_the_title( $WA_PID ), ENT_QUOTES );" 2>/dev/null)
+check "WhatsApp: homepage, no name, the address" "$(wa_text "$BASE/")" "Hello, I am contacting you from the website | $BASE/"
+check "WhatsApp: product, its name and address"  "$(wa_text "$WA_PURL")" "Hello, I am contacting you from the website about $WA_PNAME | $WA_PURL"
+WA_HE_WAS=$($WP eval '$s = get_option( "shevach_core_settings" ); echo empty( $s["he_public"] ) ? 0 : 1;' 2>/dev/null)
+$WP option patch update shevach_core_settings he_public true >/dev/null 2>&1
+WA_HURL=$($WP eval "echo \Shevach\Core\I18n\Language::run_in( 'he', fn() => get_permalink( $WA_PID ) );" 2>/dev/null)
+WA_HNAME=$(curl -s "$WA_HURL" | grep -o '<h1[^>]*product_title[^>]*>[^<]*</h1>' | sed 's/<[^>]*>//g' | python3 -c 'import sys,html; print(html.unescape(sys.stdin.read().strip()))')
+check "WhatsApp: Hebrew product, in Hebrew"     "$(wa_text "$WA_HURL")" "שלום, אני פונה מהאתר בקשר ל$WA_HNAME | $WA_HURL"
+WA_CAT=$($WP eval "\$t = get_the_terms( $WA_PID, 'product_cat' ); echo get_term_link( \$t[0] ), '|', html_entity_decode( \$t[0]->name, ENT_QUOTES );" 2>/dev/null)
+check "WhatsApp: category, its name"            "$(wa_text "${WA_CAT%%|*}")" "Hello, I am contacting you from the website about ${WA_CAT#*|} | ${WA_CAT%%|*}"
+check "WhatsApp: own message with {title} and {url}" "$($WP eval "\$s = get_option( 'shevach_core_settings' ); \$s['wa_message_en'] = 'Hi! {title} {url}'; update_option( 'shevach_core_settings', \$s ); global \$wp_query; \$wp_query = new WP_Query( array( 'p' => $WA_PID, 'post_type' => 'product' ) ); \$wp_query->is_singular = true; \$wp_query->queried_object_id = $WA_PID; \$wp_query->queried_object = get_post( $WA_PID ); echo rawurldecode( substr( strstr( \Shevach\Core\Store\Whatsapp::url(), 'text=' ), 5 ) ); \$s['wa_message_en'] = ''; update_option( 'shevach_core_settings', \$s );" 2>/dev/null)" "Hi! $WA_PNAME http://localhost:8080/"
+[[ "$WA_HE_WAS" == 1 ]] || $WP option patch update shevach_core_settings he_public false --format=json >/dev/null 2>&1
 check "WhatsApp inside the footer"    "$(echo "$home" | tr -d '\n' | grep -o '<footer.*</footer>' | grep -c 'wa-float')" "1"
 
 # Labels: saving needs the nonce and edit rights.

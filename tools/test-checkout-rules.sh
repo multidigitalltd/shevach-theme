@@ -126,8 +126,13 @@ rm -f "$MU"
 # --- The order button and the Amex notice ---------------------------------------------------
 check "order button: Continue to payment"           "$(ev 'echo apply_filters( "woocommerce_order_button_text", "Place order" );')" "Continue to payment"
 check "a gateway's own button text: the same"        "$(ev '$g = new WC_Gateway_COD(); $g->order_button_text = "Proceed to PayPlus"; $r = apply_filters( "woocommerce_available_payment_gateways", array( "cod" => $g ) ); echo $r["cod"]->order_button_text;')" "Continue to payment"
-check "Amex line marked, the other line not"         "$(ev 'echo apply_filters( "woocommerce_gateway_description", "Pay with Debit or Credit Card<br>Unfortunately, right now we can&#039;t accept American Express (Amex).", "payplus-payment-gateway" );')" "Pay with Debit or Credit Card<br><span class=\"payment-notice\">Unfortunately, right now we can&#039;t accept American Express (Amex).</span>"
-check "a description without Amex: unchanged"        "$(ev 'echo apply_filters( "woocommerce_gateway_description", "Pay on delivery", "cod" );')" "Pay on delivery"
+export PP='<div class="payplus-option-description-area"><p class="form-row payment-method-description">Pay securely by Debit or Credit Card through PayPlus. Unfortunately, right now we can&#039;t accept American Express (Amex).</p></div>'
+check "PayPlus box: only the Amex sentence in red"   "$(ev 'echo shevach_theme_payment_box_notice( getenv( "PP" ) );')" '<div class="payplus-option-description-area"><p class="form-row payment-method-description">Pay securely by Debit or Credit Card through PayPlus. <span class="payment-notice">Unfortunately, right now we can&#039;t accept American Express (Amex).</span></p></div>'
+check "Hebrew site: both sentences in Hebrew, Amex in red" "$(ev '\Shevach\Core\I18n\Language::switch_to( "he" ); echo shevach_theme_payment_box_notice( getenv( "PP" ) );')" '<div class="payplus-option-description-area"><p class="form-row payment-method-description">תשלום מאובטח בכרטיס חיוב או אשראי דרך PayPlus. <span class="payment-notice">לצערנו, כרגע איננו יכולים לקבל אמריקן אקספרס (Amex).</span></p></div>'
+check "two lines (br): the Amex line in red"         "$(ev "echo shevach_theme_payment_box_notice( '<p>Pay with a card<br>We can&#039;t accept Amex.</p>' );")" '<p>Pay with a card<br><span class="payment-notice">We can&#039;t accept Amex.</span></p>'
+check "no Amex: the box unchanged"                   "$(ev "echo shevach_theme_payment_box_notice( '<p>Pay on delivery &amp; more</p><script>var a = \"amex\";</script>' );")" '<p>Pay on delivery &amp; more</p><script>var a = "amex";</script>'
+check "script text left alone"                       "$(ev "echo shevach_theme_payment_box_notice( '<p>No Amex.</p><script>var a = \"amex\";</script>' );")" '<p><span class="payment-notice">No Amex.</span></p><script>var a = "amex";</script>'
+check "checkout template: the gateway box goes through the notice" "$(grep -c 'shevach_theme_payment_box_notice( \$shevach_box )' theme/shevach-theme/woocommerce/checkout/payment-method.php)" "1"
 
 echo "== $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

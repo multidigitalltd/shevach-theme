@@ -340,3 +340,10 @@ form.checkout_coupon .clear { display: none; }
 .shevach-list-save--cart p { margin: 0; }
 .woocommerce-order-details .order-again, .woocommerce-order-details .shevach-list-save { display: inline-block; margin-inline-end: 10px; }
 .shevach-list__results .button { min-block-size: 36px; padding: 6px 16px; font-size: 0.875rem; }
+
+/* Log in with Google (under the login form: My account, checkout) */
+.shevach-google { margin-top: 1rem; }
+.shevach-google__or { display: flex; align-items: center; gap: .75rem; margin: 0 0 .75rem; color: var(--c-text-muted); font-size: .875rem; }
+.shevach-google__or::before, .shevach-google__or::after { content: ""; flex: 1; border-top: 1px solid var(--c-border); }
+.woocommerce a.button.shevach-google__button { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; width: 100%; min-height: 44px; }
+.shevach-google__logo { flex: none; }

@@ -23,6 +23,15 @@
 /* Live: yellow "Sold out" pill with dark text. */
 .product-label--soldout { background: var(--c-yellow); color: #000; }
 
+/* Kashrut logos (Shevach Core): over the bottom-start corner of the image, in the flow (the
+   negative margin pulls them up), so the card keeps its height. */
+.product-card .card-kashrut {
+  position: relative; z-index: 1; align-self: flex-start; display: flex; gap: 4px;
+  margin: -42px 0 6px; margin-inline-start: 8px; padding: 0; list-style: none; pointer-events: none;
+}
+.card-kashrut__item { display: flex; padding: 2px; border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
+.card-kashrut__logo { display: block; inline-size: auto; block-size: 32px; max-inline-size: 56px; object-fit: contain; }
+
 /* Wishlist heart (Shevach Core): top-end corner of the card. */
 .wishlist-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

@@ -28,7 +28,7 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
   }
   // Hebrew URLs from the hreflang links.
   const probe = await b.newPage();
-  const urls = { en: { cat: base + '/product-category/fruit/', variable: base + '/product/japanese-sweet-potato/', simple: base + '/product/sliced-pineapple/' }, he: {} };
+  const urls = { en: { cat: base + '/product-category/fruit/', big: base + '/product-category/baking-pantry-basics/', variable: base + '/product/japanese-sweet-potato/', veg: base + '/product-category/vegetables/fresh-vegetables/', simple: base + '/product/sliced-pineapple/' }, he: {} };
   for (const k of Object.keys(urls.en)) {
     await probe.goto(urls.en[k]);
     urls.he[k] = await probe.evaluate(() => document.querySelector('link[hreflang="he"]')?.href || '');
@@ -52,6 +52,71 @@ const AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pract
       ok(`${label} category: sort submits on change`, /orderby=price/.test(p.url()));
       const prices = await p.$$eval('.products-grid .product-card__price', els => els.slice(0, 6).map(e => parseFloat((e.textContent.match(/[\d.]+/) || ['0'])[0])));
       ok(`${label} category: sorted by price (${prices.join(',')})`, prices.every((v, i) => i === 0 || v >= prices[i - 1]));
+
+      // ---- Add to cart on every card, infinite scroll (1.9.7) ----
+      // A product from page 2 already in the wishlist: its heart must show as pressed once loaded.
+      const page2 = await (await p.request.get(urls[lang].big.replace(/\/?$/, '/') + 'page/2/')).text();
+      const saved = (page2.match(/data-wishlist="(\d+)"/) || [])[1] || '';
+      await p.context().addCookies([{ name: 'shevach_wishlist', value: saved, url: base }]);
+      await p.goto(urls[lang].big, { waitUntil: 'load' });
+      const cards = await p.locator('.products-grid > li').count();
+      ok(`${label} big category: a button on every card (${cards})`, cards > 0 && (await p.locator('.products-grid .product-card__btn').count()) === cards);
+      ok(`${label} big category: page links hidden, load more button shown`, (await p.locator('.woocommerce-pagination').isHidden()) && (await p.locator('.shop-more__btn').isVisible()));
+      await p.locator('.shop-more__btn').scrollIntoViewIfNeeded();
+      await p.waitForFunction((n) => document.querySelectorAll('.products-grid > li').length > n, cards, { timeout: 15000 }).catch(() => {});
+      const more = await p.locator('.products-grid > li').count();
+      ok(`${label} big category: scrolling loads the next page (${cards} -> ${more})`, more === cards * 2);
+      ok(`${label} big category: wishlist hearts updated on loaded products (${saved})`, !!saved && (await p.locator(`[data-wishlist="${saved}"]`).first().getAttribute('aria-pressed')) === 'true');
+      await p.context().clearCookies({ name: 'shevach_wishlist' });
+      ok(`${label} big category: loaded products announced`, /\d/.test(await p.locator('.shop-more [role=status]').textContent()));
+      const names = await p.$$eval('.product-card__title a', a => a.map(x => x.textContent.trim()));
+      ok(`${label} big category: no product twice`, new Set(names).size === names.length);
+      await p.locator('.shop-more__btn').focus();
+      await p.keyboard.press('Enter');
+      await p.waitForFunction((n) => document.querySelectorAll('.products-grid > li').length > n, more, { timeout: 15000 }).catch(() => {});
+      ok(`${label} big category: the button loads by keyboard and moves focus to the new products`, await p.evaluate(() => !!document.activeElement.closest('.product-card__title')));
+      await audit(p, `${label} big category after loading`);
+
+      // ---- Products with options: "Add to cart" on the card opens the options (1.9.11) ----
+      await p.goto(urls[lang].veg, { waitUntil: 'load' });
+      ok(`${label} options card: no "Select options" link left on in-stock cards`, (await p.locator('.products-grid .product-card__btn--more').count()) === (await p.locator('.products-grid .product-card.is-out-of-stock').count()));
+      let chooser = p.locator('.product-card:has(a[href*="japanese-sweet-potato"]) .product-card__btn[data-choose]').first();
+      if (!(await chooser.count())) chooser = p.locator('.product-card__btn[data-choose]').first();
+      const cardName = (await chooser.locator('xpath=ancestor::article').locator('.product-card__title').textContent()).trim();
+      await chooser.click();
+      await p.waitForSelector('.quick-add[open]', { timeout: 10000 }).catch(() => {});
+      ok(`${label} options card: the options dialog opens`, (await p.locator('.quick-add[open]').count()) === 1);
+      ok(`${label} options card: dialog titled with the product (${cardName})`, (await p.locator('.quick-add__title').textContent()).trim() === cardName);
+      ok(`${label} options card: focus inside the dialog`, await p.evaluate(() => !!document.activeElement.closest('.quick-add')));
+      ok(`${label} options card: option buttons shown`, (await p.locator('.quick-add .variation-buttons__option').count()) > 0);
+      if (process.env.SHEVACH_SOLD_OUT && /sweet potato|בטטה/i.test(cardName)) {
+        ok(`${label} options card: the sold out option is marked`, (await p.locator('.quick-add .variation-buttons__option.is-soldout').count()) >= 1);
+      }
+      if (await p.locator('.quick-add [aria-pressed="true"]').count()) {
+        ok(`${label} options card: the default option shows its price`, /\d/.test(await p.locator('.quick-add__price').textContent()));
+      }
+      await audit(p, `${label} options dialog`);
+      await p.keyboard.press('Escape');
+      ok(`${label} options card: Escape closes and focus returns to the card button`, (await p.locator('.quick-add[open]').count()) === 0 && await p.evaluate(() => document.activeElement.hasAttribute('data-choose')));
+      await chooser.click();
+      await p.waitForSelector('.quick-add[open]', { timeout: 10000 }).catch(() => {});
+      // Nothing chosen yet: Add says what is missing.
+      for (const pressed of await p.locator('.quick-add [aria-pressed="true"]').all()) await pressed.click();
+      await p.locator('.quick-add__add').click();
+      ok(`${label} options card: adding without a choice says what to choose`, (await p.locator('.quick-add__message').textContent()).trim().length > 0 && (await p.locator('.quick-add[open]').count()) === 1);
+      await p.locator('.quick-add .variation-buttons__option:not(.is-soldout)').first().click();
+      ok(`${label} options card: choosing shows the price`, /\d/.test(await p.locator('.quick-add__price').textContent()));
+      await p.locator('.quick-add__step, .quick-add [data-quick-step="1"]').first().click();
+      await p.locator('.quick-add__add').click();
+      await p.waitForSelector('#side-cart[open] .side-cart__item', { timeout: 10000 }).catch(() => {});
+      const line = p.locator('#side-cart .side-cart__item').filter({ hasText: cardName }).first();
+      ok(`${label} options card: added to the cart with its option and quantity 2`, (await line.count()) === 1 && (await line.locator('.side-cart__meta').count()) === 1 && (await line.locator('.side-cart__input').inputValue()) === '2');
+      ok(`${label} options card: options dialog closed`, (await p.locator('.quick-add[open]').count()) === 0);
+      if (await line.count()) {
+        await line.locator('[data-remove]').click();
+        await p.waitForFunction((n) => ![...document.querySelectorAll('#side-cart .side-cart__name')].some(a => a.textContent.trim() === n), cardName, { timeout: 10000 }).catch(() => {});
+      }
+      await p.keyboard.press('Escape');
 
       // ---- Variable product ----
       await p.goto(urls[lang].variable, { waitUntil: 'load' });

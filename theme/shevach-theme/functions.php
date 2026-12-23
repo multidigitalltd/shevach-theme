@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHEVACH_THEME_VERSION', '1.8.1' );
+define( 'SHEVACH_THEME_VERSION', '1.9.17' );
 define( 'SHEVACH_THEME_DIR', get_template_directory() );
 define( 'SHEVACH_THEME_URI', get_template_directory_uri() );
 
@@ -33,4 +33,5 @@ if ( is_admin() ) {
 
 if ( class_exists( 'WooCommerce' ) ) {
 	require SHEVACH_THEME_DIR . '/inc/woocommerce.php';
+	require SHEVACH_THEME_DIR . '/inc/category-names.php';
 }

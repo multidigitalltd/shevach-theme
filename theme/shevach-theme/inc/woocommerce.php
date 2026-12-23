@@ -107,7 +107,7 @@ add_action(
 );
 
 /**
- * IDs of visible products in a category, in catalog order. Cached for an hour and
+ * IDs of visible products in a category, in the category page's order. Cached for an hour and
  * flushed when products change.
  *
  * @param int $term_id Product category.
@@ -116,7 +116,7 @@ add_action(
  */
 function shevach_theme_category_product_ids( int $term_id, int $limit ): array {
 	$version = (string) get_option( 'shevach_products_version', '1' );
-	$key     = 'shevach_cat_products_' . $term_id . '_' . $limit;
+	$key     = 'shevach_cat_products2_' . $term_id . '_' . $limit;
 	$cache   = get_transient( $key );
 	if ( is_array( $cache ) && ( $cache['v'] ?? '' ) === $version ) {
 		return $cache['ids'];
@@ -127,15 +127,17 @@ function shevach_theme_category_product_ids( int $term_id, int $limit ): array {
 	}
 	$ids = wc_get_products(
 		array(
-			'status'     => 'publish',
-			'visibility' => 'catalog',
-			'category'   => array( $term->slug ),
-			'limit'      => $limit,
-			'orderby'    => array(
+			'status'               => 'publish',
+			'visibility'           => 'catalog',
+			'category'             => array( $term->slug ),
+			'limit'                => $limit,
+			// The category page's order: the store's manual order, products not placed yet last.
+			'orderby'              => array(
 				'menu_order' => 'ASC',
-				'date'       => 'DESC',
+				'title'      => 'ASC',
 			),
-			'return'     => 'ids',
+			'shevach_placed_first' => true,
+			'return'               => 'ids',
 		)
 	);
 	$ids = array_map( 'intval', (array) $ids );
@@ -290,25 +292,54 @@ add_filter(
 );
 
 /**
- * A payment method's notice about American Express (Amex), as the store writes it in the
- * method's description, stands out in red: each line that mentions it gets its own class.
+ * In a payment method's box, the sentence about American Express (Amex) is shown in red. The
+ * text itself is the store's, in the payment plugin's settings (PayPlus prints its description
+ * as plain text, past WooCommerce's description filter, so the theme marks it in the printed
+ * box: woocommerce/checkout/payment-method.php). On the Hebrew site the Amex sentence, and the
+ * PayPlus sentence before it, are shown in Hebrew.
  *
- * @param string $description Gateway description (HTML).
+ * @param string $html The payment box's HTML, as the gateway printed it.
  */
-function shevach_theme_payment_card_notice( $description ): string {
-	$description = (string) $description;
-	if ( ! preg_match( '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu', $description ) ) {
-		return $description;
+function shevach_theme_payment_box_notice( string $html ): string {
+	$amex = '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu';
+	if ( ! preg_match( $amex, $html ) ) {
+		return $html;
 	}
-	$lines = preg_split( '/(<br\s*\/?>|\R)/i', $description, -1, PREG_SPLIT_DELIM_CAPTURE );
-	foreach ( (array) $lines as $i => $line ) {
-		if ( preg_match( '/amex|american\s*express|אמריקן\s*אקספרס|אמקס/iu', (string) $line ) ) {
-			$lines[ $i ] = '<span class="payment-notice">' . $line . '</span>';
+	$he     = class_exists( '\Shevach\Core\I18n\Language' ) && \Shevach\Core\I18n\Language::is_he();
+	$hebrew = array(
+		'pay securely by debit or credit card through payplus.' => __( 'Pay securely by debit or credit card through PayPlus.', 'shevach-theme' ),
+	);
+	$parts  = preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	$skip   = false;
+	foreach ( (array) $parts as $i => $part ) {
+		$part = (string) $part;
+		if ( '' !== $part && '<' === $part[0] ) {
+			// Leave the text of scripts and styles alone.
+			if ( preg_match( '#^<(/?)(script|style)\b#i', $part, $tag ) ) {
+				$skip = '' === $tag[1];
+			}
+			continue;
 		}
+		$text = html_entity_decode( $part, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		if ( $skip || ! preg_match( $amex, $text ) ) {
+			continue;
+		}
+		$lead      = preg_match( '/^\s*/u', $text, $m ) ? $m[0] : '';
+		$sentences = preg_split( '/(?<=[.!?])\s+/u', trim( $text ) );
+		foreach ( (array) $sentences as $k => $sentence ) {
+			$sentence = (string) $sentence;
+			if ( preg_match( $amex, $sentence ) ) {
+				$words           = $he ? __( 'Unfortunately, right now we can’t accept American Express (Amex).', 'shevach-theme' ) : $sentence;
+				$sentences[ $k ] = '<span class="payment-notice">' . esc_html( $words ) . '</span>';
+				continue;
+			}
+			$key             = strtolower( trim( $sentence ) );
+			$sentences[ $k ] = esc_html( $he && isset( $hebrew[ $key ] ) ? $hebrew[ $key ] : $sentence );
+		}
+		$parts[ $i ] = esc_html( $lead ) . implode( ' ', (array) $sentences );
 	}
-	return implode( '', (array) $lines );
+	return implode( '', (array) $parts );
 }
-add_filter( 'woocommerce_gateway_description', 'shevach_theme_payment_card_notice', 20 );
 
 /**
  * The store sells nothing downloadable, so My Account has no "Downloads": the tab is gone
@@ -332,3 +363,88 @@ add_action(
 		}
 	}
 );
+
+/**
+ * The visitor's-language title of the store's own pages (cart, checkout, my account, wishlist),
+ * or '' for any other page. The live pages carry one name for both languages (the cart is
+ * called "סל קניות" on the English site too).
+ *
+ * @param int $post_id Page.
+ */
+function shevach_theme_store_page_title( int $post_id ): string {
+	if ( $post_id <= 0 || is_admin() ) {
+		return '';
+	}
+	$titles = array(
+		wc_get_page_id( 'cart' )      => __( 'Cart', 'shevach-theme' ),
+		wc_get_page_id( 'checkout' )  => __( 'Checkout', 'shevach-theme' ),
+		wc_get_page_id( 'myaccount' ) => __( 'My account', 'shevach-theme' ),
+	);
+	if ( class_exists( '\\Shevach\\Core\\Settings' ) ) {
+		$wishlist = (int) \Shevach\Core\Settings::get( 'wishlist_page' );
+		if ( $wishlist > 0 ) {
+			$titles[ $wishlist ] = __( 'Wishlist', 'shevach-theme' );
+		}
+	}
+	unset( $titles[-1], $titles[0] );
+	return $titles[ $post_id ] ?? '';
+}
+// Early, so WooCommerce's account section titles (Orders, Addresses…) still replace it.
+add_filter(
+	'the_title',
+	static function ( $title, $post_id = 0 ) {
+		$store = shevach_theme_store_page_title( (int) $post_id );
+		return '' !== $store ? $store : $title;
+	},
+	5,
+	2
+);
+add_filter(
+	'single_post_title',
+	static function ( $title, $post ) {
+		$store = $post instanceof WP_Post ? shevach_theme_store_page_title( (int) $post->ID ) : '';
+		return '' !== $store ? $store : $title;
+	},
+	5,
+	2
+);
+
+/**
+ * The same for the browser title and the sharing title when Yoast SEO writes them: it reads
+ * the page's stored name, so that name is swapped for the visitor's-language title.
+ *
+ * @param string $title Title Yoast built.
+ */
+function shevach_theme_store_page_seo_title( $title ) {
+	$title = (string) $title;
+	if ( ! is_page() ) {
+		return $title;
+	}
+	$id    = (int) get_queried_object_id();
+	$store = shevach_theme_store_page_title( $id );
+	$name  = (string) get_post_field( 'post_title', $id, 'raw' );
+	if ( '' === $store || '' === $name || $store === $name ) {
+		return $title;
+	}
+	return str_replace( $name, $store, $title );
+}
+add_filter( 'wpseo_title', 'shevach_theme_store_page_seo_title' );
+add_filter( 'wpseo_opengraph_title', 'shevach_theme_store_page_seo_title' );
+add_filter( 'wpseo_twitter_title', 'shevach_theme_store_page_seo_title' );
+
+/**
+ * A picture of each product next to it in the order emails (the store's new-order email and
+ * the customer's receipt), whichever email design WooCommerce uses: the classic design
+ * leaves it out unless asked.
+ *
+ * @param array $args Arguments of the order items table.
+ */
+function shevach_theme_email_item_images( $args ) {
+	$args               = (array) $args;
+	$args['show_image'] = true;
+	if ( empty( $args['image_size'] ) || array( 32, 32 ) === $args['image_size'] ) {
+		$args['image_size'] = array( 64, 64 );
+	}
+	return $args;
+}
+add_filter( 'woocommerce_email_order_items_args', 'shevach_theme_email_item_images' );

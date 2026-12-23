@@ -23,3 +23,9 @@
 .breadcrumb__sep { color: var(--c-text-muted); }
 
 .js .no-js-only { display: none; }
+.woocommerce-error__list { margin: 0; padding: 0; list-style: none; }
+
+/* Closed for orders (Store\Closed): a bar at the top of every page. */
+.shevach-closed { background: #b3261e; color: #fff; text-align: center; }
+.shevach-closed__text { margin: 0 auto; padding: 10px 16px; max-inline-size: 1200px; font-weight: var(--fw-semibold); }
+.shevach-closed__checkout { margin: 0; padding: 14px 18px; border-radius: var(--radius); background: #fdecea; color: #7a1a14; font-weight: var(--fw-semibold); text-align: center; }

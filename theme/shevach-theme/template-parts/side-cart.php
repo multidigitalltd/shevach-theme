@@ -16,23 +16,30 @@ if ( ! $shevach_script ) {
 	return;
 }
 $shevach_labels = array(
-	'empty'     => __( 'Your cart is empty.', 'shevach-theme' ),
-	'loading'   => __( 'Loading your cart…', 'shevach-theme' ),
-	'error'     => __( 'Something went wrong. Please try again.', 'shevach-theme' ),
+	'empty'       => __( 'Your cart is empty.', 'shevach-theme' ),
+	'loading'     => __( 'Loading your cart…', 'shevach-theme' ),
+	'error'       => __( 'Something went wrong. Please try again.', 'shevach-theme' ),
 	/* translators: %s: product name */
-	'added'     => __( '%s was added to your cart.', 'shevach-theme' ),
+	'added'       => __( '%s was added to your cart.', 'shevach-theme' ),
 	/* translators: %s: product name */
-	'removed'   => __( '%s was removed from your cart.', 'shevach-theme' ),
-	'updated'   => __( 'Cart updated.', 'shevach-theme' ),
+	'removed'     => __( '%s was removed from your cart.', 'shevach-theme' ),
+	'updated'     => __( 'Cart updated.', 'shevach-theme' ),
 	/* translators: %s: product name */
-	'remove'    => __( 'Remove %s', 'shevach-theme' ),
+	'remove'      => __( 'Remove %s', 'shevach-theme' ),
 	/* translators: %s: product name */
-	'quantity'  => __( 'Quantity of %s', 'shevach-theme' ),
+	'quantity'    => __( 'Quantity of %s', 'shevach-theme' ),
 	/* translators: %s: product name */
-	'decrease'  => __( 'One less %s', 'shevach-theme' ),
+	'decrease'    => __( 'One less %s', 'shevach-theme' ),
 	/* translators: %s: product name */
-	'increase'  => __( 'One more %s', 'shevach-theme' ),
-	'cartLabel' => __( 'Cart', 'shevach-theme' ),
+	'increase'    => __( 'One more %s', 'shevach-theme' ),
+	'cartLabel'   => __( 'Cart', 'shevach-theme' ),
+	// The options dialog for products with options (cards).
+	'close'       => __( 'Close', 'shevach-theme' ),
+	'addToCart'   => __( 'Add to cart', 'shevach-theme' ),
+	'soldOut'     => __( 'Sold out', 'shevach-theme' ),
+	/* translators: %s: option name, such as Size */
+	'choose'      => __( 'Please choose %s.', 'shevach-theme' ),
+	'unavailable' => __( 'This option is not available right now.', 'shevach-theme' ),
 );
 ?>
 <dialog id="side-cart" class="side-cart" aria-labelledby="side-cart-title"

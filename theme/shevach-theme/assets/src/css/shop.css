@@ -8,6 +8,9 @@
 
 .shop-layout { display: grid; gap: 30px; grid-template-columns: 245px minmax(0, 1fr); align-items: start; padding-block-end: 60px; }
 .shop-main { grid-column: 2; }
+/* A product list with no filters column (the promotions page). */
+.shop-layout--full { grid-template-columns: minmax(0, 1fr); }
+.shop-layout--full .shop-main { grid-column: auto; }
 
 /* Side navigation: the live site leaves this column empty; here it lists the sub-categories. */
 .shop-nav { position: sticky; inset-block-start: 20px; }
@@ -74,3 +77,12 @@
   .products-grid .product-card__body { padding: 10px 10px 12px; }
   .breadcrumb p { font-size: 0.9375rem; }
 }
+
+/* Infinite scroll: the button that loads the next products (also by keyboard). */
+.shop-more { display: flex; justify-content: center; margin-block-start: 30px; }
+.shop-more__btn {
+  min-block-size: 44px; padding-inline: 28px; border: 0; border-radius: var(--radius-pill);
+  background: #a6d46b; color: #000; font: inherit; font-weight: var(--fw-semibold); cursor: pointer;
+}
+.shop-more__btn:hover { background: var(--c-lime); }
+.shop-more__btn:disabled { cursor: progress; opacity: 0.7; }
