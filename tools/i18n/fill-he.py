@@ -534,6 +534,14 @@ HE = {
     "Counted from tomorrow.": "נספרים ממחר.",
     "Orders for today until": "הזמנות להיום עד השעה",
     "Until this time customers can choose today too (on a delivery day), with the time slots that have not started yet. Empty: delivery starts the next day.": "עד השעה הזו לקוחות יכולים לבחור גם את היום (ביום שיש בו משלוחים), עם חלונות הזמן שעוד לא התחילו. ריק: המשלוחים מתחילים מהיום שאחרי ההזמנה.",
+    "Orders for today": "הזמנות להיום",
+    "Customers can choose today too": "לקוחות יכולים לבחור גם את היום",
+    "On a delivery day, each time slot can be chosen for today until its last order time (in the tables above). Off: delivery starts the next day.": "ביום שיש בו משלוחים, כל חלון זמן אפשר לבחור להיום עד שעת ההזמנה האחרונה שלו (בטבלאות למעלה). כבוי: המשלוחים מתחילים מהיום שאחרי ההזמנה.",
+    "From": "משעה",
+    "To": "עד שעה",
+    "Last order for the same day": "הזמנה אחרונה לאותו יום",
+    "row %d": "שורה %d",
+    "The customer sees the slots earliest first. Last order for the same day: until when the slot can be chosen for today (empty: until it starts). To add a slot, fill an empty row; to remove one, empty its times.": "הלקוח רואה את החלונות מהמוקדם למאוחר. הזמנה אחרונה לאותו יום: עד מתי אפשר לבחור את החלון להיום (ריק: עד שהוא מתחיל). כדי להוסיף חלון ממלאים שורה ריקה, וכדי למחוק חלון מוחקים את השעות שלו.",
 }
 
 # Plural strings: singular msgid -> (Hebrew for one, Hebrew for many).

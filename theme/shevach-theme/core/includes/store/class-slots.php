@@ -196,13 +196,10 @@ final class Slots {
 		}
 		$slots = static function ( $value ): string {
 			$out = array();
-			foreach ( (array) preg_split( '/\R/', (string) $value ) as $line ) {
-				$slot = self::slot( (string) $line );
-				if ( null !== $slot ) {
-					$out[] = $slot;
-				}
+			foreach ( self::entries( $value ) as $slot => $until ) {
+				$out[] = '' === $until ? $slot : $slot . ' | ' . $until;
 			}
-			return implode( "\n", self::sorted( $out ) );
+			return implode( "\n", $out );
 		};
 		$open  = array();
 		foreach ( (array) preg_split( '/\R/', (string) ( $input['slot_open_dates'] ?? '' ) ) as $line ) {
@@ -225,7 +222,7 @@ final class Slots {
 			'slot_open_dates' => implode( "\n", array_slice( array_unique( $open ), 0, 100 ) ),
 			'slot_closed'     => implode( "\n", array_slice( $closed, 0, 100 ) ),
 			'slot_days_ahead' => min( 365, max( 1, absint( $input['slot_days_ahead'] ?? self::DEFAULTS['slot_days_ahead'] ) ) ),
-			'slot_same_day'   => self::clock( (string) ( $input['slot_same_day'] ?? '' ) ),
+			'slot_same_day'   => empty( $input['slot_same_day'] ) ? '' : 'yes',
 		);
 	}
 
@@ -236,6 +233,55 @@ final class Slots {
 	 */
 	public static function clock( string $text ): string {
 		return preg_match( '/^\s*([01]?\d|2[0-3]):([0-5]\d)\s*$/', $text, $m ) ? sprintf( '%02d:%s', $m[1], $m[2] ) : '';
+	}
+
+	/**
+	 * Time slots with their last order time for the same day, sorted, without repeats:
+	 * "11:00-13:30" => '' (until it starts) or "11:00-13:30" => "10:00".
+	 *
+	 * Takes the stored text (one slot a line: "11:00-13:30" or "11:00-13:30 | 10:00") or the
+	 * settings form's rows (from, to, until). A last order time after the slot's end is dropped.
+	 *
+	 * @param mixed $value Text or rows.
+	 * @return array<string, string>
+	 */
+	public static function entries( $value ): array {
+		$lines = array();
+		if ( is_array( $value ) ) {
+			foreach ( $value as $row ) {
+				if ( is_array( $row ) ) {
+					$lines[] = (string) ( $row['from'] ?? '' ) . '-' . (string) ( $row['to'] ?? '' ) . ' | ' . (string) ( $row['until'] ?? '' );
+				} elseif ( is_scalar( $row ) ) {
+					$lines[] = (string) $row;
+				}
+			}
+		} else {
+			$lines = (array) preg_split( '/\R/', (string) $value );
+		}
+		$out = array();
+		foreach ( $lines as $line ) {
+			$parts = explode( '|', (string) $line, 2 );
+			$slot  = self::slot( $parts[0] );
+			if ( null === $slot || isset( $out[ $slot ] ) ) {
+				continue;
+			}
+			$until        = self::clock( $parts[1] ?? '' );
+			$out[ $slot ] = '' !== $until && $until < substr( $slot, 6, 5 ) ? $until : '';
+		}
+		ksort( $out, SORT_STRING );
+		return $out;
+	}
+
+	/**
+	 * The last time a slot can be ordered for the same day: its own, else its start.
+	 *
+	 * @param string $date Y-m-d.
+	 * @param string $slot "11:00-13:30".
+	 */
+	public static function order_until( string $date, string $slot ): string {
+		$day   = (int) gmdate( 'w', (int) strtotime( $date . ' 12:00:00 UTC' ) );
+		$until = self::entries( Settings::get( 5 === $day ? 'slots_friday' : 'slots_weekday' ) )[ $slot ] ?? '';
+		return '' !== $until ? $until : substr( $slot, 0, 5 );
 	}
 
 	/**
@@ -272,8 +318,8 @@ final class Slots {
 			</td>
 		</tr>
 		<?php
-		$area( 'slots_weekday', __( 'Time slots, Sunday to Thursday', 'shevach-core' ), __( 'One per line, e.g. 11:00-13:30. The customer sees them in this order (earliest first).', 'shevach-core' ) );
-		$area( 'slots_friday', __( 'Time slots, Friday', 'shevach-core' ), __( 'One per line, e.g. 11:00-13:30.', 'shevach-core' ), 3 );
+		self::render_slot_table( $option, 'slots_weekday', __( 'Time slots, Sunday to Thursday', 'shevach-core' ) );
+		self::render_slot_table( $option, 'slots_friday', __( 'Time slots, Friday', 'shevach-core' ) );
 		$area( 'slot_open_dates', __( 'Extra delivery dates', 'shevach-core' ), __( 'Dates to open although their day is closed (e.g. a Sunday before a holiday), one per line: 2026-03-29. They take the Sunday to Thursday time slots.', 'shevach-core' ), 3 );
 		$area( 'slot_closed', __( 'Closed dates', 'shevach-core' ), __( 'Holidays and other closed days, one per line: a date, or from | to, and a name if you like: 2027-04-21 | 2027-04-29 | Passover', 'shevach-core' ) );
 		?>
@@ -285,10 +331,62 @@ final class Slots {
 			</td>
 		</tr>
 		<tr>
-			<th scope="row"><label for="shevach-slot-same-day"><?php esc_html_e( 'Orders for today until', 'shevach-core' ); ?></label></th>
+			<th scope="row"><?php esc_html_e( 'Orders for today', 'shevach-core' ); ?></th>
 			<td>
-				<input type="time" id="shevach-slot-same-day" name="<?php echo esc_attr( $option . '[slot_same_day]' ); ?>" value="<?php echo esc_attr( (string) Settings::get( 'slot_same_day' ) ); ?>" aria-describedby="shevach-slot-same-day-help" />
-				<p class="description" id="shevach-slot-same-day-help"><?php esc_html_e( 'Until this time customers can choose today too (on a delivery day), with the time slots that have not started yet. Empty: delivery starts the next day.', 'shevach-core' ); ?></p>
+				<label for="shevach-slot-same-day"><input type="checkbox" id="shevach-slot-same-day" name="<?php echo esc_attr( $option . '[slot_same_day]' ); ?>" value="yes" aria-describedby="shevach-slot-same-day-help" <?php checked( '' !== (string) Settings::get( 'slot_same_day' ) ); ?> /> <?php esc_html_e( 'Customers can choose today too', 'shevach-core' ); ?></label>
+				<p class="description" id="shevach-slot-same-day-help"><?php esc_html_e( 'On a delivery day, each time slot can be chosen for today until its last order time (in the tables above). Off: delivery starts the next day.', 'shevach-core' ); ?></p>
+			</td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * A table of time slots: from, to, and the last order time for the same day, with two empty
+	 * rows to add slots. Emptying a row's times removes it.
+	 *
+	 * @param string $option The settings option name.
+	 * @param string $key    slots_weekday or slots_friday.
+	 * @param string $label  The row label.
+	 */
+	private static function render_slot_table( string $option, string $key, string $label ): void {
+		$rows   = self::entries( Settings::get( $key ) );
+		$rows  += array(
+			'+1' => '',
+			'+2' => '',
+		);
+		$id     = 'shevach-' . str_replace( '_', '-', $key );
+		$number = 0;
+		?>
+		<tr>
+			<th scope="row" id="<?php echo esc_attr( $id ); ?>-label"><?php echo esc_html( $label ); ?></th>
+			<td>
+				<table class="widefat striped shevach-slot-table" id="<?php echo esc_attr( $id ); ?>" aria-labelledby="<?php echo esc_attr( $id ); ?>-label" aria-describedby="<?php echo esc_attr( $id ); ?>-help" style="max-width:640px">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'From', 'shevach-core' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'To', 'shevach-core' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Last order for the same day', 'shevach-core' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php
+						foreach ( $rows as $slot => $until ) :
+							$slot = (string) $slot;
+							$real = null !== self::slot( $slot );
+							$name = $option . '[' . $key . '][' . $number . ']';
+							++$number;
+							/* translators: %d: row number. */
+							$row = sprintf( __( 'row %d', 'shevach-core' ), $number );
+							?>
+							<tr>
+								<td><input type="time" name="<?php echo esc_attr( $name . '[from]' ); ?>" value="<?php echo esc_attr( $real ? substr( $slot, 0, 5 ) : '' ); ?>" aria-label="<?php echo esc_attr( __( 'From', 'shevach-core' ) . ', ' . $row ); ?>" /></td>
+								<td><input type="time" name="<?php echo esc_attr( $name . '[to]' ); ?>" value="<?php echo esc_attr( $real ? substr( $slot, 6, 5 ) : '' ); ?>" aria-label="<?php echo esc_attr( __( 'To', 'shevach-core' ) . ', ' . $row ); ?>" /></td>
+								<td><input type="time" name="<?php echo esc_attr( $name . '[until]' ); ?>" value="<?php echo esc_attr( (string) $until ); ?>" aria-label="<?php echo esc_attr( __( 'Last order for the same day', 'shevach-core' ) . ', ' . $row ); ?>" /></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				<p class="description" id="<?php echo esc_attr( $id ); ?>-help"><?php esc_html_e( 'The customer sees the slots earliest first. Last order for the same day: until when the slot can be chosen for today (empty: until it starts). To add a slot, fill an empty row; to remove one, empty its times.', 'shevach-core' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -382,7 +480,7 @@ final class Slots {
 
 	/**
 	 * The slots on offer for a date now: all of that day's slots, and on the same day (when
-	 * orders for today are open) only those that have not started yet.
+	 * orders for today are on) only those whose last order time (order_until) is still ahead.
 	 *
 	 * @param string                 $date Y-m-d.
 	 * @param DateTimeImmutable|null $now  Now (tests).
@@ -397,15 +495,14 @@ final class Slots {
 		if ( $date > $today ) {
 			return self::slots_for( $date );
 		}
-		$until = (string) Settings::get( 'slot_same_day' );
-		if ( '' === self::clock( $until ) || $now->format( 'H:i' ) >= self::clock( $until ) ) {
+		if ( '' === (string) Settings::get( 'slot_same_day' ) ) {
 			return array();
 		}
 		$time = $now->format( 'H:i' );
 		return array_values(
 			array_filter(
 				self::slots_for( $date ),
-				static fn( string $slot ): bool => substr( $slot, 0, 5 ) > $time
+				static fn( string $slot ): bool => self::order_until( $date, $slot ) > $time
 			)
 		);
 	}
@@ -417,14 +514,7 @@ final class Slots {
 	 * @return array<int, string>
 	 */
 	private static function lines( string $key ): array {
-		$out = array();
-		foreach ( (array) preg_split( '/\R/', (string) Settings::get( $key ) ) as $line ) {
-			$slot = self::slot( (string) $line );
-			if ( null !== $slot ) {
-				$out[] = $slot;
-			}
-		}
-		return self::sorted( $out );
+		return array_map( 'strval', array_keys( self::entries( Settings::get( $key ) ) ) );
 	}
 
 	/**

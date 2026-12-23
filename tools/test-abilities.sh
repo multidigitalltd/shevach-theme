@@ -78,9 +78,13 @@ check "a slot not HH:MM: refused by the schema" "$(run "$ADMIN" shevach/set-deli
 check "days and days ahead" "$(run "$ADMIN" shevach/set-delivery-days '{"days":[0,2,4],"days_ahead":10}' | q 'd["days"], d["days_ahead"]')" "[0, 2, 4] 10"
 check "Saturday as a day: refused by the schema" "$(run "$ADMIN" shevach/set-delivery-days '{"days":[6]}')" "error:ability_invalid_input"
 check "nothing to set: refused by the schema" "$(run "$ADMIN" shevach/set-delivery-days '{}')" "error:ability_invalid_input"
-check "orders for today until 14:00" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day_until":"14:00"}' | q 'd["same_day_until"], d["days_ahead"]')" "14:00 10"
-check "same day: not a time, refused" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day_until":"soon"}')" "error:shevach_bad_time"
-check "same day: off again" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day_until":""}' | q 'repr(d["same_day_until"])')" "''"
+check "orders for today: on" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day":true}' | q 'd["same_day"], d["days_ahead"]')" "True 10"
+check "same day: not true or false, refused by the schema" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day":"yes"}')" "error:ability_invalid_input"
+check "hours with a last order time" "$(run "$ADMIN" shevach/set-delivery-hours '{"day":"weekday","slots":["11:00-13:30","13:30-16:00"],"order_until":{"13:30-16:00":"12:00"}}' | q 'd["weekday_slots"], d["order_until"]["weekday"]')" "['11:00-13:30', '13:30-16:00'] {'11:00-13:30': '11:00', '13:30-16:00': '12:00'}"
+check "hours again without order_until: the time is kept" "$(run "$ADMIN" shevach/set-delivery-hours '{"day":"weekday","slots":["13:30-16:00","16:00-20:00"]}' | q 'd["order_until"]["weekday"]')" "{'13:30-16:00': '12:00', '16:00-20:00': '16:00'}"
+check "last order time after the slot ends: refused" "$(run "$ADMIN" shevach/set-delivery-hours '{"day":"weekday","slots":["13:30-16:00"],"order_until":{"13:30-16:00":"17:00"}}')" "error:shevach_bad_time"
+check "last order time for a slot not in the list: refused" "$(run "$ADMIN" shevach/set-delivery-hours '{"day":"weekday","slots":["13:30-16:00"],"order_until":{"09:00-10:00":"08:00"}}')" "error:shevach_bad_slot"
+check "same day: off again" "$(run "$ADMIN" shevach/set-delivery-days '{"same_day":false}' | q 'd["same_day"]')" "False"
 check "only the delivery keys changed" "$($WP eval '$s = get_option( "shevach_core_settings" ); foreach ( array_keys( \Shevach\Core\Store\Slots::DEFAULTS ) as $k ) { unset( $s[ $k ] ); } echo md5( serialize( $s ) );')" "$BEFORE"
 
 # In wp-admin the settings screen's sanitizer is registered: the days survive it.

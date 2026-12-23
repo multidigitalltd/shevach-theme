@@ -15,8 +15,8 @@
  *  · shevach/get-delivery-times                         read only
  *  · shevach/close-delivery-dates  ↔ reopen-delivery-dates  {from, to, name}
  *  · shevach/add-delivery-date     ↔ remove-delivery-date   {date}
- *  · shevach/set-delivery-hours    {day: weekday|friday, slots}
- *  · shevach/set-delivery-days     {days, days_ahead, same_day_until}
+ *  · shevach/set-delivery-hours    {day: weekday|friday, slots, order_until}
+ *  · shevach/set-delivery-days     {days, days_ahead, same_day}
  *
  * @package Shevach\Core
  */
@@ -148,20 +148,27 @@ final class Delivery_Abilities {
 		self::ability(
 			'set-delivery-hours',
 			'Set delivery hours',
-			'Replaces the time slots customers choose: of Sunday–Thursday (day = weekday) or of Friday (day = friday). Each slot is "HH:MM-HH:MM" (24 hours, the end after the start). An empty list leaves no delivery on those days.',
+			'Replaces the time slots customers choose: of Sunday–Thursday (day = weekday) or of Friday (day = friday). Each slot is "HH:MM-HH:MM" (24 hours, the end after the start). An empty list leaves no delivery on those days. Optional order_until: slot => the last time it can be ordered for the same day ("HH:MM", before its end; "" = until it starts). A slot kept and not in order_until keeps its time.',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'day'   => array(
+					'day'         => array(
 						'type' => 'string',
 						'enum' => array( 'weekday', 'friday' ),
 					),
-					'slots' => array(
+					'slots'       => array(
 						'type'     => 'array',
 						'maxItems' => 20,
 						'items'    => array(
 							'type'    => 'string',
 							'pattern' => '^([01]\\d|2[0-3]):[0-5]\\d-([01]\\d|2[0-3]):[0-5]\\d$',
+						),
+					),
+					'order_until' => array(
+						'type'                 => 'object',
+						'additionalProperties' => array(
+							'type'    => 'string',
+							'pattern' => '^(([01]\\d|2[0-3]):[0-5]\\d)?$',
 						),
 					),
 				),
@@ -174,11 +181,11 @@ final class Delivery_Abilities {
 		self::ability(
 			'set-delivery-days',
 			'Set delivery days',
-			'Sets the weekdays open for delivery (0 = Sunday … 5 = Friday; Saturday is never open), how many days ahead customers can choose (1–365), and/or until what time customers can order for today (same_day_until, "HH:MM"; empty = from tomorrow only). Any of the three.',
+			'Sets the weekdays open for delivery (0 = Sunday … 5 = Friday; Saturday is never open), how many days ahead customers can choose (1–365), and/or whether customers can order for today (same_day). Any of the three.',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
-					'days'           => array(
+					'days'       => array(
 						'type'        => 'array',
 						'uniqueItems' => true,
 						'maxItems'    => 6,
@@ -188,15 +195,14 @@ final class Delivery_Abilities {
 							'maximum' => 5,
 						),
 					),
-					'days_ahead'     => array(
+					'days_ahead' => array(
 						'type'    => 'integer',
 						'minimum' => 1,
 						'maximum' => 365,
 					),
-					'same_day_until' => array(
-						'type'        => 'string',
-						'maxLength'   => 5,
-						'description' => 'Orders for today are taken until this time, "HH:MM" site time (a slot of today only until it starts). Empty: from tomorrow only.',
+					'same_day'   => array(
+						'type'        => 'boolean',
+						'description' => 'Whether customers can order for today: each slot until its last order time (set-delivery-hours order_until; its start unless set).',
 					),
 				),
 				'minProperties'        => 1,
@@ -253,15 +259,15 @@ final class Delivery_Abilities {
 		return array(
 			'type'       => 'object',
 			'properties' => array(
-				'in_use'         => array( 'type' => 'boolean' ),
-				'today'          => array( 'type' => 'string' ),
-				'days'           => array(
+				'in_use'        => array( 'type' => 'boolean' ),
+				'today'         => array( 'type' => 'string' ),
+				'days'          => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'integer' ),
 				),
-				'weekday_slots'  => $list,
-				'friday_slots'   => $list,
-				'closed'         => array(
+				'weekday_slots' => $list,
+				'friday_slots'  => $list,
+				'closed'        => array(
 					'type'  => 'array',
 					'items' => array(
 						'type'       => 'object',
@@ -272,10 +278,14 @@ final class Delivery_Abilities {
 						),
 					),
 				),
-				'open_dates'     => $list,
-				'days_ahead'     => array( 'type' => 'integer' ),
-				'same_day_until' => array( 'type' => 'string' ),
-				'next_dates'     => array(
+				'open_dates'    => $list,
+				'days_ahead'    => array( 'type' => 'integer' ),
+				'order_until'   => array(
+					'type'        => 'object',
+					'description' => 'Per day type, each slot => the last time it can be ordered for the same day ("HH:MM"; its start unless set).',
+				),
+				'same_day'      => array( 'type' => 'boolean' ),
+				'next_dates'    => array(
 					'type'  => 'array',
 					'items' => array(
 						'type'       => 'object',
@@ -310,16 +320,20 @@ final class Delivery_Abilities {
 			);
 		}
 		return array(
-			'in_use'         => ! Slots::plugin_active(),
-			'today'          => self::today(),
-			'days'           => array_map( 'intval', array_filter( explode( ',', (string) $values['slot_days'] ), 'strlen' ) ),
-			'weekday_slots'  => self::lines( $values['slots_weekday'] ),
-			'friday_slots'   => self::lines( $values['slots_friday'] ),
-			'closed'         => self::closed( $values['slot_closed'] ),
-			'open_dates'     => self::lines( $values['slot_open_dates'] ),
-			'days_ahead'     => (int) $values['slot_days_ahead'],
-			'same_day_until' => (string) $values['slot_same_day'],
-			'next_dates'     => $next,
+			'in_use'        => ! Slots::plugin_active(),
+			'today'         => self::today(),
+			'days'          => array_map( 'intval', array_filter( explode( ',', (string) $values['slot_days'] ), 'strlen' ) ),
+			'weekday_slots' => array_keys( Slots::entries( $values['slots_weekday'] ) ),
+			'friday_slots'  => array_keys( Slots::entries( $values['slots_friday'] ) ),
+			'order_until'   => array(
+				'weekday' => self::until( $values['slots_weekday'] ),
+				'friday'  => self::until( $values['slots_friday'] ),
+			),
+			'closed'        => self::closed( $values['slot_closed'] ),
+			'open_dates'    => self::lines( $values['slot_open_dates'] ),
+			'days_ahead'    => (int) $values['slot_days_ahead'],
+			'same_day'      => '' !== (string) $values['slot_same_day'],
+			'next_dates'    => $next,
 		);
 	}
 
@@ -442,7 +456,23 @@ final class Delivery_Abilities {
 			$slots[] = $slot;
 		}
 		$values = self::values();
-		$values[ 'friday' === $day ? 'slots_friday' : 'slots_weekday' ] = implode( "\n", $slots );
+		$key    = 'friday' === $day ? 'slots_friday' : 'slots_weekday';
+		$before = Slots::entries( $values[ $key ] );
+		$given  = is_array( $input['order_until'] ?? null ) ? $input['order_until'] : array();
+		foreach ( $given as $slot => $until ) {
+			if ( ! in_array( (string) $slot, $slots, true ) ) {
+				return new WP_Error( 'shevach_bad_slot', 'order_until names a slot that is not in slots: ' . sanitize_text_field( (string) $slot ) );
+			}
+			if ( ! is_string( $until ) || ( '' !== $until && ( '' === Slots::clock( $until ) || $until >= substr( (string) $slot, 6 ) ) ) ) {
+				return new WP_Error( 'shevach_bad_time', 'order_until for ' . sanitize_text_field( (string) $slot ) . ' is "HH:MM" before the slot ends, or "" for until it starts.' );
+			}
+		}
+		$lines = array();
+		foreach ( $slots as $slot ) {
+			$until   = array_key_exists( $slot, $given ) ? (string) $given[ $slot ] : ( $before[ $slot ] ?? '' );
+			$lines[] = '' === $until ? $slot : $slot . ' | ' . $until;
+		}
+		$values[ $key ] = implode( "\n", $lines );
 		return self::write( $values );
 	}
 
@@ -455,15 +485,14 @@ final class Delivery_Abilities {
 	public static function days( $input = null ) {
 		$input  = is_array( $input ) ? $input : array();
 		$values = self::values();
-		if ( ! array_key_exists( 'days', $input ) && ! array_key_exists( 'days_ahead', $input ) && ! array_key_exists( 'same_day_until', $input ) ) {
-			return new WP_Error( 'shevach_bad_input', 'Send days, days_ahead, same_day_until, or more than one.' );
+		if ( ! array_key_exists( 'days', $input ) && ! array_key_exists( 'days_ahead', $input ) && ! array_key_exists( 'same_day', $input ) ) {
+			return new WP_Error( 'shevach_bad_input', 'Send days, days_ahead, same_day, or more than one.' );
 		}
-		if ( array_key_exists( 'same_day_until', $input ) ) {
-			$until = is_string( $input['same_day_until'] ) ? trim( $input['same_day_until'] ) : null;
-			if ( null === $until || ( '' !== $until && '' === Slots::clock( $until ) ) ) {
-				return new WP_Error( 'shevach_bad_time', 'same_day_until is a time of day, "HH:MM", or empty for none.' );
+		if ( array_key_exists( 'same_day', $input ) ) {
+			if ( ! is_bool( $input['same_day'] ) ) {
+				return new WP_Error( 'shevach_bad_input', 'same_day is true or false.' );
 			}
-			$values['slot_same_day'] = Slots::clock( $until );
+			$values['slot_same_day'] = $input['same_day'] ? 'yes' : '';
 		}
 		if ( array_key_exists( 'days', $input ) ) {
 			$days = array();
@@ -543,6 +572,20 @@ final class Delivery_Abilities {
 			return new WP_Error( 'shevach_not_saved', 'The change was not saved as asked, so the delivery times were left as they were.' );
 		}
 		return self::read();
+	}
+
+	/**
+	 * Each slot's last order time for the same day (its start unless set).
+	 *
+	 * @param mixed $text A slots setting.
+	 * @return array<string, string>
+	 */
+	private static function until( $text ): array {
+		$out = array();
+		foreach ( Slots::entries( $text ) as $slot => $until ) {
+			$out[ (string) $slot ] = '' !== $until ? $until : substr( (string) $slot, 0, 5 );
+		}
+		return $out;
 	}
 
 	/**
