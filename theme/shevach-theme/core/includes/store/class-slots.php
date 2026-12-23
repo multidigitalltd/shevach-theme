@@ -52,11 +52,6 @@ final class Slots {
 		'slot_same_day'   => '',
 	);
 
-	/**
-	 * Same day: a slot of today is on offer until this many minutes before it ends.
-	 */
-	public const SAME_DAY_LEAD = 60;
-
 	private const NONCE = 'shevach_slot_nonce';
 
 	/**
@@ -293,7 +288,7 @@ final class Slots {
 			<th scope="row"><label for="shevach-slot-same-day"><?php esc_html_e( 'Orders for today until', 'shevach-core' ); ?></label></th>
 			<td>
 				<input type="time" id="shevach-slot-same-day" name="<?php echo esc_attr( $option . '[slot_same_day]' ); ?>" value="<?php echo esc_attr( (string) Settings::get( 'slot_same_day' ) ); ?>" aria-describedby="shevach-slot-same-day-help" />
-				<p class="description" id="shevach-slot-same-day-help"><?php esc_html_e( 'Until this time customers can choose today too (on a delivery day), with the time slots that end at least an hour from now. Empty: delivery starts the next day.', 'shevach-core' ); ?></p>
+				<p class="description" id="shevach-slot-same-day-help"><?php esc_html_e( 'Until this time customers can choose today too (on a delivery day), with the time slots that have not started yet. Empty: delivery starts the next day.', 'shevach-core' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -387,7 +382,7 @@ final class Slots {
 
 	/**
 	 * The slots on offer for a date now: all of that day's slots, and on the same day (when
-	 * orders for today are open) only those that end at least SAME_DAY_LEAD minutes from now.
+	 * orders for today are open) only those that have not started yet.
 	 *
 	 * @param string                 $date Y-m-d.
 	 * @param DateTimeImmutable|null $now  Now (tests).
@@ -406,14 +401,11 @@ final class Slots {
 		if ( '' === self::clock( $until ) || $now->format( 'H:i' ) >= self::clock( $until ) ) {
 			return array();
 		}
-		$latest = $now->modify( '+' . self::SAME_DAY_LEAD . ' minutes' );
-		if ( $latest->format( 'Y-m-d' ) !== $today ) {
-			return array();
-		}
+		$time = $now->format( 'H:i' );
 		return array_values(
 			array_filter(
 				self::slots_for( $date ),
-				static fn( string $slot ): bool => substr( $slot, 6, 5 ) >= $latest->format( 'H:i' )
+				static fn( string $slot ): bool => substr( $slot, 0, 5 ) > $time
 			)
 		);
 	}

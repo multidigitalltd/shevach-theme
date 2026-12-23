@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T11:16:39+00:00\n"
+"POT-Creation-Date: 2026-12-23T13:01:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: shevach-core\n"
@@ -196,16 +196,16 @@ msgstr ""
 msgid "Minimum order, before delivery (0 = no minimum)"
 msgstr ""
 
-#: includes/class-settings.php:275
-#: includes/class-settings.php:292
+#: includes/class-settings.php:291
+#: includes/class-settings.php:308
 msgid "Shevach settings"
 msgstr ""
 
-#: includes/class-settings.php:276
+#: includes/class-settings.php:292
 msgid "Shevach"
 msgstr ""
 
-#: includes/class-settings.php:297
+#: includes/class-settings.php:313
 #: includes/migration/class-screen.php:70
 #: includes/migration/class-screen.php:71
 #: includes/migration/class-screen.php:122
@@ -213,123 +213,123 @@ msgstr ""
 msgid "Hebrew site"
 msgstr ""
 
-#: includes/class-settings.php:301
+#: includes/class-settings.php:317
 msgid "Open the Hebrew site (/he/) to visitors"
 msgstr ""
 
-#: includes/class-settings.php:303
+#: includes/class-settings.php:319
 msgid "While closed, visitors to /he/ are sent to the English page. Shop managers can still preview Hebrew."
 msgstr ""
 
-#: includes/class-settings.php:307
+#: includes/class-settings.php:323
 msgid "Business details"
 msgstr ""
 
-#: includes/class-settings.php:311
+#: includes/class-settings.php:327
 msgid "Accessibility statement"
 msgstr ""
 
-#: includes/class-settings.php:312
+#: includes/class-settings.php:328
 msgid "Shown by the [shevach_accessibility_statement] shortcode, in the page language."
 msgstr ""
 
-#: includes/class-settings.php:316
+#: includes/class-settings.php:332
 msgid "Delivery page"
 msgstr ""
 
-#: includes/class-settings.php:317
+#: includes/class-settings.php:333
 msgid "Shown on the page that uses the \"Delivery\" template, with a search box. Prices come from WooCommerce > Settings > Shipping."
 msgstr ""
 
-#: includes/class-settings.php:321
+#: includes/class-settings.php:337
 msgid "Checkout and orders"
 msgstr ""
 
-#: includes/class-settings.php:326
+#: includes/class-settings.php:342
 msgid "Language of the emails to the store"
 msgstr ""
 
-#: includes/class-settings.php:329
+#: includes/class-settings.php:345
 msgid "Hebrew"
 msgstr ""
 
-#: includes/class-settings.php:330
+#: includes/class-settings.php:346
 msgid "English"
 msgstr ""
 
-#: includes/class-settings.php:332
+#: includes/class-settings.php:348
 msgid "New order and other emails to the store, with the products’ Hebrew names, whatever language the customer ordered in."
 msgstr ""
 
-#: includes/class-settings.php:336
-#: includes/class-settings.php:339
+#: includes/class-settings.php:352
+#: includes/class-settings.php:355
 msgid "Delivery times"
 msgstr ""
 
-#: includes/class-settings.php:337
+#: includes/class-settings.php:353
 msgid "At checkout the customer chooses a date and a time slot, for delivery and for store pickup."
 msgstr ""
 
-#: includes/class-settings.php:339
+#: includes/class-settings.php:355
 msgid "the WooCommerce Delivery Slots plugin is still active, so the theme waits. Turn the plugin off, then place an order and check the date and time in the order and its email."
 msgstr ""
 
-#: includes/class-settings.php:345
+#: includes/class-settings.php:361
 msgid "Store features"
 msgstr ""
 
-#: includes/class-settings.php:349
+#: includes/class-settings.php:365
 msgid "Wishlist page"
 msgstr ""
 
-#: includes/class-settings.php:357
+#: includes/class-settings.php:373
 msgid "— None (wishlist off) —"
 msgstr ""
 
-#: includes/class-settings.php:362
+#: includes/class-settings.php:378
 msgid "The page that shows the visitor’s saved products. Its content should include the [shevach_wishlist] shortcode (added automatically when missing)."
 msgstr ""
 
-#: includes/class-settings.php:378
+#: includes/class-settings.php:394
 msgid "Neighborhoods"
 msgstr ""
 
-#: includes/class-settings.php:379
+#: includes/class-settings.php:395
 msgid "Store pickup before the address"
 msgstr ""
 
-#: includes/class-settings.php:380
+#: includes/class-settings.php:396
 msgid "Minimum order"
 msgstr ""
 
-#: includes/class-settings.php:387
+#: includes/class-settings.php:403
 msgid "a snippet in Code Snippets still does this, so the theme waits. Turn the snippet off there, then check a full order."
 msgstr ""
 
-#: includes/class-settings.php:394
+#: includes/class-settings.php:410
 msgid "Checkout fields"
 msgstr ""
 
-#: includes/class-settings.php:395
+#: includes/class-settings.php:411
 msgid "the Checkout Field Editor plugin is still active, so the theme waits. Turn the plugin off, then check a full order (delivery and pickup)."
 msgstr ""
 
-#: includes/class-settings.php:401
+#: includes/class-settings.php:417
 #: includes/store/class-kashrut.php:147
 #: includes/store/class-kashrut.php:191
 #: includes/store/class-kashrut.php:217
 msgid "Kashrut"
 msgstr ""
 
-#: includes/class-settings.php:402
+#: includes/class-settings.php:418
 msgid "JetEngine is still active, so its own box edits the certifications. The product pages already show the logos. Turn JetEngine off and three checkboxes appear in Product data › General."
 msgstr ""
 
-#: includes/class-settings.php:408
+#: includes/class-settings.php:424
 msgid "Accessibility toolbar"
 msgstr ""
 
-#: includes/class-settings.php:409
+#: includes/class-settings.php:425
 msgid "the OneTap plugin is still active, so the theme does not show its own toolbar. Turn the plugin off and the theme toolbar appears at once."
 msgstr ""
 
@@ -1154,216 +1154,216 @@ msgstr ""
 msgid "For example: weekly fruit"
 msgstr ""
 
-#: includes/store/class-slots.php:268
-#: includes/store/class-slots.php:271
+#: includes/store/class-slots.php:263
+#: includes/store/class-slots.php:266
 msgid "Delivery days"
 msgstr ""
 
-#: includes/store/class-slots.php:275
+#: includes/store/class-slots.php:270
 msgid "A closed day can still be opened on chosen dates (below). No delivery on Saturday."
 msgstr ""
 
-#: includes/store/class-slots.php:280
+#: includes/store/class-slots.php:275
 msgid "Time slots, Sunday to Thursday"
 msgstr ""
 
-#: includes/store/class-slots.php:280
+#: includes/store/class-slots.php:275
 msgid "One per line, e.g. 11:00-13:30. The customer sees them in this order (earliest first)."
 msgstr ""
 
-#: includes/store/class-slots.php:281
+#: includes/store/class-slots.php:276
 msgid "Time slots, Friday"
 msgstr ""
 
-#: includes/store/class-slots.php:281
+#: includes/store/class-slots.php:276
 msgid "One per line, e.g. 11:00-13:30."
 msgstr ""
 
-#: includes/store/class-slots.php:282
+#: includes/store/class-slots.php:277
 msgid "Extra delivery dates"
 msgstr ""
 
-#: includes/store/class-slots.php:282
+#: includes/store/class-slots.php:277
 msgid "Dates to open although their day is closed (e.g. a Sunday before a holiday), one per line: 2026-03-29. They take the Sunday to Thursday time slots."
 msgstr ""
 
-#: includes/store/class-slots.php:283
+#: includes/store/class-slots.php:278
 msgid "Closed dates"
 msgstr ""
 
-#: includes/store/class-slots.php:283
+#: includes/store/class-slots.php:278
 msgid "Holidays and other closed days, one per line: a date, or from | to, and a name if you like: 2027-04-21 | 2027-04-29 | Passover"
 msgstr ""
 
-#: includes/store/class-slots.php:286
+#: includes/store/class-slots.php:281
 msgid "Days the customer can choose ahead"
 msgstr ""
 
-#: includes/store/class-slots.php:289
+#: includes/store/class-slots.php:284
 msgid "Counted from tomorrow."
 msgstr ""
 
-#: includes/store/class-slots.php:293
+#: includes/store/class-slots.php:288
 msgid "Orders for today until"
 msgstr ""
 
-#: includes/store/class-slots.php:296
-msgid "Until this time customers can choose today too (on a delivery day), with the time slots that end at least an hour from now. Empty: delivery starts the next day."
+#: includes/store/class-slots.php:291
+msgid "Until this time customers can choose today too (on a delivery day), with the time slots that have not started yet. Empty: delivery starts the next day."
 msgstr ""
 
-#: includes/store/class-slots.php:485
+#: includes/store/class-slots.php:477
 msgid "Sunday"
 msgstr ""
 
-#: includes/store/class-slots.php:486
+#: includes/store/class-slots.php:478
 msgid "Monday"
 msgstr ""
 
-#: includes/store/class-slots.php:487
+#: includes/store/class-slots.php:479
 msgid "Tuesday"
 msgstr ""
 
-#: includes/store/class-slots.php:488
+#: includes/store/class-slots.php:480
 msgid "Wednesday"
 msgstr ""
 
-#: includes/store/class-slots.php:489
+#: includes/store/class-slots.php:481
 msgid "Thursday"
 msgstr ""
 
-#: includes/store/class-slots.php:490
+#: includes/store/class-slots.php:482
 msgid "Friday"
 msgstr ""
 
-#: includes/store/class-slots.php:491
+#: includes/store/class-slots.php:483
 msgid "Saturday"
 msgstr ""
 
-#: includes/store/class-slots.php:506
+#: includes/store/class-slots.php:498
 msgid "January"
 msgstr ""
 
-#: includes/store/class-slots.php:507
+#: includes/store/class-slots.php:499
 msgid "February"
 msgstr ""
 
-#: includes/store/class-slots.php:508
+#: includes/store/class-slots.php:500
 msgid "March"
 msgstr ""
 
-#: includes/store/class-slots.php:509
+#: includes/store/class-slots.php:501
 msgid "April"
 msgstr ""
 
-#: includes/store/class-slots.php:510
+#: includes/store/class-slots.php:502
 msgid "May"
 msgstr ""
 
-#: includes/store/class-slots.php:511
+#: includes/store/class-slots.php:503
 msgid "June"
 msgstr ""
 
-#: includes/store/class-slots.php:512
+#: includes/store/class-slots.php:504
 msgid "July"
 msgstr ""
 
-#: includes/store/class-slots.php:513
+#: includes/store/class-slots.php:505
 msgid "August"
 msgstr ""
 
-#: includes/store/class-slots.php:514
+#: includes/store/class-slots.php:506
 msgid "September"
 msgstr ""
 
-#: includes/store/class-slots.php:515
+#: includes/store/class-slots.php:507
 msgid "October"
 msgstr ""
 
-#: includes/store/class-slots.php:516
+#: includes/store/class-slots.php:508
 msgid "November"
 msgstr ""
 
-#: includes/store/class-slots.php:517
+#: includes/store/class-slots.php:509
 msgid "December"
 msgstr ""
 
 #. translators: 1: weekday, 2: day of the month, 3: month. Hebrew: "%1$s, %2$s ב%3$s".
-#: includes/store/class-slots.php:522
+#: includes/store/class-slots.php:514
 #, php-format
 msgid "%1$s, %3$s %2$s"
 msgstr ""
 
-#: includes/store/class-slots.php:567
+#: includes/store/class-slots.php:559
 msgid "Choose a date"
 msgstr ""
 
-#: includes/store/class-slots.php:578
-#: includes/store/class-slots.php:583
+#: includes/store/class-slots.php:570
+#: includes/store/class-slots.php:575
 msgid "Choose a date first"
 msgstr ""
 
-#: includes/store/class-slots.php:583
+#: includes/store/class-slots.php:575
 msgid "Pickup date and time"
 msgstr ""
 
-#: includes/store/class-slots.php:583
+#: includes/store/class-slots.php:575
 msgid "Choose a time"
 msgstr ""
 
-#: includes/store/class-slots.php:584
+#: includes/store/class-slots.php:576
 msgid "Delivery date and time"
 msgstr ""
 
-#: includes/store/class-slots.php:586
+#: includes/store/class-slots.php:578
 msgid "There are no delivery dates open right now. Please call us."
 msgstr ""
 
-#: includes/store/class-slots.php:594
-#: includes/store/class-slots.php:762
+#: includes/store/class-slots.php:586
+#: includes/store/class-slots.php:754
 msgid "Date"
 msgstr ""
 
-#: includes/store/class-slots.php:605
-#: includes/store/class-slots.php:766
+#: includes/store/class-slots.php:597
+#: includes/store/class-slots.php:758
 msgid "Time"
 msgstr ""
 
-#: includes/store/class-slots.php:641
+#: includes/store/class-slots.php:633
 msgid "Please choose a delivery date."
 msgstr ""
 
-#: includes/store/class-slots.php:645
+#: includes/store/class-slots.php:637
 msgid "The date you chose is no longer available. Please choose another date."
 msgstr ""
 
-#: includes/store/class-slots.php:649
+#: includes/store/class-slots.php:641
 msgid "Please choose a delivery time."
 msgstr ""
 
-#: includes/store/class-slots.php:651
+#: includes/store/class-slots.php:643
 msgid "Please choose one of the times offered for that date."
 msgstr ""
 
 #. translators: 1: date, 2: time slot.
-#: includes/store/class-slots.php:728
+#: includes/store/class-slots.php:720
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: includes/store/class-slots.php:740
+#: includes/store/class-slots.php:732
 msgid "Pickup time"
 msgstr ""
 
-#: includes/store/class-slots.php:740
+#: includes/store/class-slots.php:732
 msgid "Delivery time"
 msgstr ""
 
-#: includes/store/class-slots.php:768
+#: includes/store/class-slots.php:760
 msgid "— None —"
 msgstr ""
 
-#: includes/store/class-slots.php:819
-#: includes/store/class-slots.php:823
+#: includes/store/class-slots.php:811
+#: includes/store/class-slots.php:815
 msgid "Delivery"
 msgstr ""
 

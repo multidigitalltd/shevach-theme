@@ -196,7 +196,7 @@ final class Delivery_Abilities {
 					'same_day_until' => array(
 						'type'        => 'string',
 						'maxLength'   => 5,
-						'description' => 'Orders for today are taken until this time, "HH:MM" site time (a slot of today only if it ends at least an hour later). Empty: from tomorrow only.',
+						'description' => 'Orders for today are taken until this time, "HH:MM" site time (a slot of today only until it starts). Empty: from tomorrow only.',
 					),
 				),
 				'minProperties'        => 1,
